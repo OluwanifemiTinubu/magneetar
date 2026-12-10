@@ -1,484 +1,253 @@
-# Magneetar API Documentation
+# Magneetar API Reference
 
-**Base URL**: `https://api.magneetar.me`  
-**Version**: 1.4.4  
-**Last Updated**: 2026-09-03
+**Base URL (self-hosted):** `http://localhost:8000`
+**Interactive docs:** `/docs` (Swagger UI), `/redoc`, `/openapi.json` — served
+when `MT_ENVIRONMENT` is not `production` (production disables the schema).
+**Version:** read `VERSION` at the repo root or `GET /health` → `version`
 
----
-
-## Overview
-
-Magneetar provides a RESTful API for anti-theft tracking, device management, and real-time location monitoring. The API supports two primary authentication methods:
-
-1. **Device Authentication**: JWT tokens for Android app devices
-2. **Dashboard Authentication**: JWT tokens for web dashboard users
+The OpenAPI schema is the source of truth for every request/response model.
+This page documents authentication, conventions, and the endpoint catalogue by
+feature area. If this page and `/openapi.json` disagree, the schema wins.
 
 ---
 
 ## Authentication
 
-### Device Authentication
-
-Devices authenticate using a device key generated during registration. The server issues a JWT token valid for 30 days.
-
-```http
-POST /api/device/register
-Content-Type: application/json
-
-{
-  "device_id": "unique-device-identifier",
-  "model": "Samsung Galaxy S24",
-  "os_version": "14",
-  "app_version": "1.4.4"
-}
-```
-
-**Response**:
-```json
-{
-  "device_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "device_key": "a1b2c3d4e5f6...",
-  "expires_at": "2026-10-03T00:00:00Z"
-}
-```
-
-### Dashboard Authentication
-
-Users authenticate with email/password. The server issues access and refresh tokens.
-
-```http
-POST /api/auth/login
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "secure-password"
-}
-```
-
-**Response**:
-```json
-{
-  "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "expires_in": 3600
-}
-```
-
----
-
-## Device Endpoints
-
-### Register Device
-
-```http
-POST /api/device/register
-```
-
-Registers a new device and returns authentication credentials.
-
-**Request Body**:
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| device_id | string | Yes | Unique device identifier |
-| model | string | No | Device model (e.g., "Samsung Galaxy S24") |
-| os_version | string | No | Android OS version |
-| app_version | string | No | Magneetar app version |
-
-**Response**: `200 OK` or `409 Conflict` (device already registered)
-
----
-
-### Report Location
-
-```http
-POST /api/device/location
-Authorization: Bearer {device_token}
-```
-
-Reports GPS coordinates and device telemetry.
-
-**Request Body**:
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| device_id | string | Yes | Device identifier |
-| lat | number | Yes | Latitude (-90 to 90) |
-| lng | number | Yes | Longitude (-180 to 180) |
-| accuracy | number | No | GPS accuracy in meters |
-| speed | number | No | Speed in m/s |
-| bearing | number | No | Bearing in degrees |
-| battery_percent | number | No | Battery level (0-100) |
-| is_charging | boolean | No | Charging status |
-| network_type | string | No | "wifi", "4g", "3g", etc. |
-
-**Response**: `200 OK`
-
-**Rate Limit**: 1 request per 3 seconds (enforced client-side)
-
----
-
-### Send Heartbeat
-
-```http
-POST /api/device/heartbeat
-Authorization: Bearer {device_token}
-```
-
-Sends periodic device health status.
-
-**Request Body**:
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| device_id | string | Yes | Device identifier |
-| battery_percent | number | No | Battery level (0-100) |
-| is_charging | boolean | No | Charging status |
-| device_admin_active | boolean | No | Device admin status |
-| sim_hash | string | No | SIM serial hash (for change detection) |
-| app_version | string | No | Current app version |
-
-**Response**: `200 OK` with pending commands (if any)
-
-**Rate Limit**: 1 request per 60 seconds
-
----
-
-### Upload Evidence Media
-
-```http
-POST /api/device/media
-Authorization: Bearer {device_token}
-Content-Type: application/json
-```
-
-Uploads photos or audio recordings as evidence.
-
-**Request Body**:
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| device_id | string | Yes | Device identifier |
-| type | string | Yes | "photo" or "audio" |
-| data_b64 | string | Yes | Base64-encoded media data |
-| lat | number | No | Capture location latitude |
-| lng | number | No | Capture location longitude |
-
-**Response**: `200 OK` with `media_id`
-
-**Size Limit**: 10MB per upload
-
----
-
-### Poll Commands
-
-```http
-GET /api/device/commands/{device_id}
-Authorization: Bearer {device_token}
-```
-
-Retrieves pending commands for the device.
-
-**Response**:
-```json
-{
-  "commands": [
-    {
-      "id": 123,
-      "command": "lock",
-      "params": {},
-      "issued_at": "2026-09-03T08:00:00Z"
-    }
-  ]
-}
-```
-
----
-
-### Acknowledge Command
-
-```http
-POST /api/device/commands/{command_id}/ack
-Authorization: Bearer {device_token}
-```
-
-Marks a command as executed or failed.
-
-**Request Body**:
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| status | string | Yes | "executed" or "failed" |
-| failure_reason | string | No | Reason if status is "failed" |
-
----
-
-## Dashboard Endpoints
-
-### User Registration
-
-```http
-POST /api/auth/register
-Content-Type: application/json
-```
-
-Creates a new user account.
-
-**Request Body**:
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| email | string | Yes | User email address |
-| password | string | Yes | Password (min 8 characters) |
-| display_name | string | No | Display name |
-
-**Response**: `201 Created` with verification email sent
-
----
-
-### List Devices
-
-```http
-GET /api/dashboard/devices
-Authorization: Bearer {access_token}
-```
-
-Returns all devices owned by the authenticated user.
-
-**Response**:
-```json
-{
-  "devices": [
-    {
-      "id": "device-123",
-      "alias": "My Phone",
-      "model": "Samsung Galaxy S24",
-      "last_seen": "2026-09-03T08:00:00Z",
-      "battery_percent": 87,
-      "is_charging": true,
-      "online": true,
-      "last_location": {
-        "lat": 6.5244,
-        "lng": 3.3792,
-        "accuracy": 10,
-        "timestamp": "2026-09-03T08:00:00Z"
-      },
-      "sentinel_score": 12,
-      "threat_level": "safe"
-    }
-  ]
-}
-```
-
----
-
-### Issue Remote Command
-
-```http
-POST /api/dashboard/command
-Authorization: Bearer {access_token}
-```
-
-Sends a command to a device.
-
-**Request Body**:
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| device_id | string | Yes | Target device |
-| command | string | Yes | Command type (see below) |
-| params | object | No | Command parameters |
-
-**Command Types**:
-- `lock` - Lock the device with a PIN
-- `alarm` - Trigger a loud siren
-- `capture_photo` - Take a front-camera photo
-- `capture_audio` - Record 10 seconds of audio
-- `wipe` - Factory reset the device (requires step-up auth). Only executes when the device has granted Device Admin; otherwise app data is cleared, Lost Mode engages, and the command acks `failed` with the reason
-- `locate` - Request immediate GPS update
-
-**Response**: `200 OK` with `command_id`
-
----
-
-### Get Device Location History
-
-```http
-GET /api/dashboard/devices/{device_id}/locations?start={iso8601}&end={iso8601}
-Authorization: Bearer {access_token}
-```
-
-Returns location history for a time range.
-
-**Query Parameters**:
-- `start`: ISO 8601 timestamp (default: 24 hours ago)
-- `end`: ISO 8601 timestamp (default: now)
-
-**Response**: Array of location objects
-
----
-
-### Create Geofence
-
-```http
-POST /api/dashboard/geofence
-Authorization: Bearer {access_token}
-```
-
-Creates a geofence (safe zone or danger zone).
-
-**Request Body**:
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| device_id | string | Yes | Device to track |
-| name | string | No | Geofence name |
-| center_lat | number | Yes | Center latitude |
-| center_lng | number | Yes | Center longitude |
-| radius_meters | number | Yes | Radius in meters (10-10000) |
-| is_safe_zone | boolean | No | Default true |
-| auto_action | string | No | "capture", "alarm", or null |
-
----
-
-### Get Evidence Cases
-
-```http
-GET /api/dashboard/evidence/{device_id}
-Authorization: Bearer {access_token}
-```
-
-Returns evidence cases for a device.
-
-**Response**:
-```json
-{
-  "cases": [
-    {
-      "id": "case-123",
-      "device_id": "device-456",
-      "created_at": "2026-09-01T10:00:00Z",
-      "status": "active",
-      "photo_count": 5,
-      "audio_count": 2
-    }
-  ]
-}
-```
-
----
-
-### Generate Police Report PDF
-
-```http
-POST /api/dashboard/evidence/{device_id}/generate-pdf
-Authorization: Bearer {access_token}
-```
-
-Generates a PDF police report from evidence.
-
-**Response**: PDF file download
-
----
-
-## WebSocket Real-Time Updates
-
-### Connect
-
-```javascript
-const ws = new WebSocket('wss://api.magneetar.me/ws?token={access_token}');
-```
-
-### Message Types
-
-**Server → Client**:
-```json
-{
-  "type": "device_location",
-  "device_id": "device-123",
-  "lat": 6.5244,
-  "lng": 3.3792,
-  "timestamp": "2026-09-03T08:00:00Z"
-}
-```
+Four credentials exist, each scoped to a different class of caller.
+
+| Credential | Used by | How | Lifetime |
+|---|---|---|---|
+| Account JWT | dashboard users, mobile app signed in | `POST /api/auth/user/login` | 24 h (refresh 90 d) |
+| Operator JWT | the instance operator (master key) | `POST /api/auth/login` with `{"api_key": "..."}` | 24 h |
+| Device key | the tracking app | `x-device-key: <key>` header | until revoked |
+| Device JWT | the tracking app after `POST /api/device/register` | `Authorization: Bearer <token>` | 30 d |
+
+All JWT responses use the same shape:
 
 ```json
 {
-  "type": "alert",
-  "device_id": "device-123",
-  "alert_type": "theft_detected",
-  "message": "Suspicious activity detected"
+  "token": "eyJ...",
+  "refresh_token": "eyJ...",
+  "token_type": "bearer",
+  "expires_in": 86400
 }
 ```
+
+Notes:
+
+- `POST /api/auth/register` creates an **account** (email/password) and returns tokens.
+- `POST /api/auth/login` is the **operator** login (master API key), not email/password.
+- Account sessions and operator sessions are deliberately not interchangeable:
+  operator-only endpoints reject `user:` tokens and user-only endpoints reject
+  `dashboard:` tokens.
+- The APK embeds a low-privilege **device** key. It can never mint an operator
+  or account credential.
+
+### Refreshing
+
+```http
+POST /api/auth/user/refresh      {"refresh_token": "..."}   # account
+POST /api/device/refresh         {"refresh_token": "..."}   # device
+```
+
+### Step-up authentication
+
+Destructive actions (wiping a device, deleting media, clearing command
+history) require the current account password in the request body (operator
+sessions send the master API key instead). A stolen session alone cannot
+factory-reset a phone.
+
+---
+
+## Conventions
+
+### Versioning
+
+Every unversioned `/api/...` path is v1. `/api/v1/...` is served as an alias
+(the middleware rewrites it to the canonical route) and responses carry:
+
+```http
+X-API-Version: v1
+X-API-Versions-Supported: v1
+```
+
+Unknown versions (`/api/v9/...`) are not rewritten and return 404. A deprecated
+version returns 410 with a migration hint.
+
+### Errors
+
+Errors are FastAPI's standard shape:
 
 ```json
-{
-  "type": "device_offline",
-  "device_id": "device-123"
-}
+{ "detail": "Human-readable reason" }
 ```
+
+Validation errors return 422 with a list of `{loc, msg, type}` objects.
+Common status codes: 400 bad request, 401 missing/invalid credential,
+403 authenticated but not allowed, 404 unknown resource, 409 conflict,
+429 rate limit, 503 a required provider/gateway is not configured.
+
+### Rate limits (defaults, all operator-configurable via `MT_RATE_*`)
+
+| Action | Default |
+|---|---|
+| Account login | 10 / 15 min per IP |
+| Registration | 10 / 10 min per IP |
+| Location ping | 30 / min per device (in-memory) |
+| Command issue | 20 / min per actor |
+| Media upload | per-device bucket |
+| Pairing code attempts | 10 / 10 min per account |
+
+### Privacy
+
+Location rows are encrypted at rest when `MT_ENCRYPTION_KEY` is set, and
+opt-out/erase endpoints live under `/api/consent`. Accounts can export their
+full data (`POST /api/consent/data-export`) or permanently delete it
+(`DELETE /api/consent/data-deletion`).
 
 ---
 
-## Error Responses
+## Endpoint catalogue
 
-All errors follow this format:
+### Health & meta
 
-```json
-{
-  "error": "error_code",
-  "message": "Human-readable error message",
-  "details": {}
-}
-```
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/health` | none | Liveness + version |
+| GET | `/api/config` | none | Public client config (device key required for some fields) |
+| GET | `/metrics` | operator | Prometheus metrics |
+| GET | `/metrics/json` | operator | JSON metrics |
+| GET | `/ab-event`, `/ab-summary` | — | Landing-page A/B experiment counters |
 
-**Common Error Codes**:
-- `400` - Bad Request (invalid parameters)
-- `401` - Unauthorized (invalid/expired token)
-- `403` - Forbidden (insufficient permissions)
-- `404` - Not Found
-- `409` - Conflict (resource already exists)
-- `429` - Rate Limited
-- `500` - Internal Server Error
+### Accounts & auth
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` | none | Create account |
+| POST | `/api/auth/user/login` | none | Account login |
+| POST | `/api/auth/user/login/2fa` | 2FA challenge | Complete 2FA login |
+| POST | `/api/auth/user/refresh` | refresh token | Rotate access token |
+| GET | `/api/auth/me` | account/operator | Current profile + device allowance |
+| POST | `/api/auth/change-password` | account | Change password (step-up) |
+| POST | `/api/auth/forgot-password`, `/api/auth/reset-password` | none | Reset flow |
+| POST | `/api/auth/verify-email`, `/api/auth/verify-email/resend` | account | Email verification |
+| POST | `/api/auth/2fa/setup`, `/enable`, `/disable` | account | TOTP enrolment (step-up) |
+| DELETE | `/api/auth/user/account` | account | Permanent account deletion |
+| POST | `/api/auth/login` | none | Operator login (master API key) |
+| POST | `/api/auth/refresh` | refresh token | Rotate operator token |
+
+### Devices, telemetry, commands
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/device/register` | `x-api-key` (+ account bearer to link) | Register device |
+| POST | `/api/device/claim` | account/device | Claim an ownerless device |
+| POST | `/api/device/location`, `/location/simple` | device | Telemetry |
+| POST | `/api/device/heartbeat` | device | Heartbeat + SIM/admin state |
+| POST | `/api/device/media` | device | Photo/audio/video evidence upload |
+| POST | `/api/device/fcm-token` | device | Register push token |
+| GET | `/api/device/commands/{device_id}` | device | Poll pending commands |
+| POST | `/api/device/commands/{command_id}/ack` | device | Acknowledge execution |
+| POST | `/api/device/refresh` | refresh token | Rotate device token |
+| POST | `/api/device/offline-queue` | device | Upload queued telemetry |
+| POST | `/api/device/duress` | device | Silent duress beacon (always delivered) |
+| GET | `/api/device/recovery/beacon` | device | Current BLE recovery token, or null |
+
+### Web dashboard
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/api/dashboard/devices` | account/operator | Devices the caller can see |
+| GET | `/api/dashboard/devices/{id}` | account/operator | Device detail |
+| PATCH | `/api/dashboard/devices/{id}/alias` | account/operator | Rename |
+| GET | `/api/dashboard/devices/archived` | account/operator | Archived devices |
+| POST | `/api/dashboard/devices/claim-by-pairing` | account | Link via pairing code |
+| POST | `/api/dashboard/devices/{id}/recover` | account/operator | Mark recovered |
+| GET/POST/DELETE | `/api/dashboard/devices/{id}/shares[...]` | account | Sharing |
+| PATCH/POST | `/api/dashboard/devices/{id}/alert-settings`, `/sms-settings` | account/operator | Alert policy |
+| POST | `/api/dashboard/command` | account/operator | Issue command |
+| GET | `/api/dashboard/commands/device/{id}` | account/operator | Command history |
+| DELETE | `/api/dashboard/commands/{id}`, `/commands/device/{id}` | account/operator | Delete history (step-up) |
+| GET | `/api/dashboard/locations/{id}`, `/live`, `/replay/{id}` | account/operator | History / live / replay |
+| GET | `/api/dashboard/locations/{id}/export/csv` | account/operator | CSV export |
+| POST | `/api/dashboard/cell-locate` | account/operator | Resolve cell fingerprint |
+| GET | `/api/dashboard/alerts`, `/alerts/{id}` | account/operator | Alert feed (merged / per device) |
+| GET/POST/DELETE | `/api/dashboard/geofence[...]`, `/geofences/{id}` | account/operator | Geofences |
+| GET | `/api/dashboard/media/{id}`, `/media/file/{media_id}` | account/operator | Media list / bytes |
+| POST | `/api/dashboard/media/{media_id}/delete` | account/operator | Delete media (step-up) |
+| GET | `/api/dashboard/evidence/{id}` | account/operator | Evidence case summary |
+| POST | `/api/dashboard/evidence/{id}/generate-pdf` | account/operator | Forensic dossier |
+| GET | `/api/dashboard/stats`, `/analytics`, `/errors` | account/operator | Dashboard data |
+| POST | `/api/dashboard/errors/{error_id}/resolve` | operator | Resolve an error |
+| POST | `/api/dashboard/devices/{id}/waari-feedback` | account/operator | Theft label |
+| GET | `/api/dashboard/waari/asks` | account/operator | Pending "was this you?" |
+| GET | `/api/dashboard/devices/{id}/waari-baseline` | account/operator | Learned baseline |
+
+### Operator console
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET | `/admin/stats` | operator | Fleet overview |
+| GET | `/admin/user-growth` | operator | Signup chart |
+| GET | `/admin/health` | operator | Errors / DB size |
+| GET | `/admin/users`, `/admin/devices` | operator | Support listings |
+| GET/POST | `/admin/feature-flags` | operator | Toggle flags |
+| POST | `/admin/maintenance` | operator | Maintenance mode |
+
+There is no billing surface: Magneetar is free software (AGPL-3.0) and every
+account has the same capabilities. `MT_MAX_DEVICES` is an operator-set
+allowance, not a product tier.
+
+### Sharing, circles, consent
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| GET/POST | `/api/circles` | account | List / create circle |
+| POST | `/api/circles/join`, `/{id}/leave`, `/{id}/refresh-invite` | account | Membership |
+| GET/DELETE | `/api/circles/{id}` | account | Details / delete |
+| GET/PATCH/DELETE | `/api/circles/{id}/members/{user_id}` | account | Roles |
+| POST/DELETE | `/api/circles/{id}/devices[...]` | account | Share a device |
+| POST | `/api/consent/tracking/grant`, `/revoke` | account | Explicit consent |
+| GET | `/api/consent/tracking/status/{id}`, `/visibility/{id}` | account/operator | Who can see it |
+| POST | `/api/consent/report` | account | Abuse report |
+| GET | `/api/consent/anti-stalking/{user_id}` | operator | Pattern check |
+| POST | `/api/consent/privacy` | account | Record policy consent |
+| POST | `/api/consent/data-export` | account | Full data export |
+| DELETE | `/api/consent/data-deletion` | account | Right to erasure |
+
+### Offline / low-connectivity channels
+
+| Method | Path | Auth | Purpose |
+|---|---|---|---|
+| POST | `/api/p2p/pair/initiate` | account | Mint a pairing code |
+| POST | `/api/p2p/pair/confirm` | account | Complete pairing |
+| GET | `/api/p2p/pair/status` | account | Completed pairings + secret |
+| POST | `/ussd/callback` | `X-USSD-Secret` | USSD menu |
+| GET/POST | `/whatsapp/webhook` | Meta verify token / signature | WhatsApp bot |
+| POST | `/api/sms/inbound` | Twilio signature | SMS commands + YES/NO replies |
+| POST | `/api/mesh/beacon/register`, `/deactivate` | device | BLE beacon lifecycle |
+| POST | `/api/mesh/sighting` | device | Guardian sighting (token) |
+| POST | `/api/recovery/sightings` | account | Same, from a signed-in guardian |
+| GET | `/api/mesh/sightings/{device_id}` | account/operator | Sighting history |
+| GET | `/api/guardian/profile` | account | Guardian opt-in state |
+
+### APK distribution
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/apk/version`, `/apk/checksum`, `/apk/download` | Release metadata + binary |
+| POST | `/apk/ticket` | Short-lived download ticket |
+| GET | `/apk/source`, `/apk/source/checksum` | Source archive |
 
 ---
 
-## Rate Limits
+## WebSockets
 
-| Endpoint | Limit | Window |
-|----------|-------|--------|
-| `/api/device/register` | 5 requests | 1 hour |
-| `/api/device/location` | 1 request | 3 seconds |
-| `/api/device/heartbeat` | 1 request | 60 seconds |
-| `/api/auth/login` | 10 requests | 1 minute |
-| All others | 100 requests | 1 minute |
+| Path | Auth | Messages |
+|---|---|---|
+| `/ws/dashboard?token=<JWT>` | account/operator | `location`, `alert`, `command_ack`, `heartbeat`, `waari`, `mesh_sighting` |
+| `/ws/admin?token=<JWT>` | operator only | `stats_update` |
 
----
-
-## SDKs and Client Libraries
-
-### JavaScript/TypeScript
-
-```bash
-npm install @magneetar/sdk
-```
-
-```typescript
-import { MagneetarClient } from '@magneetar/sdk';
-
-const client = new MagneetarClient({
-  apiUrl: 'https://api.magneetar.me',
-  accessToken: 'your-token'
-});
-
-const devices = await client.devices.list();
-```
-
-### Android (Kotlin)
-
-```kotlin
-val api = MagneetarApi(context)
-api.reportLocation(lat, lng, accuracy)
-```
-
----
-
-## Support
-
-- **Documentation**: https://docs.magneetar.me
-- **API Status**: https://status.magneetar.me
-- **Support**: support@magneetar.me
-- **GitHub Issues**: https://github.com/magneetar/magneetar/issues
+Clients send `ping` (or `{"type":"pong"}` for keepalive) and receive `pong`.
+The dashboard socket accepts an account token scoped to that account's owned +
+shared devices, or an operator token for the whole fleet.

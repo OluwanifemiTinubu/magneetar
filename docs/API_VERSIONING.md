@@ -31,10 +31,13 @@ Authorization: Bearer <jwt_token>
 
 | Type | Purpose | Issued By | Expires |
 |------|---------|-----------|---------|
-| `user` | Account operations | `/api/auth/register`, `/api/auth/user/login` | 1 hour |
-| `device` | Telemetry & commands | `/api/device/register` | 24 hours |
-| `dashboard` | Dashboard operations | `/api/auth/login` (API key) | 1 hour |
+| `access` (`user:<id>`) | Account operations | `/api/auth/register`, `/api/auth/user/login` | 24 hours |
+| `device` | Telemetry & commands | `/api/device/register` | 30 days |
+| `dashboard` (`dashboard:<hash>`) | Operator operations | `/api/auth/login` (master API key) | 24 hours |
+| `refresh` | Token rotation | login/register responses | 90 days |
 | `2fa` | 2FA challenge | `/api/auth/user/login` (when 2FA enabled) | 5 minutes |
+
+Device keys (`x-device-key`) do not expire; they are revoked by deleting the device.
 
 ## Version Headers
 
@@ -63,6 +66,10 @@ Link: </api/v2/endpoint>; rel="successor-version"
 - https://api.magneetar.me/api/devices
 + https://api.magneetar.me/api/v1/devices
 ```
+
+The server rewrites `/api/v1/<path>` to the canonical `/api/<path>` route, so
+both forms return the same payload. Versioned requests still receive the
+`X-API-Version` header, which is what lets a future v2 coexist.
 
 ### Step 2: Update Headers
 
@@ -102,34 +109,36 @@ A new version is created when:
 All errors follow a consistent format:
 
 ```json
-{
-  "detail": "Human-readable error message",
-  "error_code": "MACHINE_READABLE_CODE"
-}
+{ "detail": "Human-readable error message" }
 ```
 
-### Common Error Codes
+Validation errors (422) return FastAPI's structured list instead:
 
-| HTTP Status | Error Code | Description |
-|-------------|------------|-------------|
-| 400 | `VALIDATION_ERROR` | Request body validation failed |
-| 401 | `AUTHENTICATION_REQUIRED` | Missing or invalid token |
-| 401 | `INVALID_CREDENTIALS` | Wrong email/password |
-| 403 | `INSUFFICIENT_PERMISSIONS` | Token valid but access denied |
-| 404 | `RESOURCE_NOT_FOUND` | Endpoint or resource doesn't exist |
-| 409 | `CONFLICT` | Resource already exists (e.g., duplicate email) |
-| 410 | `VERSION_SUNSET` | API version no longer available |
-| 422 | `UNPROCESSABLE_ENTITY` | Request well-formed but semantically invalid |
-| 429 | `RATE_LIMIT_EXCEEDED` | Too many requests |
-| 500 | `INTERNAL_SERVER_ERROR` | Unexpected server error |
-| 503 | `SERVICE_UNAVAILABLE` | Maintenance mode |
+```json
+{ "detail": [ { "loc": ["body", "email"], "msg": "...", "type": "..." } ] }
+```
+
+### Common Status Codes
+
+| HTTP Status | Meaning |
+|-------------|---------|
+| 400 | Request cannot be processed (e.g. self-pair, owner demotion) |
+| 401 | Missing or invalid credential |
+| 403 | Valid credential but not allowed for this resource |
+| 404 | Unknown resource, invite code, or pairing code |
+| 409 | Resource already exists (e.g. duplicate email) |
+| 410 | API version no longer available |
+| 422 | Request well-formed but semantically invalid |
+| 429 | Rate limit exceeded |
+| 500 | Unexpected server error |
+| 503 | Required provider/gateway is not configured |
 
 ## Rate Limits
 
 | Endpoint Category | Limit | Window | Scope |
 |-------------------|-------|--------|-------|
 | Registration | 10 | 10 min | Per IP |
-| Login | 5 | 15 min | Per IP |
+| Login | 10 | 15 min | Per IP |
 | Password Reset | 5 | 15 min | Per IP |
 | 2FA Verification | 5 | 15 min | Per user |
 | Location Ping | Configurable | Per device | Per device |
@@ -141,11 +150,14 @@ All errors follow a consistent format:
 
 Interactive API docs are available at:
 
-- **Swagger UI**: `/docs` (dev/staging only)
-- **ReDoc**: `/redoc` (dev/staging only)
-- **OpenAPI JSON**: `/openapi.json` (dev/staging only)
+- **Swagger UI**: `/docs`
+- **ReDoc**: `/redoc`
+- **OpenAPI JSON**: `/openapi.json`
 
-Production environments disable documentation endpoints for security.
+They are disabled when `MT_ENVIRONMENT=production` (the app sets
+`docs_url=None`), so a production deployment does not publish its schema.
+Run the server with the default `development` environment, or generate the
+schema offline, when you need the reference.
 
 ## Version Lifecycle
 
@@ -169,7 +181,7 @@ Active   Warnings    410 Gone   Deleted
 ```typescript
 const API_BASE = 'https://api.magneetar.me/api/v1';
 
-const response = await fetch(`${API_BASE}/devices`, {
+const response = await fetch(`${API_BASE}/dashboard/devices`, {
   headers: {
     'Authorization': `Bearer ${token}`,
     'X-API-Version': 'v1',
@@ -191,7 +203,7 @@ import httpx
 API_BASE = 'https://api.magneetar.me/api/v1'
 
 response = httpx.get(
-    f'{API_BASE}/devices',
+    f'{API_BASE}/dashboard/devices',
     headers={
         'Authorization': f'Bearer {token}',
         'X-API-Version': 'v1',
@@ -207,7 +219,7 @@ if response.headers.get('Deprecation') == 'true':
 ### cURL
 
 ```bash
-curl -X GET https://api.magneetar.me/api/v1/devices \
+curl -X GET https://api.magneetar.me/api/v1/dashboard/devices \
   -H "Authorization: Bearer $TOKEN" \
   -H "X-API-Version: v1"
 ```

@@ -87,7 +87,7 @@ The result: a lean, focused MVP that actually works.
 2. Test on own phone first
 3. Send to 1 person, watch them install
 4. Send to 10 people
-5. After 30 days, ask: "Would you pay ₦500/month?"
+5. After 30 days, ask: "Would you recommend it to a friend?"
 
 ## Numbers
 

@@ -31,11 +31,11 @@ Magneetar is an anti-theft tracking app for Android. If your phone is stolen, it
 | Does theft detection fire correctly? | True positive vs false positive alerts |
 | Is the dashboard useful? | Session duration, commands issued |
 | Do people understand the app? | Support questions, onboarding drop-off |
-| Is it worth paying for? | End-of-pilot survey: "Would you pay ₦500/month?" |
+| Would you recommend it? | End-of-pilot survey: recommendation + what to change |
 
 ## What we're NOT testing yet
 
-- Payments (free during pilot)
+- Payments — Magneetar is free software; there is nothing to buy
 - iOS (Android only for now)
 - Multi-device (one phone per account)
 - Family sharing (coming later)
@@ -61,7 +61,7 @@ Magneetar is an anti-theft tracking app for Android. If your phone is stolen, it
 - **Developer:** Oluwanifemi Tinubu (EEE, OAU)
 - **Version:** 1.4.4 (535 backend tests, 209 dashboard tests)
 - **Security:** AES-256-GCM encryption at rest, device-key auth, JWT tokens
-- **License:** Free during pilot, ₦500/month after (1 device) or ₦1,500/month (3 devices)
+- **License:** GNU AGPL-3.0 — free forever, self-hostable, no paid tiers
 
 ## Contact
 
@@ -76,8 +76,8 @@ Magneetar is an anti-theft tracking app for Android. If your phone is stolen, it
 | Week 0 | Install app, create account, verify tracking works |
 | Week 1 | First check-in: any issues? |
 | Week 2 | Mid-pilot survey: what's working, what's not? |
-| Week 4 | End-pilot survey: would you pay? What would you change? |
+| Week 4 | End-pilot survey: would you recommend it? What would you change? |
 
 ---
 
-**The one question that matters:** After 30 days, would you pay ₦500/month to keep this on your phone?
+**The one question that matters:** After 30 days, would you recommend Magneetar to a friend?

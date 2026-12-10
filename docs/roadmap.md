@@ -126,24 +126,26 @@ The Magneetar ecosystem is production-ready with:
 
 ---
 
-## 🚩 Milestone 6: Enterprise & Monetization (Weeks 21+)
+## 🚩 Milestone 6: Community & Sustainability (Weeks 21+)
 
-**Theme:** *"Sustainable growth"*
+**Theme:** *"Sustainable as a commons"* — Magneetar is free software under
+AGPL-3.0. Sustainability means contributors, documentation and open hardware
+reference designs, not subscriptions.
 
 | Priority | Task | Details | Effort |
 |----------|------|---------|--------|
-| 🟡 P1 | **Subscription tiers** | Free (1 device, 30-day history) → Pro (5 devices, 1-year history) → Enterprise (unlimited) | 2 weeks |
-| 🟡 P1 | **White-label option** | Branded version for businesses (fleet tracking, school device protection) | 3 weeks |
-| 🟢 P2 | **API marketplace** | Public API for third-party integrations (home automation, insurance) | 4 weeks |
-| 🟢 P2 | **Hardware store** | Sell BLE tags + installation kits directly | Ongoing |
+| 🟡 P1 | **Contributor path** | Issue templates, good-first-issues, review guide, release process | 1 week |
+| 🟡 P1 | **Self-hosting kit** | One-command deploy docs, backup/restore, upgrade guide for operators | 2 weeks |
+| 🟢 P2 | **Public API + integrations** | Documented developer API for third-party integrations (home automation, insurance) | 4 weeks |
+| 🟢 P2 | **Open hardware reference** | Publish BLE tag schematics/firmware so anyone can build or manufacture | Ongoing |
 
 ---
 
-## 🚩 Milestone 7: Premium Product Features (2026-08-07)
+## 🚩 Milestone 7: Advanced Product Features (2026-08-07)
 
-**Theme:** *"From a working system to a premium product"*
+**Theme:** *"From a working system to a mature product"*
 
-Researched 2026-08-07 against the premium landscape (Google Find Hub, Apple
+Researched 2026-08-07 against the consumer tracking landscape (Google Find Hub, Apple
 Find My, Life360, Prey, Cerberus, mSpy). Key strategic finding: **Google's
 crowdsourced offline-finding network is closed to third-party apps** (certified
 hardware only), so Magneetar's private BLE find-network is the differentiator no
@@ -158,21 +160,20 @@ we must never copy.
 | 🔴 P0 | **Lost-Mode lock screen** | Push lock + "call this number / reward if found" overlay to the stolen phone's screen; drives good-Samaritan recovery | 1 week | ✅ **DONE (v1.5)** |
 | 🔴 P0 | **Recovery Dossier** | One-click police/insurer package: evidence PDF + location timeline + IMEI + theft case + Guardian sightings | 1 week | ✅ **DONE (v1.6)** — command timeline + all photos + RBAC-gated |
 | 🔴 P0 | **Offline cell resolution (OpenCelliD)** | Bundle the Nigeria dump (MCC 621) for the existing `/cell-locate` endpoint — real fixes for offline stolen phones | 1 week |
-| 🟡 P1 | **Trip history & heatmap** | Persistent 30-day timeline, revisits, heatmap replay (free 7-day / paid 30-day lever) | 1 week |
+| 🟡 P1 | **Trip history & heatmap** | Persistent 30-day timeline, revisits, heatmap replay | 1 week |
 | 🟡 P1 | **Family/Team circles with roles** | Owner / co-admin / view-only (extends multi-user ownership) | 1 week | ✅ **DONE (v1.6)** — device sharing + RBAC (admin / viewer / device_only) |
 | 🟡 P1 | **Geofence automated actions** | Per-zone policy: leave home at 2am → auto siren + front capture + alert | 1 week | ✅ **DONE (v1.5)** |
 | 🟡 P1 | **Battery-smart tracking** | Adaptive cadence: stationary 60s / moving 3s / <15% battery drain-safe mode | 1 week |
 | 🟢 P2 | **Multi-language** | Yoruba, Hausa, Igbo, French, Swahili (app + dashboard) | 2 weeks |
 | 🟢 P2 | **In-app notification center** | Alert history with read/unread + channel traceability | 1 week |
 
-### Phase B — Differentiators (months, the premium leap)
+### Phase B — Differentiators (months, the ambitious leap)
 
 | Priority | Feature | Details | Effort | Dependencies |
 |----------|---------|---------|-------|--------------|
 | 🔴 P0 | **Magneetar Find Network** | Private crowdsourced BLE mesh: apps advertise rotating encrypted beacons; other installs report sightings via the existing Guardian sighting pipeline. Works when data/GPS are off; the on-ramp to hardware tags | 2-3 months | Guardian pipeline (exists), BLE permissions, on-device beacon code | ✅ **Phase 1 DONE (v1.6)** — mesh scale-out, beacon-permission UX, battery-aware scheduling remain |
 | 🔴 P0 | **On-device edge Sentinel** | Scoring + auto-capture on the phone when offline (snatch motion, SIM removal, airplane-mode) — theft response that doesn't wait for a network round-trip | 1-2 months | Sentinel rules port to Kotlin; accelerometer access |
 | 🟡 P1 | **Zero-knowledge evidence** | Media encrypted at rest with per-device keys, decrypted only on the owner's dashboard (WebCrypto) | 1-2 months | Key management on device + server |
-| 🟡 P1 | **Paystack billing** | Free / Premium / Family tiers, card + direct debit, in-dashboard upgrade. Paystack is the standard for Nigerian SaaS | 2-4 weeks | `PLAN_DEVICE_LIMITS` exists; new billing endpoints + webhook |
 | 🟡 P1 | **NDPA compliance center** | Granular consent records, one-click data export, right-to-erasure, retention controls, plain-language "who can see what" | 2-4 weeks | — |
 
 ### Phase C — Future & hardware
@@ -195,7 +196,7 @@ we must never copy.
 
 1. **Ship Phase A** — Lost Mode + Recovery Dossier + OpenCelliD + trip history (visible, demo-able, defense-friendly)
 2. **Bet on the Magneetar Find Network** — the only feature no big player offers us; Guardian already proves the sighting pipeline
-3. **Monetize early (Paystack)** so every later feature pays for itself
+3. **Grow the contributor community** — the project is free software, so contributors and operators are what sustain it
 
 ---
 

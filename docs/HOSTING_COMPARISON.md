@@ -1,4 +1,7 @@
 > **SUPERSEDED — do not follow.** The single deploy path is `.github/workflows/deploy.yml` (Cloudflare Pages for the dashboard, Railway for the API). See `docs/SYSTEM_PLAN.md` (authoritative) and `docs/ARCHITECTURE.md` §7. This file is kept for history only.
+>
+> **Revenue/monetization sections are historical and no longer apply.** Magneetar
+> is free software under AGPL-3.0; there are no subscriptions or paid tiers.
 
 # Magneetar: Hosting Comparison & Marketability Analysis
 
