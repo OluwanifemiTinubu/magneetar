@@ -15,7 +15,10 @@ struct SettingsView: View {
                 Section("Account") {
                     LabeledContent("Name", value: user.displayName ?? "—")
                     LabeledContent("Email", value: user.email)
-                    LabeledContent("Plan", value: user.tier ?? "—")
+                    // There are no plans any more: every feature is available
+                    // under AGPL-3.0, so a "Plan" row would only ever repeat
+                    // the same word.
+                    LabeledContent("Licence", value: "AGPL-3.0")
                     LabeledContent("Devices", value: "\(user.deviceCount ?? 0) / \(user.maxDevices ?? 1)")
                 }
             }

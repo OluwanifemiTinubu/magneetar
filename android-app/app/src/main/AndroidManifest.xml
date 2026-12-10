@@ -268,6 +268,18 @@
             android:foregroundServiceType="camera|microphone"
             android:stopWithTask="false" />
 
+        <!-- ─── One-tap SOS ───────────────────────────────────────────── -->
+        <!-- Started by the SOS button from the (foreground) app, so the
+             camera|microphone|location types are legal; it alerts the family
+             circle, tunes live GPS, captures photo + audio evidence, and
+             runs the siren for at most ten minutes. -->
+        <service
+            android:name=".PanicService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="camera|microphone|location"
+            android:stopWithTask="false" />
+
         <!-- ─── Armed Audio Evidence Watch ────────────────────────────── -->
         <!-- Continuous VAD-gated speech capture (STEALTH) that escalates to
              full EVIDENCE recording on command/theft signal, with a 15s
