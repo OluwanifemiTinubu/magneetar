@@ -104,6 +104,34 @@ class TestDuressBeacon:
         assert row is not None
         assert row["delivered"] == 1
 
+    def test_sos_kind_is_recorded_as_sos_not_duress(self):
+        """The panic button and the duress PIN share one endpoint; the owner
+        must see which one actually happened."""
+        token = register_user("sos@example.com")
+        register_device("sos-1", token, "devicekey-sos-1")
+
+        resp = send_beacon("sos-1", "devicekey-sos-1", kind="sos", message=None)
+        assert resp.status_code == 200, resp.text
+        assert resp.json()["duplicate"] is False
+
+        with get_db_context() as db:
+            sos = db.execute(
+                "SELECT message FROM alerts WHERE device_id='sos-1' " "AND alert_type='sos' AND channel='dashboard'"
+            ).fetchone()
+            duress = db.execute(
+                "SELECT COUNT(*) FROM alerts WHERE device_id='sos-1' AND alert_type='duress'"
+            ).fetchone()[0]
+        assert sos is not None
+        assert sos["message"].startswith("SOS:")
+        assert duress == 0
+
+    def test_unknown_kind_is_rejected(self):
+        token = register_user("badkind@example.com")
+        register_device("sos-2", token, "devicekey-sos-2")
+
+        resp = send_beacon("sos-2", "devicekey-sos-2", kind="panic")
+        assert resp.status_code == 422
+
     def test_beacon_is_deduped_within_a_minute(self):
         token = register_user("dedupe@example.com")
         register_device("dur-2", token, "devicekey-dur-2")

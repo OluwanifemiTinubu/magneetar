@@ -300,10 +300,19 @@ class HomeFragment : Fragment() {
     private fun confirmSOS() {
         AlertDialog.Builder(requireContext())
             .setTitle("SOS Alert")
-            .setMessage("This will sound the alarm on the selected device. Continue?")
+            .setMessage(
+                "This alerts your family circle, sounds the alarm on the selected " +
+                    "device and captures evidence for 10 minutes. Continue?"
+            )
             // "siren" is not a server command (VALID_COMMANDS has "alarm"), so
             // the old payload was rejected outright and the tile did nothing.
-            .setPositiveButton("Send SOS") { _, _ -> sendCommand("alarm") }
+            .setPositiveButton("Send SOS") { _, _ ->
+                // PanicService does the family alert, live GPS and evidence;
+                // nothing ever started it, so the SOS tile only ever sent a
+                // command it could not spell correctly.
+                PanicService.start(requireContext())
+                sendCommand("alarm")
+            }
             .setNegativeButton("Cancel", null)
             .show()
     }

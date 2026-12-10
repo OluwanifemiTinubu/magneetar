@@ -286,6 +286,19 @@ class DuressReport(BaseModel):
     lng: Optional[float] = Field(None, ge=-180, le=180)
     message: Optional[str] = None
     battery_percent: Optional[int] = Field(None, ge=0, le=100)
+    # "duress" (PIN entered under coercion, must look silent) or "sos" (the
+    # owner pressed the panic button and WANTS the family to know). Same
+    # delivery path, different wording — an SOS that said "duress PIN" would
+    # tell a family the wrong story.
+    kind: str = "duress"
+
+    @field_validator("kind")
+    @classmethod
+    def _valid_kind(cls, v: str) -> str:
+        if v not in ("duress", "sos"):
+            raise ValueError("kind must be 'duress' or 'sos'")
+        return v
+
     model: Optional[str] = None
     timestamp: Optional[int] = None
 

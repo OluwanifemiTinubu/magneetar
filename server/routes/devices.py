@@ -987,23 +987,27 @@ async def post_duress(
         raise HTTPException(status_code=404, detail="Device not found")
 
     recent = db.execute(
-        "SELECT 1 FROM alerts WHERE device_id=? AND alert_type='duress' "
-        "AND datetime(sent_at) > datetime('now', ?) LIMIT 1",
-        (device_id, f"-{DURESS_DEDUP_SECONDS} seconds"),
+        "SELECT 1 FROM alerts WHERE device_id=? AND alert_type=? " "AND datetime(sent_at) > datetime('now', ?) LIMIT 1",
+        (device_id, report.kind, f"-{DURESS_DEDUP_SECONDS} seconds"),
     ).fetchone()
     if recent:
         return {"status": "ok", "duplicate": True, "server_time": now.isoformat()}
 
     has_fix = report.lat is not None and report.lng is not None
     location = f"{report.lat:.5f},{report.lng:.5f}" if has_fix else "location unavailable"
-    message = report.message or "DURESS: duress PIN entered — owner may be under coercion"
+    default_message = (
+        "SOS: panic button pressed — owner needs help"
+        if report.kind == "sos"
+        else "DURESS: duress PIN entered — owner may be under coercion"
+    )
+    message = report.message or default_message
 
     # Persist the incident immediately; the alert engine's own per-channel rows
     # come later, but the dashboard history must not wait on providers.
     db.execute(
         """INSERT INTO alerts (device_id, alert_type, channel, recipient, message, delivered)
-           VALUES (?, 'duress', 'dashboard', ?, ?, 1)""",
-        (device_id, device["owner_id"] or "", message),
+           VALUES (?, ?, 'dashboard', ?, ?, 1)""",
+        (device_id, report.kind, device["owner_id"] or "", message),
     )
     db.commit()
 
@@ -1012,7 +1016,7 @@ async def post_duress(
             "type": "alert",
             "data": {
                 "device_id": device_id,
-                "alert_type": "duress",
+                "alert_type": report.kind,
                 "message": message,
                 "severity": "critical",
                 "timestamp": now.isoformat(),
@@ -1025,7 +1029,7 @@ async def post_duress(
     session_battery = report.battery_percent
     await alert_engine.send_all(
         device_id,
-        "duress",
+        report.kind,
         {
             "location": location,
             "time": now.isoformat(),
@@ -1034,8 +1038,8 @@ async def post_duress(
         },
     )
 
-    log_audit("duress_beacon", actor=device_id, details=message[:290])
-    track("duress_beacon", device_id=device_id)
+    log_audit(f"{report.kind}_beacon", actor=device_id, details=message[:290])
+    track(f"{report.kind}_beacon", device_id=device_id)
 
     return {"status": "ok", "duplicate": False, "server_time": now.isoformat()}
 

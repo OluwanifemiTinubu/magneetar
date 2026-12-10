@@ -26,7 +26,7 @@ except ImportError:
 # Alert types that MUST always deliver — theft, SIM swap, and factory-reset
 # attempts are emergencies; quiet hours and per-device type toggles must never
 # silence them.
-ALWAYS_DELIVER_TYPES = {"theft_detected", "factory_reset", "sim_changed", "duress"}
+ALWAYS_DELIVER_TYPES = {"theft_detected", "factory_reset", "sim_changed", "duress", "sos"}
 
 # All alert types the system can raise (drives per-device type toggles).
 ALL_ALERT_TYPES = {
@@ -269,6 +269,19 @@ class AlertEngine:
             "sms": ("MAGNEETAR DURESS: emergency signal from your device at {location}. " "Open the dashboard now."),
             "push_title": "🆘 Duress Signal",
             "push_body": "Emergency signal from your device. Open the dashboard now.",
+        },
+        "sos": {
+            "subject": "🚨 MAGNEETAR: SOS — the panic button was pressed",
+            "email": (
+                "The panic button was pressed on your device. The owner is asking "
+                "for help.\n\n"
+                "Location: {location}\nTime: {time}\nBattery: {battery}\n\n"
+                "Open the dashboard to see the live location and stand the alert down "
+                "when they are safe."
+            ),
+            "sms": ("MAGNEETAR SOS: panic button pressed at {location}. Open the dashboard now."),
+            "push_title": "🚨 SOS",
+            "push_body": "Panic button pressed. Open the dashboard now.",
         },
         "geofence_exit": {
             "subject": "📍 MAGNEETAR: Device left safe zone",
