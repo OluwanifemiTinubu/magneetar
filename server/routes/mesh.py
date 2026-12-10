@@ -18,15 +18,18 @@ Privacy:
 - The stolen device's exact identity is hidden from finders
 """
 
+import hmac
 import sqlite3
 from datetime import datetime, timezone
 from typing import Optional
 
-from auth import get_current_device_or_key, get_current_user
+from auth import get_current_device_or_key, get_current_user, require_dashboard_auth
 from database import get_db
+from encryption import encrypt_location_for_store
 from fastapi import APIRouter, Depends, HTTPException
 from logging_config import get_logger
 from pydantic import BaseModel
+from routes.dashboard_helpers import _assert_device_access
 from websocket_manager import broadcast_to_dashboards
 
 logger = get_logger("magneetar")
@@ -68,7 +71,9 @@ async def register_beacon(
     now = datetime.now(timezone.utc).isoformat()
 
     # Upsert beacon registration
-    existing = db.execute("SELECT id FROM mesh_beacons WHERE device_id=?", (device_id,)).fetchone()
+    # mesh_beacons is keyed by device_id (no surrogate id column) — the old
+    # `SELECT id` made every beacon registration 500.
+    existing = db.execute("SELECT 1 FROM mesh_beacons WHERE device_id=?", (device_id,)).fetchone()
 
     if existing:
         db.execute(
@@ -114,50 +119,61 @@ class SightingReport(BaseModel):
     relayed: Optional[bool] = False  # Was this beacon relayed through another phone?
 
 
-@router.post("/api/mesh/sighting")
-async def report_sighting(
-    report: SightingReport,
-    db: sqlite3.Connection = Depends(get_db),
-    finder_device_id: str = Depends(get_current_device_or_key),
-):
-    """Report a BLE sighting of a stolen device.
+def _resolve_active_beacon(db: sqlite3.Connection, report: "SightingReport"):
+    """Resolve an active beacon from the report.
 
-    Called by finder phones when they detect a beacon.
-    Validates the beacon_token to prevent false reports.
+    Android's scanner sends ONLY the beacon token (the design never puts the
+    stolen device id on the air), so looking the beacon up by device id first
+    returned 404 for every real sighting. Accept either, preferring an exact
+    device id when the caller supplies one.
+    """
+    if report.beacon_device_id:
+        return db.execute(
+            "SELECT device_id, beacon_token FROM mesh_beacons WHERE device_id=? AND active=1",
+            (report.beacon_device_id,),
+        ).fetchone()
+    return db.execute(
+        "SELECT device_id, beacon_token FROM mesh_beacons WHERE beacon_token=? AND active=1",
+        (report.beacon_token,),
+    ).fetchone()
+
+
+async def _record_sighting(
+    db: sqlite3.Connection,
+    report: "SightingReport",
+    finder_device_id: str,
+    log_context: str,
+) -> dict:
+    """Shared sighting pipeline for both auth modes.
+
+    Validates the beacon/token, dedupes per finder+beacon for 5 minutes,
+    persists the sighting (including the recovery-request sighting table when
+    the token belongs to an active recovery request), moves the device's
+    last-known position, and notifies dashboards.
     """
     now = datetime.now(timezone.utc).isoformat()
 
-    # Validate beacon exists and is active
-    beacon = db.execute(
-        "SELECT device_id, beacon_token FROM mesh_beacons " "WHERE device_id=? AND active=1",
-        (report.beacon_device_id,),
-    ).fetchone()
-
+    beacon = _resolve_active_beacon(db, report)
     if not beacon:
-        raise HTTPException(status_code=404, detail="No active beacon for this device")
+        raise HTTPException(status_code=404, detail="No active beacon for this device or token")
 
-    if beacon["beacon_token"] != report.beacon_token:
+    if not hmac.compare_digest(beacon["beacon_token"], report.beacon_token):
         raise HTTPException(status_code=403, detail="Invalid beacon token")
 
-    # Resolve beacon_device_id from the token if not provided (Android sends token only)
-    beacon_device_id = report.beacon_device_id or beacon["device_id"]
+    beacon_device_id = beacon["device_id"]
 
-    # Don't let a device report itself
     if finder_device_id == beacon_device_id:
         raise HTTPException(status_code=400, detail="Cannot report own device")
 
-    # Rate limit: max 1 sighting per finder per beacon per 5 minutes
     recent = db.execute(
         "SELECT 1 FROM mesh_sightings "
         "WHERE beacon_device_id=? AND finder_device_id=? "
         "AND datetime(reported_at) > datetime('now', '-5 minutes') LIMIT 1",
         (beacon_device_id, finder_device_id),
     ).fetchone()
-
     if recent:
         return {"status": "ok", "message": "Sighting already reported recently"}
 
-    # Store sighting (with relay metadata if present)
     db.execute(
         "INSERT INTO mesh_sightings "
         "(beacon_device_id, finder_device_id, lat, lng, accuracy, rssi, hop_count, relayed, reported_at) "
@@ -175,15 +191,43 @@ async def report_sighting(
         ),
     )
 
-    # Update device location with the sighting (approximate, from finder)
-    db.execute(
-        "UPDATE devices SET last_seen=?, last_lat=?, last_lng=? WHERE id=?",
-        (now, report.lat, report.lng, beacon_device_id),
-    )
+    # The dashboard's recovery view reads recovery_sightings, keyed by the
+    # active recovery request. Mirror the sighting there when the beacon token
+    # came from a recovery request (the mesh_beacons path has no request).
+    request_row = db.execute(
+        "SELECT id FROM recovery_requests WHERE beacon_token=? AND status='active' " "ORDER BY created_at DESC LIMIT 1",
+        (report.beacon_token,),
+    ).fetchone()
+    if request_row:
+        db.execute(
+            """INSERT INTO recovery_sightings
+               (request_id, guardian_id, lat, lng, hop_count, relayed, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (
+                request_row["id"],
+                finder_device_id,
+                report.lat,
+                report.lng,
+                report.hop_count or 0,
+                report.relayed or False,
+                now,
+            ),
+        )
 
+    # Persist the approximate position as a real location row so the map and
+    # history show it. devices has no last_lat/last_lng columns — the old
+    # UPDATE referenced them and every sighting 500'd.
+    lat, lng, loc_enc, loc_data = encrypt_location_for_store(report.lat, report.lng, beacon_device_id)
+    db.execute(
+        """INSERT INTO locations
+           (device_id, lat, lng, accuracy_horizontal, provider,
+            device_timestamp, server_timestamp, location_encrypted, location_data)
+           VALUES (?, ?, ?, ?, 'BLE_MESH', ?, ?, ?, ?)""",
+        (beacon_device_id, lat, lng, report.accuracy, now, now, loc_enc, loc_data),
+    )
+    db.execute("UPDATE devices SET last_seen=? WHERE id=?", (now, beacon_device_id))
     db.commit()
 
-    # Notify the owner via WebSocket
     await broadcast_to_dashboards(
         {
             "type": "mesh_sighting",
@@ -200,7 +244,8 @@ async def report_sighting(
     )
 
     logger.info(
-        "BLE sighting reported",
+        "BLE sighting reported (%s)",
+        log_context,
         extra={
             "extra_data": {
                 "beacon": beacon_device_id,
@@ -211,8 +256,17 @@ async def report_sighting(
             }
         },
     )
-
     return {"status": "ok", "message": "Sighting recorded"}
+
+
+@router.post("/api/mesh/sighting")
+async def report_sighting(
+    report: SightingReport,
+    db: sqlite3.Connection = Depends(get_db),
+    finder_device_id: str = Depends(get_current_device_or_key),
+):
+    """Report a BLE sighting of a stolen device (device-key auth)."""
+    return await _record_sighting(db, report, finder_device_id, "device auth")
 
 
 # ─── Sighting Query (for dashboard) ─────────────────────────────────────────
@@ -223,16 +277,16 @@ async def get_sightings(
     device_id: str,
     db: sqlite3.Connection = Depends(get_db),
     limit: int = 20,
-    user_id: str = Depends(get_current_device_or_key),
+    auth: str = Depends(require_dashboard_auth),
 ):
-    """Get recent BLE sightings for a device (owner only)."""
+    """Get recent BLE sightings for a device (owner/viewer).
 
-    # Verify ownership
-    device = db.execute("SELECT owner_id FROM devices WHERE id=?", (device_id,)).fetchone()
-    if not device:
-        raise HTTPException(status_code=404, detail="Device not found")
-    if device["owner_id"] and device["owner_id"] != user_id:
-        raise HTTPException(status_code=403, detail="Not your device")
+    Previously authenticated with ``get_current_device_or_key``, which returns
+    the RAW JWT subject (``user:<id>``) for account tokens — so the owner
+    comparison always failed and the dashboard got 403 on its own device.
+    """
+    limit = max(1, min(limit, 100))
+    _assert_device_access(db, device_id, auth, min_role="viewer")
 
     sightings = db.execute(
         "SELECT lat, lng, accuracy, rssi, finder_device_id, reported_at "
@@ -261,109 +315,18 @@ async def report_sighting_via_recovery(
 ):
     """Alias for /api/mesh/sighting — accepts user JWT auth.
 
-    The Android GuardianBeaconScanner sends user auth (Bearer token),
-    not device auth. This endpoint resolves the user's device and
-    forwards to the same sighting logic.
+    The Android GuardianBeaconScanner sends user auth (Bearer token), not
+    device auth. Resolve the scanning phone from the account, then share the
+    exact same validation/persistence pipeline.
     """
-    now = datetime.now(timezone.utc).isoformat()
-
-    # Find the user's first registered device (guardian scans from their own phone)
     device = db.execute(
-        "SELECT id FROM devices WHERE owner_id=? ORDER BY created_at DESC LIMIT 1",
+        "SELECT id FROM devices WHERE owner_id=? ORDER BY registered DESC LIMIT 1",
         (user_id,),
     ).fetchone()
     if not device:
         raise HTTPException(status_code=404, detail="No device registered for this user")
 
-    finder_device_id = device["id"]
-
-    # Validate beacon exists and is active
-    beacon = db.execute(
-        "SELECT device_id, beacon_token FROM mesh_beacons " "WHERE active=1",
-    ).fetchall()
-
-    # Find the matching beacon by token
-    matched_beacon = None
-    for b in beacon:
-        if b["beacon_token"] == report.beacon_token:
-            matched_beacon = b
-            break
-
-    if not matched_beacon:
-        raise HTTPException(status_code=404, detail="No active beacon for this token")
-
-    beacon_device_id = report.beacon_device_id or matched_beacon["device_id"]
-
-    # Don't let a device report itself
-    if finder_device_id == beacon_device_id:
-        raise HTTPException(status_code=400, detail="Cannot report own device")
-
-    # Rate limit: max 1 sighting per finder per beacon per 5 minutes
-    recent = db.execute(
-        "SELECT 1 FROM mesh_sightings "
-        "WHERE beacon_device_id=? AND finder_device_id=? "
-        "AND datetime(reported_at) > datetime('now', '-5 minutes') LIMIT 1",
-        (beacon_device_id, finder_device_id),
-    ).fetchone()
-
-    if recent:
-        return {"status": "ok", "message": "Sighting already reported recently"}
-
-    # Store sighting
-    db.execute(
-        "INSERT INTO mesh_sightings "
-        "(beacon_device_id, finder_device_id, lat, lng, accuracy, rssi, hop_count, relayed, reported_at) "
-        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (
-            beacon_device_id,
-            finder_device_id,
-            report.lat,
-            report.lng,
-            report.accuracy,
-            report.rssi,
-            report.hop_count or 0,
-            report.relayed or False,
-            now,
-        ),
-    )
-
-    # Update device location with the sighting
-    db.execute(
-        "UPDATE devices SET last_seen=?, last_lat=?, last_lng=? WHERE id=?",
-        (now, report.lat, report.lng, beacon_device_id),
-    )
-
-    db.commit()
-
-    # Notify the owner via WebSocket
-    await broadcast_to_dashboards(
-        {
-            "type": "mesh_sighting",
-            "data": {
-                "device_id": beacon_device_id,
-                "lat": report.lat,
-                "lng": report.lng,
-                "finder": finder_device_id,
-                "hop_count": report.hop_count or 0,
-                "relayed": report.relayed or False,
-                "timestamp": now,
-            },
-        }
-    )
-
-    logger.info(
-        "BLE sighting reported (recovery alias)",
-        extra={
-            "extra_data": {
-                "beacon": beacon_device_id,
-                "finder": finder_device_id,
-                "lat": report.lat,
-                "lng": report.lng,
-            }
-        },
-    )
-
-    return {"status": "ok", "message": "Sighting recorded"}
+    return await _record_sighting(db, report, device["id"], "recovery alias")
 
 
 # ─── Guardian Opt-in Profile ─────────────────────────────────────────────────

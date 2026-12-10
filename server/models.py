@@ -6,7 +6,6 @@ Request/response schemas for all API endpoints.
 import re
 from typing import List, Optional
 
-import plans
 from pydantic import AliasChoices, BaseModel, Field, computed_field, field_validator
 
 # ─── Device Models ───────────────────────────────────────────────────────────
@@ -274,6 +273,23 @@ VALID_COMMANDS = frozenset(
 )
 
 
+class DuressReport(BaseModel):
+    """Silent duress beacon from the app's duress PIN.
+
+    Sent with the device key, not a user session: the panic/duress path must
+    work while the phone is locked and even if the user tokens have been
+    cleared. Coordinates are optional because a thief may have location off.
+    """
+
+    device_id: str
+    lat: Optional[float] = Field(None, ge=-90, le=90)
+    lng: Optional[float] = Field(None, ge=-180, le=180)
+    message: Optional[str] = None
+    battery_percent: Optional[int] = Field(None, ge=0, le=100)
+    model: Optional[str] = None
+    timestamp: Optional[int] = None
+
+
 class CommandRequest(BaseModel):
     device_id: str
     command: str
@@ -501,29 +517,6 @@ class RefreshRequest(BaseModel):
 
 
 # ─── Developer API Keys (docs/developer-api.md) ──────────────────────────────
-
-
-class PlanUpdateRequest(BaseModel):
-    """Admin-only: set a user's plan tier (manual upgrade path).
-
-    The accepted set comes from the canonical plan table (plans.py), so this
-    path can grant every tier the checkout can sell. It previously hardcoded
-    its own list, which is how the admin path ended up unable to grant the
-    tier routes/payments.py was selling.
-    """
-
-    email: str
-    tier: str = "free"
-
-    @field_validator("tier")
-    @classmethod
-    def validate_tier(cls, v):
-        # Customer tiers only — the internal operator tier ("admin") is a
-        # session identity, not something this endpoint hands out.
-        valid = set(plans.PLANS)
-        if v not in valid:
-            raise ValueError(f"tier must be one of {sorted(valid)}")
-        return v
 
 
 # ─── Evidence Models ─────────────────────────────────────────────────────────

@@ -42,13 +42,11 @@ import encryption  # noqa: E402
 from main import app  # noqa: E402, F401  (import-time baseline; access via _current_client())
 
 # ROBUSTNESS NOTE — lazy resolution (see test_sim_change.py docstring):
-# test_e2e / test_sim_change evict config/database/main/routes from sys.modules
-# at IMPORT time and re-import them with THEIR env, so module-level bindings
-# made before that eviction go stale (a dead database module pointing at this
-# file's temp DB while app modules — and call-time helpers like
-# data_export/evidence/routes.guardian/offline_monitor — resolve the CURRENT
-# module). Every helper here resolves modules lazily at call time so writes
-# and reads always hit the SAME (current) database and token secrets.
+# call-time helpers like data_export/evidence/routes.guardian/
+# offline_monitor resolve the `database`/`config` modules when they run, so
+# every helper here resolves modules lazily at call time too. Writes and
+# reads then always hit the SAME database and token secrets the app uses,
+# regardless of the order the suite imported the modules in.
 
 TEST_DEVICE_ID = "enc-device-001"
 LAT, LNG = 9.0820, 8.6753

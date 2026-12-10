@@ -14,9 +14,9 @@ rule-based theft score. These tests pin the safety contract:
    cap/level/gate, only when BOTH the baseline and fusion flags are on,
    and its reasons ride the anomaly list.
 
-P1.7 NOTE: DB access resolves `database` lazily via _live_database() —
-module-level bindings go stale once evictor files restore the pre-eviction
-generation (see test_waari_baseline.py's docstring). These tests exercise
+P1.7 NOTE: DB access resolves `database` lazily via _live_database(), the
+call-time module the app uses (see test_waari_baseline.py's docstring).
+These tests exercise
 the engine functions directly (no TestClient), so no device/user fixtures
 or register-limiter env are needed; each test uses its own in-memory state
 written through the real serializer.

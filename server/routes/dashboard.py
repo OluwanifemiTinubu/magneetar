@@ -323,7 +323,7 @@ async def delete_media(
 
     from media_store import delete_media_file
 
-    delete_media_file(row["file_path"] if "file_path" in row.keys() else None)
+    file_path = row["file_path"] if "file_path" in row.keys() else None
 
     if row["evidence_case_id"]:
         db.execute(
@@ -339,6 +339,15 @@ async def delete_media(
         )
     db.execute("DELETE FROM media WHERE id=?", (media_id,))
     db.commit()
+
+    # Unlink AFTER the row is durably deleted: if the DB step fails the media
+    # row still resolves to a real file. The old order removed the bytes first
+    # and could leave a "missing on server" row. A failed unlink now leaves an
+    # orphan file (harmless, reclaimable) instead of dangling evidence.
+    try:
+        delete_media_file(file_path)
+    except Exception as exc:  # best effort — the row is already gone
+        logger.warning("Media row %s deleted but file cleanup failed: %s", media_id, exc)
 
     log_audit(
         "media_deleted",
@@ -428,6 +437,64 @@ async def generate_evidence_pdf(
 # ─── Alerts ──────────────────────────────────────────────────────────────────
 
 
+@router.get("/api/dashboard/alerts")
+async def get_all_alerts(
+    limit: int = Query(50, ge=1, le=200),
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Alert history across every device the caller can see.
+
+    The per-device route below needs a device id up front; the mobile app's
+    Home/Activity screens show one merged feed and have no selected device at
+    startup, so this is their endpoint. Access mirrors the device list: owned
+    devices plus devices shared with the caller.
+    """
+    user_id = _resolve_user_id(auth)
+    if user_id:
+        rows = db.execute(
+            """SELECT a.*, d.alias AS device_alias
+               FROM alerts a
+               JOIN devices d ON d.id = a.device_id
+               LEFT JOIN device_shares ds
+                      ON ds.device_id = d.id AND ds.grantee_user_id = ?
+               -- Parenthesised: AND binds tighter than OR, so without this the
+               -- ownership branch short-circuited and the incident filter
+               -- never applied.
+               WHERE (d.owner_id = ? OR ds.grantee_user_id IS NOT NULL)
+               -- One row per incident: send_all() records one alerts row per
+               -- delivery channel (email/sms/push/whatsapp), each with that
+               -- channel's own message body, so grouping on message would not
+               -- collapse them. Channel rows for one incident share device,
+               -- type and the instant they were written — bucket that instant
+               -- into 10-second windows and keep the first (dashboard) row.
+               AND a.id IN (
+                   SELECT MIN(b.id) FROM alerts b
+                   GROUP BY b.device_id, b.alert_type,
+                            CAST(strftime('%s', replace(substr(b.sent_at, 1, 19), 'T', ' ')) AS INTEGER) / 10
+               )
+               ORDER BY a.sent_at DESC
+               LIMIT ?""",
+            (user_id, user_id, limit),
+        ).fetchall()
+    else:
+        rows = db.execute(
+            """SELECT a.*, d.alias AS device_alias
+               FROM alerts a
+               JOIN devices d ON d.id = a.device_id
+               WHERE a.id IN (
+                   SELECT MIN(b.id) FROM alerts b
+                   GROUP BY b.device_id, b.alert_type,
+                            CAST(strftime('%s', replace(substr(b.sent_at, 1, 19), 'T', ' ')) AS INTEGER) / 10
+               )
+               ORDER BY a.sent_at DESC
+               LIMIT ?""",
+            (limit,),
+        ).fetchall()
+
+    return {"alerts": [dict(r) for r in rows]}
+
+
 @router.get("/api/dashboard/alerts/{device_id}")
 async def get_alerts(
     device_id: str,
@@ -436,9 +503,15 @@ async def get_alerts(
 ):
     """Get alert history for a device."""
     _assert_device_access(db, device_id, auth, min_role="viewer")
+    # Collapsed per incident, not per channel — same reason as the merged
+    # feed above (one incident writes an alert row for every channel it used).
     rows = db.execute(
-        "SELECT * FROM alerts WHERE device_id=? ORDER BY sent_at DESC LIMIT 50",
-        (device_id,),
+        "SELECT * FROM alerts WHERE device_id=? "
+        "AND id IN (SELECT MIN(b.id) FROM alerts b WHERE b.device_id=? "
+        "           GROUP BY b.alert_type, "
+        "                    CAST(strftime('%s', replace(substr(b.sent_at, 1, 19), 'T', ' ')) AS INTEGER) / 10) "
+        "ORDER BY sent_at DESC LIMIT 50",
+        (device_id, device_id),
     ).fetchall()
 
     return {"alerts": [dict(r) for r in rows]}

@@ -430,21 +430,6 @@ class PostgresDatabase:
 
                     CREATE INDEX IF NOT EXISTS idx_analytics_type_time ON analytics_events(event_type, created_at);
                     CREATE INDEX IF NOT EXISTS idx_analytics_device ON analytics_events(device_id, created_at);
-
-                    -- Payments (Paystack)
-                    CREATE TABLE IF NOT EXISTS payments (
-                        id BIGSERIAL PRIMARY KEY,
-                        user_id TEXT NOT NULL REFERENCES users(id),
-                        reference TEXT UNIQUE NOT NULL,
-                        amount DOUBLE PRECISION NOT NULL,
-                        plan TEXT NOT NULL,
-                        status TEXT DEFAULT 'pending',
-                        paid_at TIMESTAMPTZ,
-                        created_at TIMESTAMPTZ DEFAULT NOW()
-                    );
-                    CREATE INDEX IF NOT EXISTS idx_payments_user ON payments(user_id);
-                    CREATE INDEX IF NOT EXISTS idx_payments_reference ON payments(reference);
-                    CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status);
                 """
                 )
 
@@ -487,6 +472,8 @@ class PostgresDatabase:
                         lng DOUBLE PRECISION NOT NULL,
                         accuracy DOUBLE PRECISION,
                         rssi INTEGER,
+                        hop_count INTEGER DEFAULT 0,
+                        relayed BOOLEAN DEFAULT FALSE,
                         reported_at TIMESTAMPTZ DEFAULT NOW()
                     );
 

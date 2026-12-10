@@ -1,29 +1,42 @@
+"""Magneetar Consent & Privacy API Routes.
+
+- Tracking consent grant / revoke / status (NDPR/GDPR)
+- Abuse reporting + anti-stalking checks
+- Privacy consent recording
+- Data export (right to portability) and deletion (right to erasure)
+- Per-device visibility ("who can see this device")
+
+Every endpoint requires a real account session; operator (master-key) sessions
+may only use the admin anti-stalking check. This module previously imported a
+non-existent ``decode_access_token`` and read a ``user_id`` claim that JWTs do
+not carry, so every route 500'd — auth now goes through the same
+``require_dashboard_auth`` + ``user_id_from_subject`` contract as the rest of
+the API.
 """
-Magneetar Consent & Privacy API Routes
 
-Handles:
-- Tracking consent verification and management
-- Data export requests (GDPR right to portability)
-- Privacy consent recording (NDPR/GDPR)
-- Abuse reporting
-- Consent status checks
-
-All endpoints require authentication.
-"""
-
+import sqlite3
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from abuse_prevention import AbusePreventionEngine
-from database import get_db, get_db_context
-from fastapi import APIRouter, HTTPException, Request
+from auth import require_dashboard_auth, user_id_from_subject
+from data_export import data_export_service
+from database import get_db, get_db_context, log_audit
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
+from routes.dashboard_helpers import _assert_device_access
 
-router = APIRouter()
+router = APIRouter(tags=["consent"])
 
-
-# ── Request Models ─────────────────────────────────────────────────────────
+VALID_REPORT_REASONS = ("stalking", "threat", "harassment", "unauthorized_tracking")
+VALID_PRIVACY_TYPES = (
+    "location_tracking",
+    "evidence_capture",
+    "data_processing",
+    "privacy_policy",
+    "terms_of_service",
+)
 
 
 class ConsentGrantRequest(BaseModel):
@@ -43,54 +56,67 @@ class AbuseReportRequest(BaseModel):
 
 
 class PrivacyConsentRequest(BaseModel):
-    consent_type: str  # "location_tracking", "evidence_capture", "data_processing"
+    consent_type: str
     consent_given: bool
 
 
-class DataExportRequest(BaseModel):
-    pass  # No parameters needed — exports all user data
+# ── Auth helpers ───────────────────────────────────────────────────────────
 
 
-# ── Tracking Consent Endpoints ────────────────────────────────────────────
+def _require_user(auth: str = Depends(require_dashboard_auth)) -> str:
+    """Consent belongs to a real account; operator sessions are rejected."""
+    user_id = user_id_from_subject(auth)
+    if user_id is None:
+        raise HTTPException(status_code=403, detail="User account required")
+    return user_id
+
+
+def _require_operator(auth: str = Depends(require_dashboard_auth)) -> str:
+    if user_id_from_subject(auth) is not None:
+        raise HTTPException(status_code=403, detail="Operator access required")
+    return auth
+
+
+def _require_owned_device(db: sqlite3.Connection, device_id: str, user_id: str) -> None:
+    row = db.execute("SELECT owner_id FROM devices WHERE id=?", (device_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Device not found")
+    if row["owner_id"] != user_id:
+        raise HTTPException(status_code=403, detail="You can only manage your own devices")
+
+
+# ── Tracking Consent Endpoints ─────────────────────────────────────────────
 
 
 @router.post("/api/consent/tracking/grant")
-async def grant_tracking_consent(request: Request, body: ConsentGrantRequest):
-    """
-    Grant explicit consent for location tracking.
-    This MUST be called before any location data is shared with another user.
-    """
-    # Get current user from auth
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
+async def grant_tracking_consent(
+    body: ConsentGrantRequest,
+    db: sqlite3.Connection = Depends(get_db),
+    user_id: str = Depends(_require_user),
+):
+    """Grant a specific account consent to see this device."""
+    _require_owned_device(db, body.device_id, user_id)
 
-    token = auth_header.split(" ", 1)[1]
-    from user_auth import decode_access_token
+    if body.grantee_user_id == user_id:
+        raise HTTPException(status_code=400, detail="You already own this device")
 
-    payload = decode_access_token(token)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
+    grantee = db.execute("SELECT id FROM users WHERE id=?", (body.grantee_user_id,)).fetchone()
+    if not grantee:
+        raise HTTPException(status_code=404, detail="Grantee account not found")
 
-    grantor_user_id = payload.get("user_id", "")
-
-    # Verify the device belongs to the grantor
-    with get_db_context() as db:
-        device = db.execute("SELECT id, owner_id FROM devices WHERE id = ?", (body.device_id,)).fetchone()
-
-        if not device:
-            raise HTTPException(status_code=404, detail="Device not found")
-
-        if device["owner_id"] != grantor_user_id:
-            raise HTTPException(status_code=403, detail="You can only grant consent for your own devices")
-
-    # Record consent
-    engine = AbusePreventionEngine(get_db())
-    consent = await engine.verify_tracking_consent(
+    engine = AbusePreventionEngine()
+    consent = engine.verify_tracking_consent(
+        db,
         device_id=body.device_id,
         grantee_user_id=body.grantee_user_id,
-        grantor_user_id=grantor_user_id,
+        grantor_user_id=user_id,
         consent_method=body.consent_method,
+    )
+    db.commit()
+    log_audit(
+        "tracking_consent_granted",
+        actor=user_id,
+        details=f"Device: {body.device_id}, grantee: {body.grantee_user_id}",
     )
 
     return {
@@ -103,124 +129,88 @@ async def grant_tracking_consent(request: Request, body: ConsentGrantRequest):
 
 
 @router.post("/api/consent/tracking/revoke")
-async def revoke_tracking_consent(request: Request, body: ConsentRevokeRequest):
-    """
-    Revoke tracking consent. Immediately stops all location sharing
-    for this device with all users.
-    """
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
+async def revoke_tracking_consent(
+    body: ConsentRevokeRequest,
+    db: sqlite3.Connection = Depends(get_db),
+    user_id: str = Depends(_require_user),
+):
+    """Revoke all location-sharing consent for this device (one-tap opt-out)."""
+    _require_owned_device(db, body.device_id, user_id)
 
-    token = auth_header.split(" ", 1)[1]
-    from user_auth import decode_access_token
-
-    payload = decode_access_token(token)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-    user_id = payload.get("user_id", "")
-
-    # Verify device ownership
-    with get_db_context() as db:
-        device = db.execute("SELECT id, owner_id FROM devices WHERE id = ?", (body.device_id,)).fetchone()
-
-        if not device:
-            raise HTTPException(status_code=404, detail="Device not found")
-
-        if device["owner_id"] != user_id:
-            raise HTTPException(status_code=403, detail="You can only revoke consent for your own devices")
-
-    # Revoke consent
-    engine = AbusePreventionEngine(get_db())
-    await engine.revoke_tracking_consent(
-        device_id=body.device_id, grantee_user_id=user_id, revocation_method="user_action"
+    engine = AbusePreventionEngine()
+    revoked = engine.revoke_tracking_consent(db, body.device_id, revocation_method="user_action")
+    db.commit()
+    log_audit(
+        "tracking_consent_revoked",
+        actor=user_id,
+        details=f"Device: {body.device_id}, consents revoked: {revoked}",
     )
 
     return {
         "status": "consent_revoked",
         "device_id": body.device_id,
+        "consents_revoked": revoked,
         "message": "Location sharing has been stopped for this device.",
     }
 
 
 @router.get("/api/consent/tracking/status/{device_id}")
-async def get_tracking_consent_status(request: Request, device_id: str):
-    """Get the current tracking consent status for a device."""
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
-
-    token = auth_header.split(" ", 1)[1]
-    from user_auth import decode_access_token
-
-    payload = decode_access_token(token)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-    engine = AbusePreventionEngine(get_db())
-    visibility = await engine.generate_visibility_indicator(device_id)
-
-    return visibility
+async def get_tracking_consent_status(
+    device_id: str,
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Who can see this device, as shown to its owner or a viewer."""
+    _assert_device_access(db, device_id, auth, min_role="viewer")
+    return AbusePreventionEngine().generate_visibility_indicator(db, device_id)
 
 
-# ── Abuse Reporting Endpoints ─────────────────────────────────────────────
+# ── Abuse Reporting Endpoints ──────────────────────────────────────────────
 
 
 @router.post("/api/consent/report")
-async def report_abuse(request: Request, body: AbuseReportRequest):
+async def report_abuse(
+    body: AbuseReportRequest,
+    db: sqlite3.Connection = Depends(get_db),
+    reporter_user_id: str = Depends(_require_user),
+):
     """Report suspected unauthorized tracking or abuse."""
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
-
-    token = auth_header.split(" ", 1)[1]
-    from user_auth import decode_access_token
-
-    payload = decode_access_token(token)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-    reporter_user_id = payload.get("user_id", "")
-
     if reporter_user_id == body.reported_user_id:
         raise HTTPException(status_code=400, detail="Cannot report yourself")
+    if body.reason not in VALID_REPORT_REASONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid report reason. Must be one of: {list(VALID_REPORT_REASONS)}",
+        )
 
-    if body.reason not in ["stalking", "threat", "harassment", "unauthorized_tracking"]:
-        raise HTTPException(status_code=400, detail="Invalid report reason")
+    reported = db.execute("SELECT id FROM users WHERE id=?", (body.reported_user_id,)).fetchone()
+    if not reported:
+        raise HTTPException(status_code=404, detail="Reported account not found")
 
-    engine = AbusePreventionEngine(get_db())
-    report = await engine.report_unauthorized_tracking(
+    result = AbusePreventionEngine().report_unauthorized_tracking(
+        db,
         reporter_user_id=reporter_user_id,
         reported_user_id=body.reported_user_id,
         reason=body.reason,
         evidence=body.evidence,
     )
-
-    return report
+    db.commit()
+    log_audit(
+        "abuse_report_filed",
+        actor=reporter_user_id,
+        details=f"Report {result['report_id']} against {body.reported_user_id}: {body.reason}",
+    )
+    return result
 
 
 @router.get("/api/consent/anti-stalking/{user_id}")
-async def check_stalking_patterns(request: Request, user_id: str):
-    """Check if a user has suspicious tracking patterns (admin only)."""
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
-
-    token = auth_header.split(" ", 1)[1]
-    from user_auth import decode_access_token
-
-    payload = decode_access_token(token)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-    # Only admin can check other users' patterns
-    if payload.get("user_id") != user_id and payload.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="Admin access required")
-
-    engine = AbusePreventionEngine(get_db())
-    patterns = await engine.detect_stalking_patterns(user_id)
-
+async def check_stalking_patterns(
+    user_id: str,
+    db: sqlite3.Connection = Depends(get_db),
+    _: str = Depends(_require_operator),
+):
+    """Operator-only: inspect one account's tracking patterns."""
+    patterns = AbusePreventionEngine().detect_stalking_patterns(db, user_id)
     return {
         "user_id": user_id,
         "patterns_detected": len(patterns),
@@ -240,155 +230,91 @@ async def check_stalking_patterns(request: Request, user_id: str):
 
 
 @router.post("/api/consent/privacy")
-async def record_privacy_consent(request: Request, body: PrivacyConsentRequest):
+async def record_privacy_consent(
+    body: PrivacyConsentRequest,
+    db: sqlite3.Connection = Depends(get_db),
+    user_id: str = Depends(_require_user),
+):
     """Record privacy consent (NDPR/GDPR compliance)."""
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
-
-    token = auth_header.split(" ", 1)[1]
-    from user_auth import decode_access_token
-
-    payload = decode_access_token(token)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-    user_id = payload.get("user_id", "")
-    client_ip = request.client.host if request.client else "unknown"
-    user_agent = request.headers.get("User-Agent", "unknown")
-
-    valid_types = ["location_tracking", "evidence_capture", "data_processing", "privacy_policy", "terms_of_service"]
-    if body.consent_type not in valid_types:
-        raise HTTPException(status_code=400, detail=f"Invalid consent type. Must be one of: {valid_types}")
-
-    with get_db_context() as db:
-        db.execute(
-            """INSERT INTO privacy_consents
-               (user_id, consent_type, consent_given, ip_address, user_agent)
-               VALUES (?, ?, ?, ?, ?)""",
-            (user_id, body.consent_type, body.consent_given, client_ip, user_agent),
+    if body.consent_type not in VALID_PRIVACY_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid consent type. Must be one of: {list(VALID_PRIVACY_TYPES)}",
         )
+
+    now = datetime.now(timezone.utc).isoformat()
+    db.execute(
+        """INSERT INTO privacy_consents
+           (user_id, consent_type, consent_given, consent_timestamp)
+           VALUES (?, ?, ?, ?)""",
+        (user_id, body.consent_type, body.consent_given, now),
+    )
+    db.commit()
 
     return {
         "status": "recorded",
         "consent_type": body.consent_type,
         "consent_given": body.consent_given,
-        "timestamp": datetime.utcnow().isoformat(),
-        "message": f"{'Consent recorded' if body.consent_given else 'Consent withdrawn'}",
+        "timestamp": now,
+        "message": "Consent recorded" if body.consent_given else "Consent withdrawn",
     }
 
 
 @router.post("/api/consent/data-export")
-async def request_data_export(request: Request):
+async def request_data_export(user_id: str = Depends(_require_user)):
+    """Return the account's complete data export (GDPR portability).
+
+    Generated synchronously: the previous implementation only queued a
+    ``pending`` row that no worker ever processed, so the promised download
+    never existed. The export itself is the same payload the
+    ``DataExportService`` builds (user, devices, decrypted locations,
+    commands, alerts, ...).
     """
-    Request export of all user data (GDPR right to portability).
-    Returns a download URL valid for 7 days.
-    """
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
+    export = data_export_service.export_user_data(user_id, "json")
+    if export.get("error"):
+        raise HTTPException(status_code=404, detail=export["error"])
 
-    token = auth_header.split(" ", 1)[1]
-    from user_auth import decode_access_token
-
-    payload = decode_access_token(token)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-    user_id = payload.get("user_id", "")
-
-    # Check for pending export
     with get_db_context() as db:
-        pending = db.execute(
-            """SELECT id, status, download_url, expires_at
-               FROM data_export_requests
-               WHERE user_id = ? AND status IN ('pending', 'ready')
-               ORDER BY requested_at DESC LIMIT 1""",
-            (user_id,),
-        ).fetchone()
-
-        if pending and pending["status"] == "ready":
-            # Check if still valid
-            if pending["expires_at"]:
-                expires = datetime.fromisoformat(pending["expires_at"])
-                if datetime.utcnow() < expires:
-                    return {
-                        "status": "ready",
-                        "download_url": pending["download_url"],
-                        "expires_at": pending["expires_at"],
-                        "message": "Your data export is ready for download.",
-                    }
-
-        # Create new export request
-        export_id = str(uuid.uuid4())
         db.execute(
-            """INSERT INTO data_export_requests (id, user_id, status)
-               VALUES (?, ?, 'pending')""",
-            (export_id, user_id),
+            """INSERT INTO data_export_requests (user_id, status, completed_at)
+               VALUES (?, 'ready', ?)""",
+            (user_id, datetime.now(timezone.utc).isoformat()),
         )
+        db.commit()
 
-    # In production, this would trigger a background job to generate the export
-    # For now, return immediate acknowledgment
+    log_audit("data_export_generated", actor=user_id, details="GDPR export")
+
     return {
-        "status": "pending",
-        "export_id": export_id,
-        "message": (
-            "Your data export request has been received. "
-            "You will be notified when it's ready (typically within 24 hours)."
-        ),
+        "status": "ready",
+        "export_id": uuid.uuid4().hex,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "export": export,
     }
 
 
 @router.delete("/api/consent/data-deletion")
-async def request_data_deletion(request: Request):
-    """
-    Request deletion of all user data (GDPR right to erasure).
-    This is irreversible.
-    """
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
+async def request_data_deletion(user_id: str = Depends(_require_user)):
+    """Permanently delete the account and every owned device (right to erasure)."""
+    result = data_export_service.delete_user_data(user_id, confirm=True)
+    if result.get("error"):
+        raise HTTPException(status_code=400, detail=result["error"])
 
-    token = auth_header.split(" ", 1)[1]
-    from user_auth import decode_access_token
-
-    payload = decode_access_token(token)
-    if not payload:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-    user_id = payload.get("user_id", "")
-
-    with get_db_context() as db:
-        # Soft-delete user (mark as inactive, schedule hard delete)
-        db.execute("""UPDATE users SET is_active = 0 WHERE id = ?""", (user_id,))
-
-        # Revoke all tracking consents
-        db.execute(
-            """UPDATE tracking_consents
-               SET revoked = 1, revocation_method = 'account_deletion'
-               WHERE grantor_user_id = ? OR grantee_user_id = ?""",
-            (user_id, user_id),
-        )
-
-        # Remove from all circles
-        db.execute("""DELETE FROM circle_members WHERE user_id = ?""", (user_id,))
+    log_audit("data_deletion_requested", actor=user_id, details="GDPR erasure")
 
     return {
-        "status": "deletion_scheduled",
-        "message": "Your account has been deactivated and data deletion scheduled. "
-        "All data will be permanently removed within 30 days.",
-        "deletion_date": (datetime.utcnow() + timedelta(days=30)).isoformat(),
+        "status": "deleted",
+        "message": "Your account and all associated data have been permanently deleted.",
+        "deletion_date": (datetime.now(timezone.utc) + timedelta(days=0)).isoformat(),
+        "deleted": result.get("deleted", {}),
     }
 
 
 @router.get("/api/consent/visibility/{device_id}")
-async def get_device_visibility(request: Request, device_id: str):
-    """Get visibility information for a tracked device (shown to device owner)."""
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Authentication required")
-
-    engine = AbusePreventionEngine(get_db())
-    visibility = await engine.generate_visibility_indicator(device_id)
-
-    return visibility
+async def get_device_visibility(
+    device_id: str,
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Visibility information for a tracked device (shown to its viewers)."""
+    _assert_device_access(db, device_id, auth, min_role="viewer")
+    return AbusePreventionEngine().generate_visibility_indicator(db, device_id)

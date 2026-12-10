@@ -269,6 +269,19 @@ def init_db(db_path: str = None):
     except sqlite3.OperationalError:
         pass  # Column already exists
 
+    # BLE mesh relay metadata. The columns were added to recovery_sightings
+    # but the mesh sighting INSERT writes them too — without this ALTER every
+    # guardian sighting 500'd with "no such column: hop_count" on upgraded
+    # databases (fresh CREATEs already carry them).
+    try:
+        c.execute("ALTER TABLE mesh_sightings ADD COLUMN hop_count INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass  # Column already exists
+    try:
+        c.execute("ALTER TABLE mesh_sightings ADD COLUMN relayed BOOLEAN DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass  # Column already exists
+
     # Geofence auto-actions + persisted transition state (v1.5). auto_action
     # is NULL (no reaction beyond the alert) until an owner sets a policy;
     # last_inside is NULL until the device is first observed inside the zone.
@@ -349,20 +362,6 @@ def init_db(db_path: str = None):
             c.execute(f"ALTER TABLE users ADD COLUMN {col} INTEGER DEFAULT 0")
         except sqlite3.OperationalError:
             pass  # Column already exists
-
-    # ─── Billing columns (v1.4.4) ──────────────────────────────────────────
-    # The payments routes write/read these, but they were never created — the
-    # first successful /api/payments/verify, the webhook's payment_failed
-    # branch, and GET /api/payments/status all 500'd on "no such column".
-    # last_payment_at records when the tier was last activated from a real
-    # payment; payment_failed_at starts the grace period (tier is kept for
-    # GRACE_PERIOD_DAYS — see routes/payments.py).
-    for col in ("last_payment_at", "payment_failed_at"):
-        try:
-            c.execute(f"ALTER TABLE users ADD COLUMN {col} TIMESTAMP")
-        except sqlite3.OperationalError:
-            pass  # Column already exists
-
     c.executescript(
         """
         -- Password reset + email verification tokens (single-use, hashed,
@@ -812,22 +811,6 @@ def init_db(db_path: str = None):
         CREATE INDEX IF NOT EXISTS idx_analytics_type_time ON analytics_events(event_type, created_at);
         CREATE INDEX IF NOT EXISTS idx_analytics_device ON analytics_events(device_id, created_at);
 
-        -- ─── Payments (Paystack) ─────────────────────────────────────────────
-        CREATE TABLE IF NOT EXISTS payments (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id TEXT NOT NULL,
-            reference TEXT UNIQUE NOT NULL,
-            amount REAL NOT NULL,
-            plan TEXT NOT NULL,
-            status TEXT DEFAULT 'pending',
-            paid_at TIMESTAMP,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users(id)
-        );
-        CREATE INDEX IF NOT EXISTS idx_payments_user ON payments(user_id);
-        CREATE INDEX IF NOT EXISTS idx_payments_reference ON payments(reference);
-        CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status);
-
         -- ─── Error Log ───────────────────────────────────────────────────────
         CREATE TABLE IF NOT EXISTS error_log (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -868,6 +851,10 @@ def init_db(db_path: str = None):
             lng REAL NOT NULL,
             accuracy REAL,
             rssi INTEGER,
+            -- Relay metadata (offline-network design §3.3): hop_count + relayed
+            -- drive the "seen directly" vs "relayed by N guardians" label.
+            hop_count INTEGER DEFAULT 0,
+            relayed BOOLEAN DEFAULT 0,
             reported_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         );
 
@@ -1047,8 +1034,18 @@ def delete_device_cascade(conn, device_id: str):
         "error_log",
         "waari_feedback",
         "waari_baselines",
+        # FK-bearing rows that were missing from this list: a device shared to
+        # a circle or with tracking consent could not be deleted at all
+        # (FOREIGN KEY constraint failed).
+        "tracking_consents",
+        "circle_devices",
+        # No FKs, but dangling rows would keep reporting a dead device.
+        "mesh_beacons",
     ):
         conn.execute(f"DELETE FROM {table} WHERE device_id=?", (device_id,))
+
+    # mesh_sightings names the column beacon_device_id, not device_id.
+    conn.execute("DELETE FROM mesh_sightings WHERE beacon_device_id=?", (device_id,))
 
     conn.execute("DELETE FROM devices WHERE id=?", (device_id,))
 
@@ -1366,7 +1363,6 @@ def ensure_initialized() -> bool:
         "abuse_reports",
         "privacy_consents",
         "data_export_requests",
-        "payments",
         "circles",  # Group device sharing
         "circle_members",
         "circle_devices",
@@ -1454,11 +1450,6 @@ def ensure_initialized() -> bool:
         "file_size",
     }
     # Account-security columns — 2FA state (secret encrypted, replay period).
-    # last_payment_at/payment_failed_at: billing state written by the Paystack
-    # routes (grace period + last activation). A DB that predates them must
-    # not take the no-op fast path — that shipped once: the columns were
-    # written by routes/payments.py but never created anywhere, so /verify,
-    # the webhook's payment-failed branch, and /status all 500'd.
     expected_users_columns = {
         "id",
         "email",
@@ -1472,8 +1463,6 @@ def ensure_initialized() -> bool:
         "totp_secret_enc",
         "totp_enabled",
         "totp_last_period",
-        "last_payment_at",
-        "payment_failed_at",
     }
     # Developer API key columns — key_type (readonly enforcement) +
     # request_count (usage metering, v1.7). A DB that predates them must not

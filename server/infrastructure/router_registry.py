@@ -47,6 +47,11 @@ def register_all_routers(app: FastAPI) -> None:
 
     app.include_router(metrics_router)
 
+    # ── Operator console (fleet-wide view for the instance operator) ──────────
+    from routes.admin import router as admin_router
+
+    app.include_router(admin_router)
+
     # ── Offline / low-connectivity channels ───────────────────────────────────
     from routes.mesh import router as mesh_router
     from routes.sms import router as sms_router
@@ -65,10 +70,10 @@ def register_all_routers(app: FastAPI) -> None:
     app.include_router(circles_router)
     app.include_router(consent_router)
 
-    # ── Payments ──────────────────────────────────────────────────────────────
-    from routes.payments import router as payments_router
+    # ── Device-to-device pairing (offline network) ────────────────────────────
+    from routes.p2p import router as p2p_router
 
-    app.include_router(payments_router)
+    app.include_router(p2p_router)
 
     # ── APK distribution (infrastructure, not a domain) ───────────────────────
     from infrastructure.routes import router as apk_router

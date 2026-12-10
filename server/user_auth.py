@@ -7,6 +7,7 @@ import re
 import uuid
 from datetime import datetime, timezone
 
+import plans
 from auth import (
     check_login_rate_limit,
     create_user_tokens,
@@ -19,7 +20,6 @@ from config import plan_device_limit, settings
 from database import check_rate_limit, delete_device_cascade, get_db_context, log_audit
 from fastapi import APIRouter, Depends, HTTPException, Request
 from models import (
-    PlanUpdateRequest,
     RefreshRequest,
     TokenResponse,
     UserLoginRequest,
@@ -249,7 +249,9 @@ async def get_me(user_id: str = Depends(get_current_user)):
             id=user["id"],
             email=user["email"],
             display_name=user["display_name"],
-            tier=user["tier"],
+            # Legacy paid-tier values resolve to "free" so the dashboard only
+            # ever sees the two real values: community or admin.
+            tier=plans.resolve_tier(user["tier"]),
             is_active=user["is_active"],
             created_at=user["created_at"],
             device_count=device_count,
@@ -263,30 +265,6 @@ async def get_me(user_id: str = Depends(get_current_user)):
 async def refresh_user_token(req: RefreshRequest):
     """Refresh user JWT tokens."""
     return refresh_access_token(req.refresh_token)
-
-
-@router.put("/api/auth/plan")
-async def update_user_plan(req: PlanUpdateRequest, user_id: str = Depends(get_current_user)):
-    """Set a user's plan tier. Admin only (dashboard/API-key auth).
-
-    This is the manual upgrade path until self-serve payments land: an
-    operator upgrades an account after payment, and plan_device_limit()
-    immediately gates how many devices it may own.
-    """
-    is_admin = user_id == "api_key_user" or user_id.startswith("dashboard:")
-    if not is_admin:
-        raise HTTPException(status_code=403, detail="Admin access required")
-
-    with get_db_context() as db:
-        user = db.execute("SELECT id FROM users WHERE email=?", (req.email,)).fetchone()
-        if not user:
-            raise HTTPException(status_code=404, detail="User not found")
-
-        db.execute("UPDATE users SET tier=? WHERE id=?", (req.tier, user["id"]))
-        db.commit()
-        log_audit("plan_updated", actor=user_id, details=f"{req.email} → {req.tier}")
-
-    return {"status": "ok", "email": req.email, "tier": req.tier}
 
 
 @router.delete("/api/auth/user/account")
@@ -320,6 +298,14 @@ async def delete_user_account(user_id: str = Depends(get_current_user)):
         # Guardian profile + sightings reference the user, not the device.
         db.execute("DELETE FROM recovery_sightings WHERE guardian_id=?", (user_id,))
         db.execute("DELETE FROM guardian_profiles WHERE user_id=?", (user_id,))
+
+        # Circles, consents, shares and privacy records too — a users row can
+        # only be deleted after these references are gone, and leaving them
+        # behind made "permanently deleted" incomplete.
+        from data_export import purge_user_relations
+
+        purge_user_relations(db, user_id)
+
         db.execute("DELETE FROM users WHERE id=?", (user_id,))
         db.commit()
 

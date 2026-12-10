@@ -24,6 +24,32 @@ from encryption import decrypt_location_row
 logger = logging.getLogger(__name__)
 
 
+def purge_user_relations(conn, user_id: str) -> None:
+    """Remove every row that references the account outside its devices.
+
+    Calling this before ``DELETE FROM users`` is what makes erasure actually
+    erase: circle memberships, owned circles, consent grants, device shares,
+    privacy-consent records and queued export requests all carry the user id
+    and used to survive account deletion (and, when FK enforcement is on,
+    made the user DELETE itself fail). The caller commits.
+    """
+    owned_circles = [r["id"] for r in conn.execute("SELECT id FROM circles WHERE owner_id=?", (user_id,)).fetchall()]
+    for circle_id in owned_circles:
+        conn.execute("DELETE FROM circle_devices WHERE circle_id=?", (circle_id,))
+        conn.execute("DELETE FROM circle_members WHERE circle_id=?", (circle_id,))
+        conn.execute("DELETE FROM circles WHERE id=?", (circle_id,))
+
+    conn.execute(
+        "DELETE FROM tracking_consents WHERE grantor_user_id=? OR grantee_user_id=?",
+        (user_id, user_id),
+    )
+    conn.execute("DELETE FROM device_shares WHERE grantee_user_id=? OR created_by=?", (user_id, user_id))
+    conn.execute("DELETE FROM circle_devices WHERE shared_by=?", (user_id,))
+    conn.execute("DELETE FROM circle_members WHERE user_id=?", (user_id,))
+    conn.execute("DELETE FROM privacy_consents WHERE user_id=?", (user_id,))
+    conn.execute("DELETE FROM data_export_requests WHERE user_id=?", (user_id,))
+
+
 class DataExportService:
     """GDPR-compliant data export service."""
 
@@ -321,6 +347,10 @@ class DataExportService:
             conn.execute("DELETE FROM recovery_requests WHERE owner_id=?", (user_id,))
             conn.execute("DELETE FROM password_reset_tokens WHERE user_id=?", (user_id,))
             conn.execute("DELETE FROM email_verify_tokens WHERE user_id=?", (user_id,))
+
+            # Circles, consents, shares and privacy records referencing the
+            # account (and its owned circles) — otherwise erasure is partial.
+            purge_user_relations(conn, user_id)
 
             # Delete user account
             conn.execute("DELETE FROM users WHERE id=?", (user_id,))

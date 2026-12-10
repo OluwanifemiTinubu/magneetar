@@ -21,12 +21,11 @@ import math
 import pytest
 from waari import TelemetryPing
 
-# NOTE: no env mutation, no module eviction, no DB setup here. These tests are
-# pure: they exercise WaariEngine.check_geofences arithmetic directly and
-# never touch the database or settings. Mutating os.environ / evicting
-# config/database/main from sys.modules at import time poisons every test file
-# that runs after this one ("Invalid API key" 401s from a stale module
-# generation), so this file deliberately stays inert.
+# NOTE: no env mutation and no DB setup here. These tests are pure: they
+# exercise WaariEngine.check_geofences arithmetic directly and never touch the
+# database or settings. Mutating os.environ at import time poisons every test
+# file that runs after this one ("Invalid API key" 401s from settings bound
+# to a foreign key), so this file deliberately stays inert.
 
 # ── Fixtures ─────────────────────────────────────────────────────────────────
 

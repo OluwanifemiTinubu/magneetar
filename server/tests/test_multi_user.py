@@ -38,6 +38,7 @@ from auth import (  # noqa: E402 (env set above)
     user_id_from_subject,
 )
 from main import app  # noqa: E402
+from tests.db_reset import reset_database  # noqa: E402
 
 client = TestClient(app)
 
@@ -111,29 +112,10 @@ def reset_db_state():
     minutes, so rate_limits must be cleared too. Child tables are wiped first
     to satisfy FK constraints.
     """
-    with database.get_db_context() as conn:
-        # Child tables first (satisfy FK constraints): the Guardian Network
-        # tables reference devices, so wipe them before devices/users.
-        for table in (
-            "locations",
-            "media",
-            "commands",
-            "evidence_cases",
-            "alerts",
-            "heartbeats",
-            "geofences",
-            "device_shares",
-            "fcm_tokens",
-            "recovery_sightings",
-            "recovery_requests",
-            "guardian_profiles",
-            "devices",
-            "users",
-            "audit_log",
-            "rate_limits",
-        ):
-            conn.execute(f"DELETE FROM {table}")
-        conn.commit()
+    # Every table is cleared (FK-safe order), not only the ones this file
+    # writes: the suite shares one database, so rows from other files still
+    # reference devices/users (e.g. waari_feedback written by a ping).
+    reset_database()
 
     # Clear in-memory WebSocket owner caches too — register/claim call
     # update_device_owner(), so stale mappings accumulate across tests.
@@ -879,13 +861,7 @@ class TestDeviceLimit:
         assert resp.status_code == 200
 
 
-# ─── Plan-based device limits (free=1 / personal=3 / guardian=10) ───────────
-
-
-def _admin_headers() -> dict:
-    """Dashboard (admin) auth — the manual-upgrade path uses this."""
-    tokens = create_dashboard_tokens(TEST_API_KEY)
-    return {"Authorization": f"Bearer {tokens['token']}"}
+# ─── Device allowance (operator-set, no paid tiers) ──────────────────────────
 
 
 def _register_raw(device_id: str, user_token: str):
@@ -897,7 +873,7 @@ def _register_raw(device_id: str, user_token: str):
         json={
             "device_id": device_id,
             "fingerprint": f"fp-{device_id}",
-            "model": "Plan Test Device",
+            "model": "Allowance Test Device",
             "os_version": "Android 14",
             "app_version": "1.1.0",
         },
@@ -905,131 +881,46 @@ def _register_raw(device_id: str, user_token: str):
     )
 
 
-class TestPlanDeviceLimits:
-    def test_free_tier_caps_at_free_allowance(self):
-        """Free tier is limited to MAX_DEVICES_PER_USER (default 1). Parameterized
-        on the ambient setting so the test holds whether or not a deployment's
-        .env overrides MT_MAX_DEVICES (CI has no .env → 1)."""
-        user = register_user("plan-free@example.com")
+class TestDeviceAllowance:
+    def test_community_allowance_caps_new_devices(self):
+        """Every account gets MAX_DEVICES_PER_USER (default 1) devices.
+        Parameterized on the ambient setting so the test holds whether or not
+        a deployment's .env overrides MT_MAX_DEVICES (CI has no .env → 1)."""
+        user = register_user("allowance-user@example.com")
         limit = config.settings.MAX_DEVICES_PER_USER
 
         for i in range(1, limit + 1):
-            assert _register_raw(f"plan-free-{i}", user["token"]).status_code == 200
+            assert _register_raw(f"allowance-{i}", user["token"]).status_code == 200
 
-        resp = _register_raw(f"plan-free-{limit + 1}", user["token"])
+        resp = _register_raw(f"allowance-{limit + 1}", user["token"])
         assert resp.status_code == 403
-        assert "limit" in resp.json()["detail"].lower()
+        detail = resp.json()["detail"].lower()
+        assert "limit" in detail
+        # There is no paid upgrade path any more; point at the operator's knob.
+        assert "upgrade" not in detail
 
-    def test_personal_tier_allows_plan_allowance(self):
-        """Personal allows PLAN_DEVICE_LIMITS['personal'] devices (default 3),
-        parameterized so an MT_PLAN_LIMITS override doesn't break the test."""
-        user = register_user("plan-personal@example.com")
-        resp = client.put(
-            "/api/auth/plan",
-            json={"email": "plan-personal@example.com", "tier": "personal"},
-            headers=_admin_headers(),
-        )
-        assert resp.status_code == 200, resp.text
-
-        limit = config.settings.PLAN_DEVICE_LIMITS.get("personal", 3)
-        for i in range(1, limit + 1):
-            assert _register_raw(f"plan-personal-{i}", user["token"]).status_code == 200
-
-        # One past the allowance → 403.
-        assert _register_raw(f"plan-personal-{limit + 1}", user["token"]).status_code == 403
-
-    def test_guardian_tier_allows_ten_devices(self):
-        user = register_user("plan-guardian@example.com")
-        resp = client.put(
-            "/api/auth/plan",
-            json={"email": "plan-guardian@example.com", "tier": "guardian"},
-            headers=_admin_headers(),
-        )
-        assert resp.status_code == 200, resp.text
-
-        for i in range(1, 11):
-            assert _register_raw(f"plan-guardian-{i}", user["token"]).status_code == 200
-
-        # 11th device exceeds the guardian allowance of 10 — the error names
-        # the upgrade path so the user knows why.
-        resp = _register_raw("plan-guardian-11", user["token"])
-        assert resp.status_code == 403
-        assert "upgrade" in resp.json()["detail"].lower()
-
-    def test_plan_update_requires_admin(self):
-        user = register_user("plan-user@example.com")
-        resp = client.put(
-            "/api/auth/plan",
-            json={"email": "plan-user@example.com", "tier": "personal"},
-            headers=user_headers(user["token"]),
-        )
-        assert resp.status_code == 403
-
-    def test_plan_update_unknown_user_404(self):
-        resp = client.put(
-            "/api/auth/plan",
-            json={"email": "nobody@example.com", "tier": "personal"},
-            headers=_admin_headers(),
-        )
-        assert resp.status_code == 404
-
-    def test_downgrade_keeps_devices_but_blocks_new(self):
-        """The downgrade promise: existing devices stay, only NEW links are
-        capped (enforcement happens at register/claim, never retroactively)."""
-        user = register_user("plan-downgrade@example.com")
-        resp = client.put(
-            "/api/auth/plan",
-            json={"email": "plan-downgrade@example.com", "tier": "guardian"},
-            headers=_admin_headers(),
-        )
-        assert resp.status_code == 200, resp.text
-        for i in range(1, 4):
-            assert _register_raw(f"plan-downgrade-{i}", user["token"]).status_code == 200
-
-        # Downgrade to free — the 3 devices remain owned and visible.
-        resp = client.put(
-            "/api/auth/plan",
-            json={"email": "plan-downgrade@example.com", "tier": "free"},
-            headers=_admin_headers(),
-        )
-        assert resp.status_code == 200, resp.text
+    def test_legacy_paid_tier_resolves_to_community(self):
+        """A row left over from the paid-plan era must not break: it resolves
+        to the community allowance (the instance setting), not an old cap or
+        an unlimited one."""
+        user = register_user("allowance-legacy@example.com")
+        user_id = user_id_of(user["token"])
+        with database.get_db_context() as db:
+            db.execute("UPDATE users SET tier='enterprise' WHERE id=?", (user_id,))
+            db.commit()
 
         me = client.get("/api/auth/me", headers=user_headers(user["token"])).json()
-        assert me["device_count"] == 3
+        assert me["tier"] == "free"
         assert me["max_devices"] == config.settings.MAX_DEVICES_PER_USER
 
-        # A NEW device is now blocked by the free allowance.
-        resp = _register_raw("plan-downgrade-4", user["token"])
-        assert resp.status_code == 403
-        assert "limit" in resp.json()["detail"].lower()
-
-    def test_invalid_tier_rejected(self):
-        resp = client.put(
-            "/api/auth/plan",
-            json={"email": "anyone@example.com", "tier": "platinum"},
-            headers=_admin_headers(),
-        )
-        assert resp.status_code == 422
-
-    def test_me_reflects_tier_and_allowance(self):
-        user = register_user("plan-me@example.com")
-        register_device("plan-me-device", user_token=user["token"])
+    def test_me_reflects_allowance(self):
+        user = register_user("allowance-me@example.com")
+        register_device("allowance-me-device", user_token=user["token"])
 
         me = client.get("/api/auth/me", headers=user_headers(user["token"])).json()
         assert me["tier"] == "free"
         assert me["max_devices"] == config.settings.MAX_DEVICES_PER_USER
         assert me["device_count"] == 1
-
-        resp = client.put(
-            "/api/auth/plan",
-            json={"email": "plan-me@example.com", "tier": "guardian"},
-            headers=_admin_headers(),
-        )
-        assert resp.status_code == 200, resp.text
-
-        me = client.get("/api/auth/me", headers=user_headers(user["token"])).json()
-        assert me["tier"] == "guardian"
-        assert me["max_devices"] == 10
 
 
 # ─── Permanent deletion (privacy policy promise) ─────────────────────────────

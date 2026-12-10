@@ -87,16 +87,12 @@ def register_device() -> None:
 
 
 def seed_device_row() -> None:
-    """Insert the device row DIRECTLY into the CURRENT database module's DB.
+    """Insert the device row through the same `database` module send_all uses.
 
-    send_all resolves `from database import get_db_context` at call time, so it
-    reads/writes whichever `database` module is live in sys.modules. test_e2e
-    evicts the server modules at collection, so by the time these tests RUN the
-    live `database` module may be a DIFFERENT instance than the one the app's
-    TestClient binds to — an app-based register_device() would seed the wrong
-    DB and the alert INSERT would fail its foreign key. Writing the row through
-    the same module send_all uses keeps the send_all tests consistent in any
-    collection order (isolation or full suite).
+    send_all resolves `from database import get_db_context` at call time, so
+    writing the row through a call-time import keeps the seed in the DB the
+    alert INSERT targets — an app-based register_device() could seed
+    elsewhere and the INSERT would fail its foreign key.
     """
     import database as db_module
 
@@ -132,9 +128,8 @@ def set_prefs_row(
 ) -> None:
     """Write prefs directly to the devices row (bypasses endpoint for send_all tests).
 
-    Imports database fresh (codebase convention): test_e2e evicts the module
-    from sys.modules mid-suite, so a module-level binding would write to a
-    different DB than the running app.
+    Imports database at call time (codebase convention), so the write always
+    lands in the DB the running app uses.
     """
     import database as db_module
 
@@ -337,9 +332,9 @@ def test_send_all_suppresses_non_emergency_during_quiet_hours():
     seed_device_row()
     set_prefs_row(quiet_start=22, quiet_end=7)
 
-    # Import FRESH inside the test (codebase convention): test_e2e evicts the
-    # alerts module from sys.modules during collection, so a module-level
-    # AlertEngine + patch("alerts.datetime") would target different instances.
+    # Import FRESH inside the test (codebase convention): a module-level
+    # AlertEngine + patch("alerts.datetime") would target instances captured
+    # at import time rather than the ones this test exercises.
     from alerts import AlertEngine as FreshEngine
 
     engine = FreshEngine()

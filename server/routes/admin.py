@@ -1,15 +1,21 @@
-"""Magneetar Admin Dashboard API
-Internal company dashboard for Magneetar workers.
+"""Magneetar Operator Console API
 
-Features:
-- User analytics (signups, active, churned)
-- Revenue metrics (subscriptions, bounties)
-- System health (uptime, errors, performance)
-- Support ticket management
-- Device fleet overview
-- Community watch analytics
-- Feature flag management
-- Maintenance mode control
+Self-hosted instances are run by one operator — the account behind the master
+key. These endpoints give that operator the fleet-wide view the per-account
+dashboard deliberately withholds:
+
+- User and device totals, growth, and activity
+- Alert volume and system health
+- User and device listings (for support)
+- Feature-flag and maintenance-mode control
+
+There is no billing surface here: Magneetar is free software (AGPL-3.0) and
+every account has the same capabilities. Only the device allowance is an
+operator decision (``MT_MAX_DEVICES``).
+
+Access control: operator endpoints accept dashboard JWTs (subject
+``dashboard:<hash>``) and reject ordinary ``user:`` accounts, mirroring
+``routes/metrics.py``.
 """
 
 import logging
@@ -17,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from auth import require_dashboard_auth, user_id_from_subject
-from database import get_db_context
+from database import get_db_context, log_audit
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
@@ -25,69 +31,48 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
-def _require_admin(auth: str = Depends(require_dashboard_auth)) -> str:
-    """Only admin users can access the admin dashboard."""
-    user_id = user_id_from_subject(auth)
-    with get_db_context() as db:
-        user = db.execute(
-            "SELECT role FROM users WHERE id = ?",
-            (user_id,),
-        ).fetchone()
-        if not user or user[0] != "admin":
-            raise HTTPException(status_code=403, detail="Admin access required")
-    return user_id
+def _require_operator(auth: str = Depends(require_dashboard_auth)) -> str:
+    """Only the instance operator (dashboard JWT) may use the console.
+
+    A dashboard JWT's subject is ``dashboard:<hash>``; a regular account's is
+    ``user:<id>``. Anything that resolves to a real user id is refused, so a
+    shared dashboard link or a user session cannot read fleet-wide data.
+    """
+    if user_id_from_subject(auth) is not None:
+        raise HTTPException(status_code=403, detail="Operator access required")
+    return auth
 
 
 # ─── Overview Stats ─────────────────────────────────────────────────────────
 
 
-@router.get("/stats")
-async def get_admin_stats(auth: str = Depends(_require_admin)):
-    """Get high-level admin dashboard stats."""
+def build_admin_stats() -> dict:
+    """Collect the console's overview payload from the current database.
+
+    Plain function (no FastAPI dependency) so the admin WebSocket can reuse the
+    exact same numbers instead of duplicating the queries.
+    """
     now = datetime.now(timezone.utc)
     today = now.date().isoformat()
     week_ago = (now - timedelta(days=7)).isoformat()
-    month_ago = (now - timedelta(days=30)).isoformat()
+    day_ago = (now - timedelta(hours=24)).isoformat()
+    hour_ago = (now - timedelta(hours=1)).isoformat()
 
     with get_db_context() as db:
-        # User stats
         total_users = db.execute("SELECT COUNT(*) FROM users").fetchone()[0]
         new_users_today = db.execute("SELECT COUNT(*) FROM users WHERE created_at >= ?", (today,)).fetchone()[0]
         new_users_week = db.execute("SELECT COUNT(*) FROM users WHERE created_at >= ?", (week_ago,)).fetchone()[0]
         active_users = db.execute(
             "SELECT COUNT(DISTINCT owner_id) FROM devices WHERE last_seen >= ?",
-            ((now - timedelta(hours=24)).isoformat(),),
+            (day_ago,),
         ).fetchone()[0]
 
-        # Device stats
         total_devices = db.execute("SELECT COUNT(*) FROM devices").fetchone()[0]
-        active_devices = db.execute(
-            "SELECT COUNT(*) FROM devices WHERE last_seen >= ?",
-            ((now - timedelta(hours=1)).isoformat(),),
-        ).fetchone()[0]
+        active_devices = db.execute("SELECT COUNT(*) FROM devices WHERE last_seen >= ?", (hour_ago,)).fetchone()[0]
         stolen_devices = db.execute("SELECT COUNT(*) FROM devices WHERE is_stolen = 1").fetchone()[0]
 
-        # Subscription stats
-        paying_users = db.execute("SELECT COUNT(*) FROM users WHERE subscription_status = 'active'").fetchone()[0]
-        personal_subs = db.execute(
-            "SELECT COUNT(*) FROM users WHERE subscription_plan LIKE 'personal%' AND subscription_status = 'active'"
-        ).fetchone()[0]
-        family_subs = db.execute(
-            "SELECT COUNT(*) FROM users WHERE subscription_plan LIKE 'family%' AND subscription_status = 'active'"
-        ).fetchone()[0]
-
-        # Revenue estimate (monthly)
-        monthly_revenue = personal_subs * 1500 + family_subs * 3000  # in Naira
-
-        # Alert stats
-        alerts_today = db.execute("SELECT COUNT(*) FROM alerts WHERE created_at >= ?", (today,)).fetchone()[0]
-        alerts_week = db.execute("SELECT COUNT(*) FROM alerts WHERE created_at >= ?", (week_ago,)).fetchone()[0]
-
-        # Community watch stats
-        theft_reports = db.execute("SELECT COUNT(*) FROM theft_reports WHERE created_at >= ?", (month_ago,)).fetchone()[
-            0
-        ]
-        active_bounties = db.execute("SELECT COUNT(*) FROM bounties WHERE status = 'active'").fetchone()[0]
+        alerts_today = db.execute("SELECT COUNT(*) FROM alerts WHERE sent_at >= ?", (today,)).fetchone()[0]
+        alerts_week = db.execute("SELECT COUNT(*) FROM alerts WHERE sent_at >= ?", (week_ago,)).fetchone()[0]
 
     return {
         "users": {
@@ -101,33 +86,29 @@ async def get_admin_stats(auth: str = Depends(_require_admin)):
             "active_1h": active_devices,
             "stolen": stolen_devices,
         },
-        "revenue": {
-            "paying_users": paying_users,
-            "personal_subs": personal_subs,
-            "family_subs": family_subs,
-            "monthly_estimate_naira": monthly_revenue,
-            "monthly_estimate_usd": monthly_revenue // 800,  # Rough USD conversion
-        },
         "alerts": {
             "today": alerts_today,
             "this_week": alerts_week,
         },
-        "community": {
-            "theft_reports_30d": theft_reports,
-            "active_bounties": active_bounties,
-        },
     }
 
 
-# ─── User Growth Chart ─────────────────────────────────────────────────────
+@router.get("/stats")
+async def get_admin_stats(_: str = Depends(_require_operator)):
+    """High-level fleet statistics for the operator console."""
+    return build_admin_stats()
+
+
+# ─── User Growth Chart ──────────────────────────────────────────────────────
 
 
 @router.get("/user-growth")
 async def get_user_growth(
     days: int = 30,
-    auth: str = Depends(_require_admin),
+    _: str = Depends(_require_operator),
 ):
-    """Get daily user signup data for charting."""
+    """Daily signup counts for charting (``days`` is clamped to 1–365)."""
+    days = max(1, min(days, 365))
     cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
 
     with get_db_context() as db:
@@ -146,61 +127,21 @@ async def get_user_growth(
     }
 
 
-# ─── Revenue Chart ──────────────────────────────────────────────────────────
-
-
-@router.get("/revenue")
-async def get_revenue_data(
-    days: int = 30,
-    auth: str = Depends(_require_admin),
-):
-    """Get daily revenue data for charting."""
-    cutoff = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
-
-    with get_db_context() as db:
-        # Estimate daily revenue from active subscriptions
-        rows = db.execute(
-            """SELECT DATE(subscription_started) as day,
-                      COUNT(CASE WHEN subscription_plan LIKE 'personal%' THEN 1 END) * 1500 +
-                      COUNT(CASE WHEN subscription_plan LIKE 'family%' THEN 1 END) * 3000 as revenue
-               FROM users
-               WHERE subscription_status = 'active'
-                 AND subscription_started >= ?
-               GROUP BY day
-               ORDER BY day""",
-            (cutoff,),
-        ).fetchall()
-
-    return {
-        "data": [{"date": r[0], "revenue_naira": r[1]} for r in rows],
-        "period_days": days,
-    }
-
-
 # ─── System Health ──────────────────────────────────────────────────────────
 
 
 @router.get("/health")
-async def get_system_health(auth: str = Depends(_require_admin)):
-    """Get system health metrics."""
+async def get_system_health(_: str = Depends(_require_operator)):
+    """Operational health snapshot for the operator console."""
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=24)).isoformat()
+
     with get_db_context() as db:
-        # Error count (last 24h)
-        errors_24h = db.execute(
-            "SELECT COUNT(*) FROM error_logs WHERE created_at >= ?",
-            ((datetime.now(timezone.utc) - timedelta(hours=24)).isoformat(),),
-        ).fetchone()[0]
-
-        # Active WebSocket connections (approximate)
-        # This would need to be tracked in memory in production
-
-        # Database size
-        db_size = db.execute("SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()").fetchone()[0]
-
-        # Recent alerts
+        errors_24h = db.execute("SELECT COUNT(*) FROM error_log WHERE timestamp >= ?", (cutoff,)).fetchone()[0]
         alerts_1h = db.execute(
-            "SELECT COUNT(*) FROM alerts WHERE created_at >= ?",
+            "SELECT COUNT(*) FROM alerts WHERE sent_at >= ?",
             ((datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(),),
         ).fetchone()[0]
+        db_size = db.execute("SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()").fetchone()[0]
 
     return {
         "errors_24h": errors_24h,
@@ -218,30 +159,31 @@ async def list_users(
     page: int = 1,
     limit: int = 50,
     search: Optional[str] = None,
-    auth: str = Depends(_require_admin),
+    _: str = Depends(_require_operator),
 ):
-    """List users with pagination and search."""
+    """Paginated user listing with optional email/display-name search."""
+    page = max(1, page)
+    limit = max(1, min(limit, 200))
     offset = (page - 1) * limit
 
     with get_db_context() as db:
         if search:
+            pattern = f"%{search}%"
             users = db.execute(
-                """SELECT id, email, display_name, subscription_plan, subscription_status,
-                          created_at, last_login
+                """SELECT id, email, display_name, tier, created_at, last_login
                    FROM users
                    WHERE email LIKE ? OR display_name LIKE ?
                    ORDER BY created_at DESC
                    LIMIT ? OFFSET ?""",
-                (f"%{search}%", f"%{search}%", limit, offset),
+                (pattern, pattern, limit, offset),
             ).fetchall()
             total = db.execute(
                 "SELECT COUNT(*) FROM users WHERE email LIKE ? OR display_name LIKE ?",
-                (f"%{search}%", f"%{search}%"),
+                (pattern, pattern),
             ).fetchone()[0]
         else:
             users = db.execute(
-                """SELECT id, email, display_name, subscription_plan, subscription_status,
-                          created_at, last_login
+                """SELECT id, email, display_name, tier, created_at, last_login
                    FROM users
                    ORDER BY created_at DESC
                    LIMIT ? OFFSET ?""",
@@ -255,10 +197,9 @@ async def list_users(
                 "id": r[0],
                 "email": r[1],
                 "display_name": r[2],
-                "subscription_plan": r[3] or "free",
-                "subscription_status": r[4] or "inactive",
-                "created_at": r[5],
-                "last_login": r[6],
+                "tier": r[3] or "free",
+                "created_at": r[4],
+                "last_login": r[5],
             }
             for r in users
         ],
@@ -276,32 +217,28 @@ async def list_devices(
     page: int = 1,
     limit: int = 50,
     status: Optional[str] = None,
-    auth: str = Depends(_require_admin),
+    _: str = Depends(_require_operator),
 ):
-    """List devices with pagination and status filter."""
+    """Paginated device listing, optionally filtered to stolen devices."""
+    page = max(1, page)
+    limit = max(1, min(limit, 200))
     offset = (page - 1) * limit
+
+    select = """SELECT d.id, d.alias, d.owner_id, d.is_stolen, d.waari_score,
+                       d.last_seen, d.registered, u.email as owner_email
+                FROM devices d
+                LEFT JOIN users u ON d.owner_id = u.id"""
 
     with get_db_context() as db:
         if status == "stolen":
             devices = db.execute(
-                """SELECT d.id, d.name, d.owner_id, d.is_stolen, d.waari_score,
-                          d.last_seen, d.registered, u.email as owner_email
-                   FROM devices d
-                   LEFT JOIN users u ON d.owner_id = u.id
-                   WHERE d.is_stolen = 1
-                   ORDER BY d.last_seen DESC
-                   LIMIT ? OFFSET ?""",
+                select + " WHERE d.is_stolen = 1 ORDER BY d.last_seen DESC LIMIT ? OFFSET ?",
                 (limit, offset),
             ).fetchall()
             total = db.execute("SELECT COUNT(*) FROM devices WHERE is_stolen = 1").fetchone()[0]
         else:
             devices = db.execute(
-                """SELECT d.id, d.name, d.owner_id, d.is_stolen, d.waari_score,
-                          d.last_seen, d.registered, u.email as owner_email
-                   FROM devices d
-                   LEFT JOIN users u ON d.owner_id = u.id
-                   ORDER BY d.last_seen DESC
-                   LIMIT ? OFFSET ?""",
+                select + " ORDER BY d.last_seen DESC LIMIT ? OFFSET ?",
                 (limit, offset),
             ).fetchall()
             total = db.execute("SELECT COUNT(*) FROM devices").fetchone()[0]
@@ -326,7 +263,7 @@ async def list_devices(
     }
 
 
-# ─── Feature Flags Management ────────────────────────────────────────────────
+# ─── Feature Flags Management ──────────────────────────────────────────────
 
 
 class FeatureFlagUpdate(BaseModel):
@@ -337,29 +274,20 @@ class FeatureFlagUpdate(BaseModel):
 
 
 @router.get("/feature-flags")
-async def get_feature_flags(auth: str = Depends(_require_admin)):
+async def get_feature_flags(_: str = Depends(_require_operator)):
     """Get all feature flags and their current state."""
     from feature_flags import flags
 
-    return {
-        "flags": flags.get_all(),
-    }
+    return {"flags": flags.get_all()}
 
 
 @router.post("/feature-flags")
 async def update_feature_flag(
     req: FeatureFlagUpdate,
-    auth: str = Depends(_require_admin),
+    auth: str = Depends(_require_operator),
 ):
-    """Toggle a feature flag (admin only). Changes take effect within 5 seconds."""
-    from database import log_audit
+    """Toggle a feature flag. Changes take effect within 5 seconds."""
     from feature_flags import flags
-
-    # Validate flag name exists
-    all_flags = flags.get_all()
-    if req.flag_name not in all_flags and not req.flag_name.startswith("_"):
-        # Allow creating new flags too
-        pass
 
     flags.set_flag(req.flag_name, req.enabled)
     log_audit(
@@ -377,15 +305,11 @@ async def update_feature_flag(
 
 
 @router.post("/maintenance")
-async def toggle_maintenance_mode(
-    auth: str = Depends(_require_admin),
-):
-    """Quick toggle for maintenance mode. Returns the new state."""
-    from database import log_audit
+async def toggle_maintenance_mode(auth: str = Depends(_require_operator)):
+    """Toggle maintenance mode and return the new state."""
     from feature_flags import flags
 
-    current = flags.is_enabled("maintenance_mode")
-    new_state = not current
+    new_state = not flags.is_enabled("maintenance_mode")
     flags.set_flag("maintenance_mode", new_state)
     log_audit(
         action="maintenance_mode_toggled",

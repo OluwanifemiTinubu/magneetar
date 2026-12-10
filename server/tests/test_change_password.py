@@ -12,8 +12,9 @@ Locks the contract of POST /api/auth/change-password:
 - rate limit: 5 step-up failures / 15 min → 429 (bucket shared with 2FA)
 - login still works after rotation (old hash replaced, not duplicated)
 
-Runs with the same module-eviction harness as test_auth_flow_integration.py,
-because user_security's get_db_context binding must point at THIS file's DB.
+Joins the suite's shared app module generation (see the generation policy
+below), so user_security's get_db_context binding points at the DB this file
+clears.
 """
 
 import os
@@ -24,14 +25,13 @@ import tempfile
 import pytest
 
 # ─── Generation policy (P1.7 interference discipline) ────────────────────────
-# The older auth suites evict + re-import config/database/main at collection,
-# so by the time ANY module body runs, sys.modules holds ONE internally-
-# consistent "generation" (same DB, same app). Evicting AGAIN here would
-# re-point sys.modules at a third generation and silently break the other
-# suites' sys.modules-based fixtures (their fixtures would clear rate_limits
-# in a DB their app doesn't use → order-dependent 429s). So this file
-# JOINS the running generation when one exists, and only mints its own env
-# + DB when imported first (solo runs).
+# The whole suite must share ONE internally-consistent "generation" (same
+# DB, same app). Re-creating modules here would re-point sys.modules at a
+# second generation and silently break the other suites' sys.modules-based
+# fixtures (their fixtures would clear rate_limits in a DB their app doesn't
+# use → order-dependent 429s). So this file JOINS the running generation
+# when one exists, and only mints its own env + DB when imported first
+# (solo runs).
 _JOINED_EXISTING_GENERATION = "database" in sys.modules and "main" in sys.modules
 
 if not _JOINED_EXISTING_GENERATION:
@@ -63,9 +63,8 @@ def _clear_rate_buckets():
     """Clear rate limits before each test.
 
     Uses THIS module's `database` binding — the same generation as the
-    `main.app` imported right next to it — never sys.modules.get("database"),
-    which other files' evictions can re-point elsewhere between collection
-    and execution.
+    `main.app` imported right next to it — so the clear hits the DB the
+    app uses, not a module from another generation.
     """
     with database.get_db_context() as conn:
         conn.execute("DELETE FROM rate_limits")

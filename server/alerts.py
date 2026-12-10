@@ -26,7 +26,7 @@ except ImportError:
 # Alert types that MUST always deliver — theft, SIM swap, and factory-reset
 # attempts are emergencies; quiet hours and per-device type toggles must never
 # silence them.
-ALWAYS_DELIVER_TYPES = {"theft_detected", "factory_reset", "sim_changed"}
+ALWAYS_DELIVER_TYPES = {"theft_detected", "factory_reset", "sim_changed", "duress"}
 
 # All alert types the system can raise (drives per-device type toggles).
 ALL_ALERT_TYPES = {
@@ -37,6 +37,8 @@ ALL_ALERT_TYPES = {
     "device_recovered",
     "factory_reset",
     "geofence_exit",
+    "geofence_enter",
+    "duress",
 }
 
 # All channels send_all can use (drives per-device channel toggles).
@@ -256,12 +258,33 @@ class AlertEngine:
             "push_title": "🚨 Factory Reset",
             "push_body": "Factory reset attempted. Evidence captured. Was this you?",
         },
+        "duress": {
+            "subject": "🆘 MAGNEETAR: Duress signal — owner may be in danger",
+            "email": (
+                "A duress PIN was entered on your device. This is the silent emergency "
+                "signal — treat it as a real emergency.\n\n"
+                "Location: {location}\nTime: {time}\nBattery: {battery}\n\n"
+                "If you are safe, open the dashboard to stand this alert down."
+            ),
+            "sms": ("MAGNEETAR DURESS: emergency signal from your device at {location}. " "Open the dashboard now."),
+            "push_title": "🆘 Duress Signal",
+            "push_body": "Emergency signal from your device. Open the dashboard now.",
+        },
         "geofence_exit": {
             "subject": "📍 MAGNEETAR: Device left safe zone",
             "email": "Your device left the safe zone '{zone_name}'.\n\nLocation: {location}\nTime: {time}",
             "sms": "MAGNEETAR: Device left safe zone '{zone_name}' at {location}.",
             "push_title": "📍 Left Safe Zone",
             "push_body": "Device left '{zone_name}'.",
+        },
+        "geofence_enter": {
+            "subject": "🚧 MAGNEETAR: Device entered a restricted zone",
+            "email": (
+                "Your device entered the restricted zone '{zone_name}'.\n\n" "Location: {location}\nTime: {time}"
+            ),
+            "sms": "MAGNEETAR: Device entered restricted zone '{zone_name}' at {location}.",
+            "push_title": "🚧 Restricted Zone",
+            "push_body": "Device entered '{zone_name}'.",
         },
     }
 

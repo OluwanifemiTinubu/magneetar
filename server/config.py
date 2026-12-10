@@ -30,13 +30,6 @@ if env_path.exists():
     load_dotenv(env_path)
 
 
-# Default per-tier device allowances, derived from the canonical plan table
-# (plans.py) so the limits can never drift from what the pricing page sells.
-# MT_PLAN_LIMITS (env) merges over these per-tier, so a partial override never
-# drops a tier's default.
-_PLAN_DEFAULTS: dict = plans.default_limits()
-
-
 class Settings:
     """Central configuration - reads from environment variables."""
 
@@ -121,16 +114,6 @@ class Settings:
     # (e.g. Nigerian "0808..." → "+234808..."). Override per region.
     PHONE_COUNTRY_CODE: str = os.environ.get("MT_COUNTRY_CODE", "234")
 
-    # ── Payments (Paystack) ────────────────────────────────────────────────
-    # Secret key for Paystack API calls (initialize/verify). Paystack also
-    # signs webhook bodies with this key (HMAC-SHA512).
-    PAYSTACK_SECRET_KEY: str = os.environ.get("MT_PAYSTACK_SECRET", "")
-    # Optional dedicated webhook signing secret. Honored first when set, for
-    # deployments that front Paystack with their own signing secret; otherwise
-    # the secret key above is used. Either way the webhook FAILS CLOSED — with
-    # neither set, events are rejected rather than trusted.
-    PAYSTACK_WEBHOOK_SECRET: str = os.environ.get("MT_PAYSTACK_WEBHOOK_SECRET", "")
-
     # ── USSD gateway ───────────────────────────────────────────────────────
     # Shared secret the telco/USSD aggregator sends on every callback. The
     # gateway cannot present a user credential, so this is the only thing
@@ -149,9 +132,9 @@ class Settings:
     DASHBOARD_URL: str = os.environ.get("MT_DASHBOARD_URL", "https://app.magneetar.me")
 
     # ── Limits ─────────────────────────────────────────────────────────────
-    # Free-tier device allowance. The default comes from the canonical plan
-    # table (plans.FREE_DEVICE_LIMIT = 1 — "free for one device" on the
-    # pricing page); MT_MAX_DEVICES stays the operator's knob.
+    # Device allowance for every community account on this instance. Set it
+    # with MT_MAX_DEVICES — this is an operational safeguard, not a paid tier,
+    # so the operator can raise it without any billing involved.
     MAX_DEVICES_PER_USER: int = int(os.environ.get("MT_MAX_DEVICES", str(plans.FREE_DEVICE_LIMIT)))
     # Cap on UNOWNED (not linked to any account) devices. The low-privilege
     # device key ships inside every APK, so anyone can register a device; this
@@ -163,18 +146,6 @@ class Settings:
     # fleet (phones register with the embedded key, then link to an account on
     # sign-in) while still capping a single attacker's flood.
     MAX_UNOWNED_DEVICES: int = int(os.environ.get("MT_MAX_UNOWNED_DEVICES", "250"))
-    # Device allowance per PAID tier. Overridable as a JSON object via
-    # MT_PLAN_LIMITS, e.g. '{"personal": 3, "guardian": 10, "enterprise": 999}'.
-    # A partial override MERGES over the defaults (never replaces them), so
-    # omitting a tier keeps its default instead of silently granting unlimited.
-    # plan_device_limit() resolves a user's allowance from their tier.
-    # Tier -> device allowance. Defaults come from plans.py; the free tier
-    # also honors MT_MAX_DEVICES; MT_PLAN_LIMITS (JSON) overrides any tier.
-    PLAN_DEVICE_LIMITS: dict = {
-        **_PLAN_DEFAULTS,
-        "free": int(os.environ.get("MT_MAX_DEVICES", str(plans.FREE_DEVICE_LIMIT))),
-        **_env_json_dict("MT_PLAN_LIMITS"),
-    }
     DATA_RETENTION_DAYS: int = int(os.environ.get("MT_RETENTION_DAYS", "90"))
 
     # ── Rate Limiting ─────────────────────────────────────────────────────
@@ -383,21 +354,13 @@ settings = get_settings()
 
 
 def plan_device_limit(tier: str) -> int:
-    """Max devices a user of the given tier may own.
+    """Max devices a user may own.
 
-    The tier is first resolved through plans.py (the canonical vocabulary),
-    which also maps legacy values — most importantly the retired "waari"
-    tier, which previously had no entry in PLAN_DEVICE_LIMITS and therefore
-    fell through to the FREE allowance: a paying customer was silently capped
-    at 1 device while the checkout advertised 999.
-
-    free (and unknown/blank tiers) use MAX_DEVICES_PER_USER so the free
-    allowance stays operator-tunable via MT_MAX_DEVICES (default 1 device);
-    paid tiers use PLAN_DEVICE_LIMITS (personal=3, guardian=10, enterprise
-    and admin=999). Unrecognised tiers fall back to the free allowance —
-    never unlimited — so a typo'd tier can't silently grant everything.
+    Community accounts (and any legacy/unknown tier value) get the instance's
+    operator-configured allowance, MAX_DEVICES_PER_USER (MT_MAX_DEVICES).
+    Admin accounts get ADMIN_DEVICE_LIMIT so the operator can manage the whole
+    fleet. There are no paid tiers: nothing here depends on billing.
     """
-    resolved = plans.resolve_tier(tier)
-    if resolved == "free":
-        return settings.MAX_DEVICES_PER_USER
-    return settings.PLAN_DEVICE_LIMITS.get(resolved, settings.MAX_DEVICES_PER_USER)
+    if plans.resolve_tier(tier) == plans.ADMIN_TIER:
+        return plans.ADMIN_DEVICE_LIMIT
+    return settings.MAX_DEVICES_PER_USER

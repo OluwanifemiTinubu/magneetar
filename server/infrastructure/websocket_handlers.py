@@ -134,13 +134,12 @@ def register_websocket_routes(app):
 
         try:
             payload = decode_token(token)
-            user_id = payload.get("sub", "")
-
-            with get_db_context() as db:
-                user = db.execute("SELECT role FROM users WHERE id = ?", (user_id,)).fetchone()
-                if not user or user[0] != "admin":
-                    await websocket.close(code=4003, reason="Admin access required")
-                    return
+            # The instance operator is the master-key session, whose subject is
+            # 'dashboard:<hash>'. Regular accounts ('user:<id>') must never
+            # receive fleet-wide stats.
+            if payload.get("type") != "dashboard" or not payload.get("sub", "").startswith("dashboard:"):
+                await websocket.close(code=4003, reason="Operator access required")
+                return
         except Exception:
             await websocket.close(code=4001, reason="Invalid token")
             return
@@ -148,9 +147,9 @@ def register_websocket_routes(app):
         await admin_connect(websocket)
 
         try:
-            from routes.admin import get_admin_stats
+            from routes.admin import build_admin_stats
 
-            stats = await get_admin_stats(admin=user_id)
+            stats = build_admin_stats()
             await websocket.send_json({"type": "stats_update", "data": stats})
 
             while True:
@@ -158,7 +157,7 @@ def register_websocket_routes(app):
                 if data == "ping":
                     await websocket.send_json({"type": "pong"})
                 elif data == "refresh":
-                    stats = await get_admin_stats(admin=user_id)
+                    stats = build_admin_stats()
                     await websocket.send_json({"type": "stats_update", "data": stats})
         except WebSocketDisconnect:
             await admin_disconnect(websocket)
