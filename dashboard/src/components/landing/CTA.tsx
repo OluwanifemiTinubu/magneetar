@@ -36,7 +36,7 @@ export function CTA({ authed }: { authed: boolean }) {
             </MagneticButton>
           ) : (
             <MagneticButton as="a" href="/signup" className="btn-emerald !px-8 !py-4">
-              Get Started Free
+              Get Started
               <ArrowRight size={16} />
             </MagneticButton>
           )}
@@ -52,7 +52,7 @@ export function CTA({ authed }: { authed: boolean }) {
         <div className="mt-6 flex items-center justify-center gap-2">
           <Check size={14} className="text-emerald-400" />
           <span className="text-[12px] font-mono text-mag-text-muted">
-            Free for 1 device · No credit card required
+            Free software · No credit card · No paid tiers
           </span>
         </div>
       </div>

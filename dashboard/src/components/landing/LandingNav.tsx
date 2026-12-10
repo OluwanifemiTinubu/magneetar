@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 const NAV_LINKS = [
   { href: '#features', label: 'Features' },
   { href: '#security', label: 'Security' },
-  { href: '#pricing', label: 'Pricing' },
+  { href: '#open-source', label: 'Open source' },
 ];
 
 export function LandingNav({ authed }: { authed: boolean }) {
@@ -27,11 +27,11 @@ export function LandingNav({ authed }: { authed: boolean }) {
       className={cn(
         'fixed top-0 inset-x-0 z-50 transition-all duration-300',
         scrolled
-          ? 'bg-mag-bg/90 backdrop-blur-xl border-b border-mag-border shadow-sm shadow-black/20'
+          ? 'bg-mag-bg/85 backdrop-blur-xl border-b border-mag-border/80'
           : 'bg-transparent border-b border-transparent',
       )}
     >
-      <nav className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <nav className="max-w-7xl mx-auto px-5 sm:px-8 h-[68px] flex items-center justify-between gap-4">
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <img
@@ -47,13 +47,13 @@ export function LandingNav({ authed }: { authed: boolean }) {
           </div>
         </Link>
 
-        {/* Desktop links */}
-        <div className="hidden md:flex items-center gap-1">
+        {/* Desktop links — one quiet pill group */}
+        <div className="hidden md:flex items-center gap-0.5 rounded-full border border-mag-border/70 bg-mag-surface/50 p-1">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="nav-link-hover px-4 py-2 text-[12px] font-semibold text-mag-text-muted hover:text-mag-text transition-colors"
+              className="nav-link-hover rounded-full px-4 py-1.5 text-[12px] font-semibold text-mag-text-muted hover:bg-mag-surface-raised hover:text-mag-text transition-colors"
             >
               {link.label}
             </a>
@@ -64,7 +64,7 @@ export function LandingNav({ authed }: { authed: boolean }) {
         <div className="hidden md:flex items-center gap-3">
           <Link
             href="/download"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-[12px] font-bold uppercase tracking-wider border-mag-border/50 text-mag-text-muted hover:bg-mag-surface hover:border-mag-border hover:text-mag-text transition-all duration-200 active:scale-[0.97]"
+            className="inline-flex items-center gap-2 rounded-full border border-mag-border/60 px-4 py-2 text-[12px] font-semibold text-mag-text-muted hover:border-mag-border-light hover:bg-mag-surface hover:text-mag-text transition-colors"
           >
             <Download size={14} />
             Download APK
@@ -72,7 +72,7 @@ export function LandingNav({ authed }: { authed: boolean }) {
           {authed ? (
             <Link
               href="/dashboard"
-              className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[12px] font-bold uppercase tracking-wider bg-mag-primary text-white shadow-lg shadow-mag-primary/20 hover:bg-mag-primary-dim hover:shadow-mag-primary/30 transition-all duration-200 active:scale-[0.97]"
+              className="group inline-flex items-center gap-2 rounded-full bg-mag-primary px-5 py-2 text-[12px] font-bold tracking-wide text-white hover:bg-mag-primary-dim transition-colors"
             >
               Launch Dashboard
               <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
@@ -81,13 +81,13 @@ export function LandingNav({ authed }: { authed: boolean }) {
             <>
               <Link
                 href="/login"
-                className="px-4 py-2.5 text-[12px] font-semibold text-mag-text-muted hover:text-mag-text transition-colors rounded-xl hover:bg-mag-surface"
+                className="rounded-full px-4 py-2 text-[12px] font-semibold text-mag-text-muted hover:bg-mag-surface hover:text-mag-text transition-colors"
               >
                 Sign in
               </Link>
               <Link
                 href="/signup"
-                className="group inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-[12px] font-bold uppercase tracking-wider bg-mag-primary text-white shadow-lg shadow-mag-primary/20 hover:bg-mag-primary-dim hover:shadow-mag-primary/30 transition-all duration-200 active:scale-[0.97]"
+                className="group inline-flex items-center gap-2 rounded-full bg-mag-primary px-5 py-2 text-[12px] font-bold tracking-wide text-white hover:bg-mag-primary-dim transition-colors"
               >
                 Get Started
                 <ArrowRight

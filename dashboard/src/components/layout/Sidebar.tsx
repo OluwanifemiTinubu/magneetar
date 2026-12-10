@@ -259,7 +259,7 @@ export function Sidebar() {
       )}
       <aside
         className={cn(
-          'bg-mag-bg border-r border-mag-border flex flex-col transition-all duration-300 ease-out relative overflow-hidden',
+          'bg-mag-landing-side border-r border-mag-border/70 flex flex-col transition-all duration-300 ease-out relative overflow-hidden',
           isMobile
             ? cn(
                 'fixed top-0 left-0 bottom-0 z-40',
@@ -317,52 +317,56 @@ export function Sidebar() {
 
         {sidebarOpen && (
           <>
-            {/* Brand Bar with LIVE status + E2E trust + Admin badge */}
-            <div className="px-4 py-3 border-b border-mag-border flex items-center gap-3 shrink-0">
-              <img
-                src="/magneetar-mhalf.svg"
-                alt="Magneetar"
-                className="w-7 h-7 rounded-lg shrink-0"
-              />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <div className="text-[11px] font-bold tracking-[0.25em] text-mag-text">
+            {/* Masthead — brand, then the instance's trust signals on one quiet row */}
+            <div className="px-4 pt-4 pb-3 border-b mag-hairline shrink-0">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/magneetar-mhalf.svg"
+                  alt="Magneetar"
+                  className="w-9 h-9 rounded-xl ring-1 ring-white/10 shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="text-[13px] font-bold tracking-[0.18em] text-mag-text leading-none">
                     MAGNEETAR
                   </div>
-                  <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/[0.08] border border-emerald-500/15">
-                    <div
-                      className={cn(
-                        'w-1.5 h-1.5 rounded-full transition-all duration-300',
-                        isConnected
-                          ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse'
-                          : 'bg-mag-surface-raised',
-                      )}
-                    />
-                    <span className="text-[11px] font-mono text-emerald-400 tracking-wider font-bold uppercase">
-                      {isConnected ? 'LIVE' : 'OFFLINE'}
-                    </span>
+                  <div className="mt-1.5 text-[11px] font-mono uppercase tracking-[0.22em] text-mag-text-muted">
+                    Command center
                   </div>
-                  <div className="px-1.5 py-0.5 rounded bg-mag-surface-raised border-mag-border">
-                    <span className="text-[11px] font-mono text-mag-text-muted tracking-wider font-bold uppercase">
-                      E2E
-                    </span>
-                  </div>
-                  {isAdmin && (
-                    <div className="px-1.5 py-0.5 rounded bg-amber-500/[0.08] border border-amber-500/15">
-                      <span className="text-[11px] font-mono text-amber-400 tracking-wider font-bold uppercase">
-                        ADMIN
-                      </span>
-                    </div>
-                  )}
                 </div>
               </div>
+              <div className="mt-3 flex items-center gap-1.5">
+                <span
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider',
+                    isConnected
+                      ? 'border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-400'
+                      : 'border-mag-border bg-mag-surface text-mag-text-muted',
+                  )}
+                >
+                  <span
+                    className={cn(
+                      'w-1.5 h-1.5 rounded-full',
+                      isConnected ? 'bg-emerald-500' : 'bg-mag-surface-raised',
+                    )}
+                  />
+                  {isConnected ? 'Live' : 'Offline'}
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-mag-border bg-mag-surface px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-text-muted">
+                  E2E
+                </span>
+                {isAdmin && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/20 bg-amber-500/[0.06] px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400">
+                    Operator
+                  </span>
+                )}
+              </div>
             </div>
-            {/* Quick Nav Links */}{' '}
-            <div className="px-3 py-2 border-b border-mag-border shrink-0">
-              <div className="flex gap-1">
+            {/* Quick Nav — a compact segmented control, not two loose links */}
+            <div className="px-3 py-2.5 border-b mag-hairline shrink-0">
+              <div className="flex gap-0.5 rounded-lg border border-mag-border bg-mag-surface p-0.5">
                 <Link
                   href="/dashboard"
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all hover:bg-mag-surface-raised text-mag-text-muted hover:text-mag-text-dim"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider transition-colors bg-mag-surface-raised text-mag-text"
                   title="Command Center"
                 >
                   <Smartphone size={12} />
@@ -371,7 +375,7 @@ export function Sidebar() {
                 {isAdmin && (
                   <Link
                     href="/admin"
-                    className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all hover:bg-amber-500/10 text-amber-400 hover:text-amber-300 border border-amber-500/15 hover:border-amber-500/30"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400 transition-colors hover:bg-mag-surface-raised"
                     title="Admin Panel"
                   >
                     <Shield size={12} />
@@ -390,15 +394,16 @@ export function Sidebar() {
                   </span>
                 </div>
 
-                {/* Hero metric */}
-                <div className="bg-emerald-500/[0.06] border border-emerald-500/15 rounded-xl p-3 mb-2">
-                  <div className="flex items-center justify-between">
+                {/* Hero metric — neutral surface, status colour only on the
+                    live count and the fill that measures it. */}
+                <div className="rounded-xl border border-mag-border bg-mag-surface/60 p-3 mb-2">
+                  <div className="flex items-end justify-between">
                     <div>
-                      <div className="font-mono text-2xl font-bold text-emerald-400 tabular-nums leading-none">
+                      <div className="font-mono text-3xl font-bold text-mag-text tabular-nums leading-none">
                         {stats.total_devices}
                       </div>
-                      <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider mt-1">
-                        Device{stats.total_devices !== 1 ? 's' : ''} Linked
+                      <div className="mt-1.5 text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
+                        Device{stats.total_devices !== 1 ? 's' : ''} linked
                       </div>
                     </div>
                     <div className="text-right">
@@ -412,6 +417,14 @@ export function Sidebar() {
                         Active
                       </div>
                     </div>
+                  </div>
+                  <div className="mt-3 h-1 rounded-full bg-mag-surface-raised overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                      style={{
+                        width: `${stats.total_devices ? Math.min((stats.active_devices / stats.total_devices) * 100, 100) : 0}%`,
+                      }}
+                    />
                   </div>
                 </div>
 
@@ -505,7 +518,7 @@ export function Sidebar() {
                     setShowCircleModal('join');
                     setCircleError('');
                   }}
-                  className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-blue-400 hover:text-blue-300 hover:bg-blue-500/10 border border-blue-500/15 hover:border-blue-500/30 transition-all"
+                  className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text hover:bg-mag-primary/15 border border-mag-primary/30 hover:border-mag-primary-bright/50 transition-colors"
                 >
                   Join
                 </button>
@@ -584,10 +597,10 @@ export function Sidebar() {
                         key={device.id}
                         onClick={() => selectDevice(device.id)}
                         className={cn(
-                          'w-full text-left px-4 py-3.5 border-b border-mag-border transition-all duration-200',
-                          'hover:bg-mag-surface-raised group active:scale-[0.995]',
+                          'w-full text-left px-4 py-3.5 border-b mag-hairline transition-colors duration-200',
+                          'hover:bg-mag-surface-raised/70 group',
                           selectedDeviceId === device.id
-                            ? 'bg-mag-surface-raised border-l-2 border-l-emerald-500 shadow-[inset_0_0_20px_rgba(16,185,129,0.04)]'
+                            ? 'bg-mag-surface-raised border-l-2 border-l-mag-primary-bright'
                             : 'border-l-2 border-l-transparent',
                           archived && 'opacity-45 hover:opacity-70',
                         )}
@@ -679,7 +692,7 @@ export function Sidebar() {
               )}
             </div>
             {/* Sidebar Footer */}
-            <div className="px-4 py-2 border-t border-mag-border flex items-center justify-between shrink-0">
+            <div className="px-4 py-2.5 border-t mag-hairline flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <span className="flex items-center gap-1 text-[11px] font-mono font-bold text-emerald-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -757,7 +770,7 @@ export function Sidebar() {
                       placeholder="Enter 6-char code"
                       autoFocus
                       maxLength={6}
-                      className="w-full bg-mag-surface border-mag-border rounded-xl px-3 py-2.5 text-sm font-mono text-mag-text text-center tracking-[0.3em] placeholder:text-mag-text-muted placeholder:tracking-normal focus:outline-none focus:border-blue-500/50 transition-colors"
+                      className="w-full bg-mag-surface border-mag-border rounded-xl px-3 py-2.5 text-sm font-mono text-mag-text text-center tracking-[0.3em] placeholder:text-mag-text-muted placeholder:tracking-normal focus:outline-none focus:border-mag-primary-bright transition-colors"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !circleLoading) handleJoinCircle();
                       }}
@@ -769,7 +782,7 @@ export function Sidebar() {
                   <button
                     onClick={handleJoinCircle}
                     disabled={circleLoading}
-                    className="w-full py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 disabled:opacity-50 text-white text-[11px] font-bold font-mono uppercase tracking-wider transition-all"
+                    className="w-full py-2.5 rounded-xl bg-mag-primary hover:bg-mag-primary-dim disabled:opacity-50 text-white text-[11px] font-bold font-mono uppercase tracking-wider transition-colors"
                   >
                     {circleLoading ? 'Joining...' : 'Join Circle'}
                   </button>

@@ -52,9 +52,9 @@ describe('Landing Page', () => {
     expect(screen.getAllByText(/Protect/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/close/).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Galaxy S24 · Active').length).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText('Free for 1 device · No credit card required').length,
-    ).toBeGreaterThan(0);
+    expect(screen.getAllByText('Free software · AGPL-3.0 · No paid tiers').length).toBeGreaterThan(
+      0,
+    );
 
     // ProductShowcase (replaced VideoDemo)
     expect(screen.getByText('What you actually get.')).toBeInTheDocument();
@@ -98,14 +98,18 @@ describe('Landing Page', () => {
     expect(screen.getByText('Your password is protected')).toBeInTheDocument();
     expect(screen.getByText('Lost your login? Kill it instantly')).toBeInTheDocument();
 
-    // Pricing
-    expect(screen.getByText('PRICING')).toBeInTheDocument();
-    expect(screen.getByText('₦500')).toBeInTheDocument();
-    expect(screen.getByText('₦1,500')).toBeInTheDocument();
-    expect(screen.getByText('Up to 3 devices')).toBeInTheDocument();
-    expect(screen.getByText('Up to 10 devices')).toBeInTheDocument();
-    expect(screen.getByText('BEST VALUE')).toBeInTheDocument();
-    expect(screen.getByText('Custom')).toBeInTheDocument();
+    // Open source (replaced the old pricing section)
+    expect(screen.getByText('OPEN SOURCE')).toBeInTheDocument();
+    expect(screen.getByText('Free software.')).toBeInTheDocument();
+    expect(screen.getAllByText('Free, forever').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Runs on your hardware')).toBeInTheDocument();
+    expect(screen.getByText('AGPL-3.0')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /source on github/i })).toHaveAttribute(
+      'href',
+      'https://github.com/Oluwanifemi-engineer/magneetar',
+    );
+    expect(screen.queryByText('PRICING')).not.toBeInTheDocument();
+    expect(screen.queryByText('₦500')).not.toBeInTheDocument();
 
     // CTA + Footer
     expect(screen.getByText('I have an account')).toBeInTheDocument();
@@ -118,7 +122,7 @@ describe('Landing Page', () => {
   it('shows sign-in / signup CTAs when not authenticated', async () => {
     await renderPage();
     expect(screen.getAllByText('Sign in').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Get Started Free').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Get Started').length).toBeGreaterThan(0);
     expect(screen.queryByText('Launch Dashboard')).not.toBeInTheDocument();
   });
 
@@ -128,7 +132,7 @@ describe('Landing Page', () => {
     await renderPage();
     expect((await screen.findAllByText('Launch Dashboard')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Open Command Center').length).toBeGreaterThan(0);
-    expect(screen.queryByText('Get Started Free')).not.toBeInTheDocument();
+    expect(screen.queryByText('Get Started')).not.toBeInTheDocument();
   });
 
   it('toggles the mobile menu', async () => {

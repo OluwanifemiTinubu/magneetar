@@ -73,22 +73,20 @@
       rgba(255, 255, 255, 0.03) 0%,
       rgba(255, 255, 255, 0.01) 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    backdrop-filter: blur(16px) saturate(160%);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
   }
 
   /* Glow border on hover */
   .glow-border {
     position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .glow-border:hover {
-    border-color: rgba(142, 42, 110, 0.35);
-    box-shadow:
-      0 0 24px rgba(142, 42, 110, 0.1),
-      0 4px 16px rgba(0, 0, 0, 0.3);
+    border-color: rgba(192, 84, 156, 0.32);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   }
 
   /* Section container — with visual breaks */
@@ -106,20 +104,21 @@
   .btn-mag-primary {
     @apply inline-flex items-center justify-center gap-2 px-6 py-3;
     @apply font-bold text-sm tracking-wide;
-    @apply bg-mag-primary text-white rounded-xl;
-    @apply shadow-glow-md;
-    @apply transition-all duration-300;
-    @apply hover:bg-mag-primary-dim hover:shadow-glow-lg hover:-translate-y-0.5;
-    @apply active:translate-y-0 active:scale-[0.98];
+    @apply bg-mag-primary text-white rounded-lg;
+    @apply transition-colors duration-200;
+    @apply hover:bg-mag-primary-dim;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag-primary-bright focus-visible:ring-offset-2 focus-visible:ring-offset-mag-bg;
+    @apply active:scale-[0.99];
   }
 
   .btn-mag-ghost {
     @apply inline-flex items-center justify-center gap-2 px-6 py-3;
     @apply font-bold text-sm tracking-wide;
-    @apply border-mag-border text-mag-text-muted rounded-xl;
-    @apply transition-all duration-300;
-    @apply hover:bg-mag-surface-raised hover:border-mag-border/50 hover:text-mag-text;
-    @apply active:scale-[0.98];
+    @apply border-mag-border text-mag-text-muted rounded-lg;
+    @apply transition-colors duration-200;
+    @apply hover:bg-mag-surface-raised hover:border-mag-border-light hover:text-mag-text;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag-primary-bright focus-visible:ring-offset-2 focus-visible:ring-offset-mag-bg;
+    @apply active:scale-[0.99];
   }
 
   /* Legacy alias — remove once all callers migrated to btn-mag-primary */
@@ -147,23 +146,23 @@
   /* Core panel chrome — the single surface pattern for dashboard content.
       Uses mag.token scale + glass-card; NOT hand-authored opacity literals. */
   .mag-panel {
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.6) 0%, rgba(17, 24, 39, 0.4) 100%);
-    border: 1px solid rgba(31, 41, 55, 0.6);
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    background: linear-gradient(180deg, rgba(22, 28, 39, 0.72) 0%, rgba(13, 17, 25, 0.9) 100%);
+    border: 1px solid rgba(46, 54, 72, 0.5);
+    backdrop-filter: blur(12px) saturate(140%);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
   }
 
   .mag-panel-elevated {
     @apply mag-panel;
     box-shadow:
-      0 8px 32px rgba(0, 0, 0, 0.45),
-      0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      0 12px 32px rgba(0, 0, 0, 0.38),
+      0 1px 0 rgba(255, 255, 255, 0.03) inset;
   }
 
   /* Panel header — label + optional action row, consistent across panels */
   .mag-panel-header {
     @apply flex items-center gap-2 px-4 py-3 border-b;
-    border-color: rgba(31, 41, 55, 0.5);
+    border-color: rgba(46, 54, 72, 0.45);
   }
   .mag-panel-label {
     @apply text-[11px] font-mono font-bold uppercase tracking-widest text-mag-text-dim;
@@ -203,8 +202,8 @@
   /* Stat tile wrapper */
   .mag-stat-tile {
     @apply rounded-xl p-3;
-    background: rgba(31, 41, 55, 0.35);
-    border: 1px solid rgba(31, 41, 55, 0.5);
+    background: rgba(29, 36, 51, 0.35);
+    border: 1px solid rgba(46, 54, 72, 0.45);
   }
 
   /* Empty state — consistent quiet chrome, one icon + one headline + one sub */
@@ -213,8 +212,8 @@
   }
   .mag-empty-icon {
     @apply w-10 h-10 rounded-xl flex items-center justify-center mb-3;
-    background: rgba(31, 41, 55, 0.35);
-    border: 1px solid rgba(31, 41, 55, 0.5);
+    background: rgba(29, 36, 51, 0.35);
+    border: 1px solid rgba(46, 54, 72, 0.45);
   }
   .mag-empty-head {
     @apply text-sm font-bold text-mag-text mb-1;
@@ -237,36 +236,36 @@
 
   /* Map overlay glass kit — consistent with mag-panel-elevated for map popovers */
   .mag-map-glass {
-    @apply rounded-2xl shadow-2xl p-1.5;
-    background: rgba(17, 24, 39, 0.78);
-    backdrop-filter: blur(14px) saturate(170%);
-    -webkit-backdrop-filter: blur(14px) saturate(170%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    @apply rounded-xl shadow-elevation-3 p-1.5;
+    background: rgba(13, 17, 25, 0.82);
+    backdrop-filter: blur(14px) saturate(150%);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
   }
   .mag-map-glass-compact {
-    @apply rounded-xl shadow-xl px-4 py-3;
-    background: rgba(17, 24, 39, 0.78);
-    backdrop-filter: blur(12px) saturate(170%);
-    -webkit-backdrop-filter: blur(12px) saturate(170%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    @apply rounded-xl shadow-elevation-2 px-4 py-3;
+    background: rgba(13, 17, 25, 0.82);
+    backdrop-filter: blur(12px) saturate(150%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
   }
   .mag-map-glass-tight {
-    @apply rounded-lg shadow-lg px-3 py-2;
-    background: rgba(17, 24, 39, 0.7);
-    backdrop-filter: blur(10px) saturate(160%);
-    -webkit-backdrop-filter: blur(10px) saturate(160%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    @apply rounded-lg shadow-elevation-2 px-3 py-2;
+    background: rgba(13, 17, 25, 0.75);
+    backdrop-filter: blur(10px) saturate(150%);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.07);
   }
 
   /* Interactive row — consistent hover for list items */
   .mag-row {
-    @apply flex items-center gap-2 rounded-xl p-3 transition-all duration-200;
-    background: rgba(31, 41, 55, 0.3);
-    border: 1px solid rgba(31, 41, 55, 0.4);
+    @apply flex items-center gap-2 rounded-xl p-3 transition-colors duration-200;
+    background: rgba(29, 36, 51, 0.3);
+    border: 1px solid rgba(46, 54, 72, 0.4);
   }
   .mag-row:hover {
-    background: rgba(31, 41, 55, 0.45);
-    border-color: rgba(31, 41, 55, 0.6);
+    background: rgba(29, 36, 51, 0.5);
+    border-color: rgba(46, 54, 72, 0.7);
   }
 
   /* Destructive / danger inline block (stolen banner, error block) */
@@ -284,17 +283,18 @@
   /* Form field — consistent input chrome across dashboard forms */
   .mag-field {
     @apply w-full rounded-lg px-3 py-2 text-[11px] font-mono text-mag-text placeholder:text-mag-text-muted focus:outline-none transition-colors;
-    background: rgba(31, 41, 55, 0.4);
-    border: 1px solid rgba(31, 41, 55, 0.6);
+    background: rgba(29, 36, 51, 0.4);
+    border: 1px solid rgba(46, 54, 72, 0.55);
   }
   .mag-field-strong {
     @apply w-full rounded-lg px-3 py-2 text-sm font-mono text-mag-text placeholder:text-mag-text-muted focus:outline-none transition-colors;
-    background: rgba(31, 41, 55, 0.4);
-    border: 1px solid rgba(31, 41, 55, 0.6);
+    background: rgba(29, 36, 51, 0.4);
+    border: 1px solid rgba(46, 54, 72, 0.55);
   }
-  .mag-field:focus {
-    border-color: rgba(142, 42, 110, 0.55);
-    background: rgba(31, 41, 55, 0.55);
+  .mag-field:focus,
+  .mag-field-strong:focus {
+    border-color: rgba(192, 84, 156, 0.6);
+    background: rgba(29, 36, 51, 0.6);
   }
   .mag-field-label {
     @apply text-[11px] font-mono text-mag-text-muted font-bold mb-1 block;
@@ -308,13 +308,28 @@
   /* Loading skeleton tile */
   .mag-skeleton {
     @apply rounded-xl animate-pulse;
-    background: rgba(31, 41, 55, 0.3);
+    background: rgba(29, 36, 51, 0.35);
   }
 
   /* Data table row */
   .mag-table-row {
     @apply flex items-center gap-2 px-3 py-2 text-[11px] font-mono;
-    border-b: 1px solid rgba(31, 41, 55, 0.3);
+    border-bottom: 1px solid rgba(46, 54, 72, 0.3);
+  }
+
+  /* Eyebrow — section kicker above a heading (one rhythm everywhere) */
+  .mag-eyebrow {
+    @apply text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-mag-text-muted;
+  }
+
+  /* Hairline — the only divider weight in the shell */
+  .mag-hairline {
+    border-color: rgba(46, 54, 72, 0.45);
+  }
+
+  /* Keyboard focus — the brand accent owns focus on every interactive surface */
+  .mag-focus {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag-primary-bright/70 focus-visible:ring-offset-2 focus-visible:ring-offset-mag-bg;
   }
 }
 

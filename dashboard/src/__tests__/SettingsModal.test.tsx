@@ -57,8 +57,7 @@ jest.mock('lucide-react', () => {
     Trash2: stub('Trash2'),
     ShieldAlert: stub('ShieldAlert'),
     ShieldCheck: stub('ShieldCheck'),
-    Crown: stub('Crown'),
-    ArrowUpRight: stub('ArrowUpRight'),
+    Shield: stub('Shield'),
     Smartphone: stub('Smartphone'),
     Mail: stub('Mail'),
     RefreshCw: stub('RefreshCw'),
@@ -70,10 +69,6 @@ jest.mock('lucide-react', () => {
     RotateCcw: stub('RotateCcw'),
   };
 });
-
-jest.mock('@/components/settings/SubscriptionPage', () => ({
-  SubscriptionPage: () => <div data-testid="subscription-page">Subscription</div>,
-}));
 
 import { SettingsModal } from '@/components/layout/SettingsModal';
 
@@ -153,19 +148,17 @@ describe('SettingsModal — portal + danger zone', () => {
     expect(mockFetchMe).not.toHaveBeenCalled();
   });
 
-  it('shows plan usage from the profile in user mode', async () => {
+  it('shows device usage and licence from the profile in user mode', async () => {
     sessionStorage.setItem('mt_auth_mode', 'user');
     render(<SettingsModal onClose={onClose} />);
 
-    expect(await screen.findByText('FREE')).toBeInTheDocument();
+    expect(await screen.findByText('COMMUNITY')).toBeInTheDocument();
     expect(mockFetchMe).toHaveBeenCalledTimes(1);
-    // 1 of 1 device → at the free limit → upgrade prompt + pricing link.
+    // 1 of 1 device → at the operator limit → no upgrade path, just guidance.
     expect(screen.getByText('1 / 1')).toBeInTheDocument();
     expect(screen.getByText(/Device limit reached/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /see plans & pricing/i })).toHaveAttribute(
-      'href',
-      '/#pricing',
-    );
+    expect(screen.getByText(/MT_MAX_DEVICES/)).toBeInTheDocument();
+    expect(screen.queryByText(/see plans & pricing/i)).not.toBeInTheDocument();
   });
 
   it('closes when the backdrop is clicked', () => {
@@ -272,7 +265,7 @@ describe('SettingsModal — change password (P1.3)', () => {
     sessionStorage.setItem('mt_auth_mode', 'user');
     render(<SettingsModal onClose={onClose} />);
     // Wait for the profile fetch so the Security section is fully rendered.
-    await screen.findByText('FREE');
+    await screen.findByText('COMMUNITY');
   };
 
   const fillPasswordForm = (current: string, next: string, confirm: string) => {

@@ -9,7 +9,7 @@ import { SocialProof } from '@/components/landing/SocialProof';
 import { Features } from '@/components/landing/Features';
 import { Africa } from '@/components/landing/Africa';
 import { Security } from '@/components/landing/Security';
-import { Pricing } from '@/components/landing/Pricing';
+import { OpenSource } from '@/components/landing/OpenSource';
 import { OurStory } from '@/components/landing/OurStory';
 import { CTA } from '@/components/landing/CTA';
 import { Footer } from '@/components/landing/Footer';
@@ -65,9 +65,9 @@ export default function HomePage() {
           <Security />
         </Reveal>
 
-        {/* 9. Pricing → CTA → Footer */}
+        {/* 9. Free & open source → CTA → Footer */}
         <Reveal>
-          <Pricing authed={authed} />
+          <OpenSource authed={authed} />
         </Reveal>
         <Reveal>
           <CTA authed={authed} />

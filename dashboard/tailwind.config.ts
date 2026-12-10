@@ -13,21 +13,22 @@ const config: Config = {
     extend: {
       colors: {
         mag: {
-          // Dark-first palette
-          bg: '#030712',
-          surface: '#111827',
-          'surface-raised': '#1f2937',
-          border: '#1f2937',
-          'border-light': '#374151',
+          // Dark-first palette — deep graphite rather than blue-black, so
+          // panels layer tonally instead of glowing out of a void.
+          bg: '#05070c',
+          surface: '#0d1119',
+          'surface-raised': '#161c27',
+          border: '#1d2433',
+          'border-light': '#2e3648',
 
           // Landing page — intentional nested-dark hierarchy for visual depth.
           // These are deliberately lighter than mag.bg so landing cards pop
           // against the page; they mirror the dashboard surface scale but sit
           // between mag.bg and mag.surface for a lifted hero feel.
-          landing: '#0c1220',
-          'landing-chrome': '#0a0e18',
-          'landing-side': '#080c14',
-          'landing-border': '#1f2937',
+          landing: '#0a0e16',
+          'landing-chrome': '#080b12',
+          'landing-side': '#060910',
+          'landing-border': '#1d2433',
 
           // Primary — Aubergine magenta accent (the ONE brand color).
           // Used ONLY for primary actions, active states, focus rings, and
@@ -76,10 +77,10 @@ const config: Config = {
         'glow-md': '0 0 24px rgba(142, 42, 110, 0.14)',
         'glow-lg': '0 0 48px rgba(142, 42, 110, 0.18)',
         'glow-xl': '0 8px 64px rgba(142, 42, 110, 0.22)',
-        'elevation-1': '0 1px 3px rgba(0, 0, 0, 0.3)',
-        'elevation-2': '0 4px 12px rgba(0, 0, 0, 0.4)',
-        'elevation-3': '0 8px 32px rgba(0, 0, 0, 0.5)',
-        'elevation-4': '0 16px 64px rgba(0, 0, 0, 0.6)',
+        'elevation-1': '0 1px 2px rgba(0, 0, 0, 0.35)',
+        'elevation-2': '0 2px 8px rgba(0, 0, 0, 0.35)',
+        'elevation-3': '0 12px 32px rgba(0, 0, 0, 0.45)',
+        'elevation-4': '0 24px 64px rgba(0, 0, 0, 0.55)',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',

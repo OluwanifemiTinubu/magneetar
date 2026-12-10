@@ -47,7 +47,7 @@ export function ClaimDeviceModal({ onClose }: { onClose: () => void }) {
       setTimeout(onClose, 1200);
     } catch (err: any) {
       // Surface the server's reason verbatim — e.g. the device-limit message
-      // ("delete a stale device or upgrade") so the user knows the fix.
+      // so the user knows the fix (delete a stale device, or ask the operator).
       setError(err.message || 'Failed to link device.');
     } finally {
       setClaiming(false);

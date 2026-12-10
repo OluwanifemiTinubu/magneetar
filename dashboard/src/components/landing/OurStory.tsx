@@ -65,9 +65,9 @@ export function OurStory() {
             <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
               <Heart size={20} className="text-emerald-400" />
             </div>
-            <div className="text-white font-semibold text-sm">Free to start</div>
+            <div className="text-white font-semibold text-sm">Free, forever</div>
             <div className="text-[12px] text-mag-text-muted mt-1 leading-relaxed">
-              Protect your phone at no cost. Upgrade when you are ready.
+              Every feature is open source. No paywall, no tiers, no catch.
             </div>
           </div>
         </div>

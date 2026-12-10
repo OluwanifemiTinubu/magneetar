@@ -348,13 +348,13 @@ export default function DownloadPage() {
 
           {/* Quick stats — every claim here is verifiable on this page or in
               the product itself. No fabricated adoption numbers: the checksum
-              below proves the APK, tracking is a feature, and the free plan is
-              real. Real adoption numbers will appear here when they exist. */}
+              below proves the APK, tracking is a feature, and the source is
+              public. Real adoption numbers will appear here when they exist. */}
           <div className="flex items-center justify-center gap-8 mt-8">
             {[
               { label: 'Stealth tracking', value: '24/7' },
               { label: 'Checksum verified', value: 'SHA-256' },
-              { label: 'Free plan', value: '1 device' },
+              { label: 'Open source', value: 'AGPL-3.0' },
             ].map((stat) => (
               <div key={stat.label} className="text-center">
                 <div className="text-xl font-bold text-mag-text">{stat.value}</div>

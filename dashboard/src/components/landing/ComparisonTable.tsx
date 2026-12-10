@@ -30,9 +30,9 @@ const WHY_MAGNEETAR = [
       'See your phone on the map? Lock the screen, trigger a siren, or wipe your data — all from your dashboard in one click.',
   },
   {
-    title: 'Free to protect your main phone',
+    title: 'Free software, not free-to-start',
     description:
-      'No credit card required. No hidden fees. Protect your primary phone for free, and upgrade only when you want to protect more devices.',
+      'No credit card, no paid tiers, no feature locked behind a plan. The whole product is open source under AGPL-3.0 — audit it, self-host it, or use the hosted instance.',
   },
 ];
 

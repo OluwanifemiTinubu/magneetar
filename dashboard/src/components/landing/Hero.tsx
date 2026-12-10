@@ -21,9 +21,9 @@ import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
 
 const HERO_STATS: { value: number; label: string; prefix?: string; suffix?: string }[] = [
   { value: 3, label: 'second GPS updates', suffix: 's' },
-  { value: 25, label: 'M+ phones stolen yearly in Nigeria', prefix: '', suffix: '' },
-  { value: 11, label: '% recovery rate without Magneetar', prefix: '', suffix: '%' },
-  { value: 0, label: 'naira to start protecting your phone', prefix: '₦', suffix: '' },
+  { value: 25, label: 'M+ phones stolen yearly in Nigeria' },
+  { value: 11, label: 'recovery rate without Magneetar', suffix: '%' },
+  { value: 100, label: 'open source, AGPL-3.0', suffix: '%' },
 ];
 
 /* ── Battery Arc SVG ──────────────────────────────────────────────────── */
@@ -190,7 +190,7 @@ export function Hero({ authed }: { authed: boolean }) {
               ) : (
                 <>
                   <MagneticButton as="a" href="/signup" className="btn-mag-primary !px-7 !py-3.5">
-                    Get Started Free
+                    Get Started
                     <ArrowRight size={16} />
                   </MagneticButton>
                   <MagneticButton as="a" href="/login" className="btn-mag-ghost !px-6 !py-3.5">
@@ -206,7 +206,7 @@ export function Hero({ authed }: { authed: boolean }) {
             >
               <Check size={14} className="text-emerald-400" />
               <span className="text-[12px] font-mono text-mag-text-muted">
-                Free for 1 device · No credit card required
+                Free software · AGPL-3.0 · No paid tiers
               </span>
             </div>
 

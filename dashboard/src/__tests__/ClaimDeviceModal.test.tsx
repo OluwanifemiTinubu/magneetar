@@ -78,7 +78,9 @@ describe('ClaimDeviceModal', () => {
 
   it('surfaces the server error (e.g. device limit) verbatim', async () => {
     mockClaimDeviceByPairing.mockRejectedValue(
-      new Error('Device limit reached (1/1) — delete a device or upgrade your plan'),
+      new Error(
+        'Device limit reached (1/1) — delete a device or ask the instance operator to raise the device allowance',
+      ),
     );
     render(<ClaimDeviceModal onClose={onClose} />);
     fireEvent.change(screen.getByLabelText('Device ID'), { target: { value: 'mt-abc123' } });

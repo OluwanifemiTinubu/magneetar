@@ -383,7 +383,7 @@ export default function DashboardPage() {
         >
           <Terminal size={14} className="text-mag-text-dim" />
           <span className="text-[11px] font-mono font-bold text-mag-text-dim uppercase tracking-wider">
-            Commands
+            Panel
           </span>
         </button>
       )}
@@ -396,38 +396,38 @@ export default function DashboardPage() {
       >
         {rightPanelOpen && (
           <div className="mag-panel-elevated flex flex-col border-l-0 shadow-2xl">
-            {/* Panel header */}
-            <div
-              className="flex items-center justify-between px-4 py-3 border-b"
-              style={{ borderColor: 'rgba(31,41,55,0.5)' }}
-            >
-              <div className="flex items-center gap-2">
-                {/* Bound to the real connection state — this badge used to pulse
-                    "Live" unconditionally, contradicting the sidebar's OFFLINE. */}
+            {/* Panel header — names the open panel; connection state sits
+                beside the close control (never a decorative "Live" pulse). */}
+            <div className="flex items-center justify-between gap-3 px-4 py-3 border-b mag-hairline">
+              <div className="min-w-0">
+                <div className="mag-eyebrow">Panel</div>
+                <div className="mt-0.5 truncate text-[13px] font-bold text-mag-text">
+                  {visibleTabs.find((t) => t.id === effectiveTab)?.label ?? 'Commands'}
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
                 <span
                   className={cn(
-                    'w-1.5 h-1.5 rounded-full transition-all duration-300',
-                    isConnected
-                      ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse'
-                      : 'bg-mag-surface-raised',
-                  )}
-                />
-                <span
-                  className={cn(
-                    'text-[11px] font-mono font-bold uppercase tracking-wider transition-colors',
+                    'inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider',
                     isConnected ? 'text-emerald-400' : 'text-mag-text-muted',
                   )}
                 >
+                  <span
+                    className={cn(
+                      'w-1.5 h-1.5 rounded-full',
+                      isConnected ? 'bg-emerald-500' : 'bg-mag-surface-raised',
+                    )}
+                  />
                   {isConnected ? 'Live' : 'Offline'}
                 </span>
+                <button
+                  onClick={() => setRightPanelOpen(false)}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-mag-text-muted hover:text-mag-text hover:bg-mag-surface-raised transition-colors"
+                  aria-label="Close panel"
+                >
+                  <X size={14} />
+                </button>
               </div>
-              <button
-                onClick={() => setRightPanelOpen(false)}
-                className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-surface-hover transition-colors"
-                aria-label="Close panel"
-              >
-                <X size={14} className="text-mag-text-muted" />
-              </button>
             </div>
 
             <Tabs tabs={visibleTabs} activeTab={effectiveTab} onTabChange={setActiveTab} />
