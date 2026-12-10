@@ -11,7 +11,6 @@ import hashlib
 import hmac
 import json
 import secrets
-import sys
 
 import database
 import pytest
@@ -70,70 +69,15 @@ def _clear_rate_buckets():
 
     The WhatsApp webhook rate-limits per SENDER phone and the registration
     endpoint per IP; under the full suite other files' requests to those
-    endpoints land in whatever DB the CURRENT database module points at, so a
-    sender/IP reused here can arrive already rate-limited (429s that only
-    appear in full-suite runs).
-
-    Resolve the live module through the REGISTERED route's globals (the
-    documented test_e2e eviction hazard): after e2e re-imports routes.*, the
-    app's router table still calls functions whose __globals__ reference the
-    database module generation the request path actually uses — which can
-    differ from sys.modules["database"] once eviction has run. Clearing that
-    generation's DB is the only clear guaranteed to reach the live bucket.
+    endpoints land in the ONE database the suite shares, so a sender/IP
+    reused here can arrive already rate-limited (429s that only appear in
+    full-suite runs). Clearing through the module-level `database` binding
+    — the same instance the app's request path uses — resets those buckets.
     """
-
-    def _registered_endpoint(path: str, method: str):
-        for r in app.routes:
-            candidates = getattr(r, "_effective_candidates", None)
-            if candidates:
-                for c in candidates:
-                    rt = getattr(c, "original_route", None)
-                    if rt is not None and getattr(rt, "path", "") == path and method in getattr(rt, "methods", set()):
-                        return rt.endpoint
-            elif getattr(r, "path", "") == path and method in getattr(r, "methods", set()):
-                return r.endpoint
-        return None
-
-    # The register path uses `from database import check_rate_limit, ...`
-    # (user_auth.py) — NO `import database` — so its endpoint globals expose
-    # only the functions, and after test_e2e's eviction the live generation
-    # is reachable ONLY through those functions' defining namespace. The
-    # webhook route's generation can differ again. Clear every generation
-    # these two credential-gated endpoints can touch — AND rebuild the schema
-    # first if a generation's DB file lost it (earlier modules' teardowns
-    # delete their temp files; get_db_context then recreates an EMPTY file,
-    # so the register call would hit "no such table: rate_limits").
-    def _db_namespaces(endpoint):
-        """Return the module-namespace dicts of every `database` generation
-        reachable from `endpoint`'s globals (module object and/or the defining
-        namespace of any function imported from it)."""
-        out = []
-        g = getattr(endpoint, "__globals__", {}) if endpoint else {}
-        if g.get("database") is not None:
-            out.append(g["database"].__dict__)
-        for v in g.values():
-            if callable(v) and getattr(v, "__module__", None) == "database":
-                out.append(v.__globals__)
-                break
-        return out
-
-    namespaces = []
-    for path, method in (("/whatsapp/webhook", "POST"), ("/api/auth/register", "POST")):
-        namespaces.extend(_db_namespaces(_registered_endpoint(path, method)))
-    namespaces.append((sys.modules.get("database") or database).__dict__)
-
-    seen = []
-    for ns in namespaces:
-        if any(ns is s for s in seen):
-            continue
-        seen.append(ns)
-        try:
-            ns["init_db"](ns.get("DB_PATH"))
-            with ns["get_db_context"]() as conn:
-                conn.execute("DELETE FROM rate_limits")
-                conn.commit()
-        except Exception:
-            pass  # non-sqlite generation — nothing to clear there
+    database.init_db(database.DB_PATH)
+    with database.get_db_context() as conn:
+        conn.execute("DELETE FROM rate_limits")
+        conn.commit()
     yield
 
 
@@ -372,14 +316,11 @@ class TestWhatsApp:
             called["to"] = to
             called["text"] = text
 
-        # Patch the module dict that owns the REGISTERED endpoint function.
-        # test_e2e evicts and re-imports routes.* mid-suite, so the app's
-        # router table keeps the FIRST generation's function (whose __globals__
-        # belongs to that generation's module) while sys.modules may hold a
-        # newer one. Resolving via the registered endpoint's own globals is
-        # the only target guaranteed to intercept the live call path (the
-        # documented test_e2e eviction hazard). FastAPI 0.140 wraps included
-        # routers, so routes may hide behind _effective_candidates.
+        # Patch the module dict that owns the REGISTERED endpoint function,
+        # so the patch lands in the exact namespace the app's request path
+        # calls — not merely in a module that happens to be imported here.
+        # FastAPI 0.140 wraps included routers, so routes may hide behind
+        # _effective_candidates.
         def _registered_endpoint(path: str, method: str):
             for r in app.routes:
                 candidates = getattr(r, "_effective_candidates", None)

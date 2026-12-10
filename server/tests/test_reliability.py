@@ -51,54 +51,11 @@ from websocket_manager import (  # noqa: E402
 client = TestClient(app)
 
 
-# ROBUSTNESS NOTE — run-time module alignment (see test_sim_change.py's
-# docstring for the lazy-resolution convention):
-# test_e2e / test_sim_change evict config/database/main/auth/alerts/
-# websocket_manager from sys.modules at IMPORT time and re-import them with
-# THEIR env, so module-level bindings made at this file's collection go stale
-# (a dead module instance pointing at this file's temp DB/secrets while app
-# modules — and the live uvicorn server — resolve the CURRENT module at call
-# time). That stale-mixing is what broke the full suite (CI runs every file in
-# one process): devices inserted through the stale database were invisible to
-# the current alert engine, revoked tokens were checked against the wrong DB,
-# the capacity patch hit the wrong websocket_manager, and alerts.logger
-# patches missed the engine's logger.
-@pytest.fixture(autouse=True, scope="module")
-def _align_to_current_modules():
-    """Re-point this module's bindings to the CURRENT generation of modules.
-
-    Fixtures are instantiated at RUN time (after every file has been
-    collected, i.e. after any eviction), so resolving here always yields the
-    generation the app actually uses — order-independent whether this file is
-    collected before or after test_e2e / test_sim_change.
-    """
-    import alerts as cur_alerts
-    import auth as cur_auth
-    import config as cur_config
-    import database as cur_database
-    import main as cur_main
-    import websocket_manager as cur_ws
-
-    global client, database, config, app
-    global create_token, AlertEngine, ChannelPermanentError, normalize_phone_to_e164
-    global MAX_DASHBOARD_CONNECTIONS, _safe_remove, active_dashboard_connections
-    global can_accept_new_connection, prune_stale_connections
-
-    client = TestClient(cur_main.app)
-    app = cur_main.app
-    database = cur_database
-    config = cur_config
-    create_token = cur_auth.create_token
-    AlertEngine = cur_alerts.AlertEngine
-    ChannelPermanentError = cur_alerts.ChannelPermanentError
-    normalize_phone_to_e164 = cur_alerts.normalize_phone_to_e164
-    MAX_DASHBOARD_CONNECTIONS = cur_ws.MAX_DASHBOARD_CONNECTIONS
-    _safe_remove = cur_ws._safe_remove
-    active_dashboard_connections = cur_ws.active_dashboard_connections
-    can_accept_new_connection = cur_ws.can_accept_new_connection
-    prune_stale_connections = cur_ws.prune_stale_connections
-
-    yield
+# NOTE: the module-level bindings above are the suite's single app/module
+# generation — conftest.py establishes the canonical env before any app
+# import, so `client`, `database`, `config` and the alert/websocket helpers
+# here are the same instances the app and the live uvicorn server use. No
+# run-time re-alignment fixture is needed.
 
 
 async def _wait_until(predicate, timeout: float = 20.0) -> bool:

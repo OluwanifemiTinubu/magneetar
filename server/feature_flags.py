@@ -61,7 +61,6 @@ class FeatureFlags:
             "recovery_bounties": False,
             "digital_inheritance": False,
             "smart_geofence": False,
-            "ussd_payments": False,
             "nps_surveys": False,
             "email_tracking": False,
         }

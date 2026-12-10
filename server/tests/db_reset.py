@@ -48,7 +48,6 @@ TABLE_DELETE_ORDER = (
     "mesh_sightings",
     "p2p_pairings",
     "password_reset_tokens",
-    "payments",
     "privacy_consents",
     "rate_limits",
     "revoked_tokens",

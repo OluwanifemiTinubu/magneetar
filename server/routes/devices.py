@@ -47,6 +47,7 @@ from models import (
     CommandAck,
     DeviceClaimRequest,
     DeviceRegistration,
+    DuressReport,
     HeartbeatPacket,
     LocationReport,
     MediaReport,
@@ -331,10 +332,10 @@ async def register_device(
 
 
 def _enforce_device_limit(db, user_id: str):
-    """Raise 403 when the user already owns their plan's device allowance.
+    """Raise 403 when the user already owns their device allowance.
 
-    The allowance comes from the account's tier (free=1, personal=3,
-    guardian=10, enterprise/admin=unlimited) — see plan_device_limit().
+    Every community account gets the instance's allowance (MT_MAX_DEVICES);
+    admin accounts are effectively unlimited — see plan_device_limit().
     """
     tier_row = db.execute("SELECT tier FROM users WHERE id=?", (user_id,)).fetchone()
     tier = tier_row["tier"] if tier_row else "free"
@@ -343,7 +344,10 @@ def _enforce_device_limit(db, user_id: str):
     if count >= limit:
         raise HTTPException(
             status_code=403,
-            detail=f"Device limit reached ({count}/{limit}) — upgrade your plan to protect more devices",
+            detail=(
+                f"Device limit reached ({count}/{limit}) — delete a device or ask "
+                "the instance operator to raise the device allowance"
+            ),
         )
 
 
@@ -804,6 +808,7 @@ async def post_location(
         # path documents — see post_heartbeat's "Commit BEFORE any nested
         # writes" note).
         exits_to_alert = []
+        entries_to_alert = []
         for event in triggered:
             # Persist the per-zone inside/outside state so the SAME transition
             # is never re-reported on later pings. This write is what makes
@@ -814,6 +819,14 @@ async def post_location(
                 "UPDATE geofences SET last_inside=? WHERE id=?",
                 (1 if event["event"] == "entered" else 0, event["geofence_id"]),
             )
+            if event["event"] == "entered":
+                # A RESTRICTED zone (is_safe_zone=False) is a no-go area: its
+                # product meaning is "tell me when the device goes in". Only
+                # safe zones alerted (on exit), so a restricted zone could
+                # never notify — the 'alert' auto_action was inert too.
+                if not event.get("is_safe_zone", True):
+                    entries_to_alert.append(event)
+                continue
             if event["event"] != "exited":
                 continue
             # Geofence exit alert — fires for SAFE-ZONE exits (the product
@@ -840,6 +853,16 @@ async def post_location(
             await alert_engine.send_all(
                 device_id,
                 "geofence_exit",
+                {
+                    "zone_name": event["name"],
+                    "location": f"{report.lat},{report.lng}",
+                    "time": now,
+                },
+            )
+        for event in entries_to_alert:
+            await alert_engine.send_all(
+                device_id,
+                "geofence_enter",
                 {
                     "zone_name": event["name"],
                     "location": f"{report.lat},{report.lng}",
@@ -929,6 +952,92 @@ async def post_location_simple(
     db.commit()
 
     return {"status": "ok", "server_time": now}
+
+
+# ─── Duress Beacon ──────────────────────────────────────────────────────────
+
+# One duress beacon per minute per device. The panic path fires every few
+# seconds; without this, a duress PIN held down would fan out an alert to
+# every channel (and the owner's phone) dozens of times per minute.
+DURESS_DEDUP_SECONDS = 60
+
+
+@router.post("/api/device/duress")
+async def post_duress(
+    report: DuressReport,
+    db: sqlite3.Connection = Depends(get_db),
+    device_id: str = Depends(get_current_device_or_key),
+):
+    """Silent duress beacon (duress PIN entered under coercion).
+
+    Device-authenticated on purpose: the panic/duress flow must work while the
+    phone is locked, so it cannot depend on a live user session. The beacon is
+    an always-deliver alert (never silenced by quiet hours or per-device type
+    toggles) and is pushed to every connected dashboard immediately.
+
+    Returns success even when the beacon was deduped, so the caller can't
+    distinguish a fresh beacon from a repeat — the attacker sees nothing.
+    """
+    if report.device_id != device_id:
+        raise HTTPException(status_code=403, detail="Device ID mismatch")
+
+    now = datetime.now(timezone.utc)
+    device = db.execute("SELECT owner_id, alias FROM devices WHERE id=?", (device_id,)).fetchone()
+    if not device:
+        raise HTTPException(status_code=404, detail="Device not found")
+
+    recent = db.execute(
+        "SELECT 1 FROM alerts WHERE device_id=? AND alert_type='duress' "
+        "AND datetime(sent_at) > datetime('now', ?) LIMIT 1",
+        (device_id, f"-{DURESS_DEDUP_SECONDS} seconds"),
+    ).fetchone()
+    if recent:
+        return {"status": "ok", "duplicate": True, "server_time": now.isoformat()}
+
+    has_fix = report.lat is not None and report.lng is not None
+    location = f"{report.lat:.5f},{report.lng:.5f}" if has_fix else "location unavailable"
+    message = report.message or "DURESS: duress PIN entered — owner may be under coercion"
+
+    # Persist the incident immediately; the alert engine's own per-channel rows
+    # come later, but the dashboard history must not wait on providers.
+    db.execute(
+        """INSERT INTO alerts (device_id, alert_type, channel, recipient, message, delivered)
+           VALUES (?, 'duress', 'dashboard', ?, ?, 1)""",
+        (device_id, device["owner_id"] or "", message),
+    )
+    db.commit()
+
+    await broadcast_to_dashboards(
+        {
+            "type": "alert",
+            "data": {
+                "device_id": device_id,
+                "alert_type": "duress",
+                "message": message,
+                "severity": "critical",
+                "timestamp": now.isoformat(),
+                "lat": report.lat,
+                "lng": report.lng,
+            },
+        }
+    )
+
+    session_battery = report.battery_percent
+    await alert_engine.send_all(
+        device_id,
+        "duress",
+        {
+            "location": location,
+            "time": now.isoformat(),
+            # The template prints this verbatim, so "unknown" needs no unit.
+            "battery": f"{session_battery}%" if session_battery is not None else "unknown",
+        },
+    )
+
+    log_audit("duress_beacon", actor=device_id, details=message[:290])
+    track("duress_beacon", device_id=device_id)
+
+    return {"status": "ok", "duplicate": False, "server_time": now.isoformat()}
 
 
 # ─── Media Uploads ───────────────────────────────────────────────────────────
@@ -1409,7 +1518,8 @@ async def register_fcm_token(
 
 
 @router.get("/api/device/recovery/beacon")
-async def get_recovery_bacon(
+async def get_recovery_beacon(
+    db: sqlite3.Connection = Depends(get_db),
     device_id: str = Depends(get_current_device_or_key),
 ):
     """Get the BLE beacon token for recovery mode.
@@ -1418,9 +1528,12 @@ async def get_recovery_bacon(
     from the active recovery request, or null if recovery is not active.
     The token is used to derive a BLE service UUID that nearby guardian phones
     can detect.
-    """
-    db = get_db()
 
+    Regression: this called ``get_db()`` directly (a generator dependency),
+    so ``db.execute`` raised AttributeError and every broadcaster poll 500'd —
+    the stolen phone could never learn its beacon token. It now receives the
+    connection through Depends, like every other route.
+    """
     # Check for an active recovery request for this device
     request_row = db.execute(
         "SELECT beacon_token FROM recovery_requests "

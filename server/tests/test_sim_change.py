@@ -14,19 +14,16 @@ exactly once on the telemetry or heartbeat path. The server must:
   3. keep scoring the signal through Waari (existing behavior);
   4. not alert on normal pings (sim_changed=false).
 
-ROBUSTNESS NOTE — lazy imports: several test files (test_e2e and this one)
-set env vars + evict config/database/main from sys.modules at IMPORT time.
-Module-level bindings made before a later file's eviction go stale (a dead
-database module instance), and the alert engine's `_log_alert` deliberately
-does `from database import get_db_context` AT CALL TIME so it follows the
-CURRENT module. Every helper here therefore resolves app/auth/database
-lazily inside the function — the exact convention documented in
-server/alerts.py / test_e2e.py — so this suite passes regardless of whether
-it is collected before or after test_e2e in the same pytest process.
+ROBUSTNESS NOTE — lazy imports: test files set env vars at IMPORT time,
+and the alert engine's `_log_alert` deliberately does
+`from database import get_db_context` AT CALL TIME. Every helper here
+therefore resolves app/auth/database lazily inside the function — the
+convention documented in server/alerts.py / test_e2e.py — so the helpers
+always read the values the live app was built with, regardless of the
+order pytest collects the suite in.
 """
 
 import os
-import sys
 import tempfile
 
 # Set test environment BEFORE any imports
@@ -38,33 +35,11 @@ os.environ["MT_JWT_SECRET"] = "test-jwt-secret-" + "b" * 64
 os.environ["MT_ENCRYPTION_KEY"] = "e" * 64  # fixed: cross-generation decryption (see conftest.py)
 os.environ["MT_DB_PATH"] = test_db_path
 
-# Clear cached modules so they re-import with new env vars (same list as
-# test_e2e.py — anything binding config/database at module level).
-for mod_name in list(sys.modules.keys()):
-    if (
-        mod_name.startswith("config")
-        or mod_name.startswith("database")
-        or mod_name == "main"
-        or mod_name == "auth"
-        or mod_name == "models"
-        or mod_name.startswith("logging_config")
-        or mod_name == "waari"
-        or mod_name == "alerts"
-        or mod_name == "evidence"
-        or mod_name == "encryption"
-        or mod_name.startswith("routes")
-        or mod_name == "websocket_manager"
-        or mod_name == "user_auth"
-        or mod_name == "evidence_pdf"
-        or mod_name == "database_postgres"
-        or mod_name == "data_export"
-        or mod_name == "archive_monitor"
-        or mod_name == "offline_monitor"
-        or mod_name == "user_security"
-        or mod_name == "media_store"
-    ):
-        del sys.modules[mod_name]
-
+# NOTE: no collection-time sys.modules eviction. conftest.py establishes
+# the canonical test env BEFORE any app module is imported, so this file
+# shares the ONE config/database/main generation the whole suite runs
+# against. Evicting mid-collection would hand later files' import-time
+# bindings a dead generation — the failure mode fixed in 9658cd5.
 # Imported ONLY to establish the isolation baseline (init the temp DB). All
 # per-test access goes through the lazy helpers below.
 import database  # noqa: E402  (env set above)
@@ -72,7 +47,7 @@ import database  # noqa: E402  (env set above)
 database.init_db(test_db_path)
 
 
-# ─── Lazy helpers (see module docstring — robust to test_e2e eviction) ───────
+# ─── Lazy helpers (see module docstring — call-time resolution) ──────────────
 
 
 def _current_api_key() -> str:
@@ -90,8 +65,9 @@ def _current_api_key() -> str:
 
 
 def _client():
-    """A TestClient bound to the CURRENT main app (re-import resolves the
-    post-eviction module, keeping registrations + alert logging in one DB)."""
+    """A TestClient bound to main.app, resolved at call time (lazy import —
+    see the module docstring), so registrations and alert logging share the
+    one database module the app uses."""
     import main  # noqa: F401
     from fastapi.testclient import TestClient
 

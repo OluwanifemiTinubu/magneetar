@@ -19,7 +19,6 @@ import base64
 import hashlib  # noqa: F401
 import os
 import secrets
-import sys
 import tempfile
 
 import pytest
@@ -33,32 +32,11 @@ os.environ["MT_JWT_SECRET"] = "test-jwt-secret-" + "b" * 64
 os.environ["MT_ENCRYPTION_KEY"] = "e" * 64  # fixed: cross-generation decryption (see conftest.py)
 os.environ["MT_DB_PATH"] = _test_db_path
 
-# Module eviction
-for mod_name in list(sys.modules.keys()):
-    if (
-        mod_name.startswith("config")
-        or mod_name.startswith("database")
-        or mod_name == "main"
-        or mod_name == "auth"
-        or mod_name == "models"
-        or mod_name.startswith("logging_config")
-        or mod_name == "waari"
-        or mod_name == "alerts"
-        or mod_name == "evidence"
-        or mod_name == "encryption"
-        or mod_name.startswith("routes")
-        or mod_name == "websocket_manager"
-        or mod_name == "user_auth"
-        or mod_name == "evidence_pdf"
-        or mod_name == "database_postgres"
-        or mod_name == "data_export"
-        or mod_name == "archive_monitor"
-        or mod_name == "offline_monitor"
-        or mod_name == "user_security"
-        or mod_name == "media_store"
-    ):
-        del sys.modules[mod_name]
-
+# NOTE: no collection-time sys.modules eviction. conftest.py establishes
+# the canonical test env BEFORE any app module is imported, so this file
+# shares the ONE config/database/main generation the whole suite runs
+# against. Evicting mid-collection would hand later files' import-time
+# bindings a dead generation — the failure mode fixed in 9658cd5.
 import config  # noqa: E402
 
 config.settings.DB_PATH = _test_db_path
@@ -82,14 +60,10 @@ STRONG_PASSWORD = "SecurePass123!"
 
 @pytest.fixture(autouse=True)
 def _clear_rate_buckets():
-    """Clear rate limits between tests — resolve the CURRENT database module
-    (test_e2e evicts and re-imports database with ITS env mid-collection, so
-    the module-level binding can point at a different DB than the app's auth
-    chain checks at runtime)."""
-    import sys
-
-    current_db = sys.modules.get("database") or database
-    with current_db.get_db_context() as conn:
+    """Clear rate limits between tests — the suite runs one database module
+    generation, so the module-level binding is the same one the app's auth
+    chain uses at runtime."""
+    with database.get_db_context() as conn:
         conn.execute("DELETE FROM rate_limits")
         conn.commit()
     yield

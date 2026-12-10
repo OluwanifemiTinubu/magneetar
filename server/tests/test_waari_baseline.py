@@ -14,18 +14,14 @@ Pins the properties that make the baseline safe to learn with:
    while the device is stolen.
 6. The transparency endpoint: RBAC + no raw coordinates/fingerprints.
 
-P1.7 NOTE — lazy `database` resolution: several test files (test_e2e,
-test_sim_change, …) evict config/database/main from sys.modules at collection
-and RESTORE the pre-eviction generation via a module fixture. This file's
-module-level `import database` therefore binds the collection-time generation,
-while its TestClient lazily resolves the run-time app world — a split-brain
-where device rows registered through the API land in a DIFFERENT temp DB than
-this file's reads (FK violations / row-None / 404s that only appear in full-
-suite order). Every DB access here goes through `_live_database()`, which
-resolves whichever `database` module is CURRENTLY in sys.modules — the same
-convention as test_waari_feedback.py / test_sim_change.py. For the same
-reason, seeded device ids are unique per test: the restored shared world's
-DB outlives this file and leaks rows into files that run later.
+P1.7 NOTE — lazy `database` resolution: every DB access here goes through
+`_live_database()`, which resolves the `database` module at call time — the
+same convention as test_waari_feedback.py / test_sim_change.py. A helper that
+imported the module at collection time would depend on import order, so the
+lazy resolution keeps API-registered rows and this file's reads in the same
+DB no matter when the suite is collected. For the same reason, seeded device
+ids are unique per test: the shared DB outlives this file and would
+otherwise leak rows into files that run later.
 """
 
 import os
@@ -66,13 +62,12 @@ init_db(_test_db_path)
 
 
 def _live_database():
-    """The `database` module CURRENTLY in sys.modules.
+    """The `database` module, resolved at call time.
 
-    See the P1.7 note in the module docstring: a module-level binding made at
-    collection time goes stale once an evictor file's restore fixture swaps
-    generations back, so every DB access must resolve lazily. (The collection-
-    time generation still gets this file's DB_PATH below — that keeps the
-    isolated `pytest tests/test_waari_baseline.py` run self-consistent.)
+    See the P1.7 note in the module docstring: every DB access resolves the
+    module lazily, so it always agrees with the module the app uses. (The
+    module-level generation still gets this file's DB_PATH below — that keeps
+    the isolated `pytest tests/test_waari_baseline.py` run self-consistent.)
     """
     import database as live_db
 

@@ -125,6 +125,20 @@ async def api_version_middleware(request: Request, call_next):
             },
         )
 
+    # Actually SERVE the versioned path. The docs promised /api/v1/... was
+    # equivalent to /api/..., but no route is registered under /api/v1 and the
+    # middleware only injected headers — every versioned URL 404'd. Rewriting
+    # the scope here keeps the version visible to clients (header) while the
+    # request hits the canonical unversioned route.
+    if version in SUPPORTED_VERSIONS:
+        versioned_prefix = f"/api/{version}"
+        if path.startswith(versioned_prefix + "/"):
+            canonical = "/api/" + path[len(versioned_prefix) + 1 :]
+            request.scope["path"] = canonical
+            raw_path = request.scope.get("raw_path")
+            if raw_path:
+                request.scope["raw_path"] = canonical.encode()
+
     response = await call_next(request)
 
     # Inject version headers

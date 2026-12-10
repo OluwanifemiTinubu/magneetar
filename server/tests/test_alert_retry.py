@@ -15,8 +15,8 @@ their existing single retry.
 
 These tests are pure unit tests (no DB): they only exercise the retry
 wrapper and the SMS provider classification. All imports are lazy to follow
-the codebase convention (test_e2e evicts config/database from sys.modules
-mid-suite; a module-level binding would go stale)."""
+the codebase convention (a module-level binding would be fixed at import
+time rather than resolved when the test runs)."""
 
 import asyncio
 

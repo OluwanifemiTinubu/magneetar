@@ -25,12 +25,11 @@ def _clear_rate_buckets():
     a real regression. Same pattern as test_media_delete.py's table-clear
     fixture.
 
-    NOTE: this deliberately uses the module-level `database` binding (the
-    pre-eviction instance the app's routers imported at collection time), NOT
-    `import database as _db` — under full-suite runs test_e2e evicts
-    database/routes from sys.modules mid-collection, so a function-local
-    import would resolve a fresh module whose DB_PATH points elsewhere and
-    the clear would silently hit the wrong DB file."""
+    NOTE: this deliberately uses the module-level `database` binding, the
+    same instance the app's routers imported, NOT `import database as _db` —
+    keeping one binding per file makes it obvious which DB the clear hits
+    (the suite shares a single module generation, so both resolve alike).
+    """
     with database.get_db_context() as conn:
         conn.execute("DELETE FROM rate_limits")
         conn.commit()
@@ -68,37 +67,28 @@ init_db(test_db_path)
 
 from auth import create_dashboard_tokens, create_device_tokens  # noqa: E402
 
-# Pre-eviction binding for the at-rest-encryption helper (same convention as
-# evidence_builder above): test_e2e re-imports config with ITS OWN
-# MT_ENCRYPTION_KEY, so encrypting with the live (post-eviction) module and
-# decrypting through the app's (pre-eviction) module fails with
-# "Location decrypt failed ... (MT_ENCRYPTION_KEY rotated?)". The CSV-export
-# encrypted-row test must mint ciphertext with the SAME instance the app's
-# read paths use.
+# Module-level binding for the at-rest-encryption helper: the CSV-export
+# encrypted-row test must mint ciphertext with the SAME config/encryption
+# instance the app's read paths use, or it fails with "Location decrypt
+# failed ... (MT_ENCRYPTION_KEY rotated?)". One generation exists now, and
+# binding at module level keeps that explicit.
 from encryption import encrypt_location_for_store as _encrypt_location_for_store  # noqa: E402
 
-# Bind evidence_builder at MODULE level (pre-eviction). test_e2e evicts
-# evidence/database/routes from sys.modules mid-collection; a function-local
-# `from evidence import evidence_builder` at test-run time would resolve the
-# post-eviction module, which binds a different database module than the
-# client's router — create_case then hits a different DB than the device
-# registration wrote to (FK failures under full-suite runs). Binding here
-# captures the same pre-eviction instance the app's dashboard router holds.
+# Bind evidence_builder at MODULE level, so it is plainly the same instance
+# the app's dashboard router holds (a function-local `from evidence import
+# evidence_builder` would work too, but the module-level binding documents
+# that create_case writes the same DB the device registration wrote to).
 from evidence import evidence_builder  # noqa: E402
 
-# Same pre-eviction binding for the APK ticket signer: test_e2e evicts
-# config/main and re-imports them with a DIFFERENT MT_JWT_SECRET, so a
-# function-local `from main import _sign_apk_ticket` (post-eviction) signs
-# with e2e's key while the app's route still validates with the pre-eviction
-# one — a genuinely signed URL would be rejected as forged. Binding here
-# captures the same pre-eviction signer the app validates against.
+# Module-level binding for the APK ticket signer: the signed URL must be
+# minted with the same MT_JWT_SECRET the app's route validates with, i.e. the
+# same `main`/`config` instance (one generation for the whole suite).
+# Binding here captures the signer the app validates against.
 from main import _sign_apk_ticket  # noqa: E402
 from main import app  # noqa: E402
 
-# Same pre-eviction binding for the devices router, so a monkeypatched
-# broadcast_to_dashboards actually patches what the app's route calls (a
-# function-local `import routes.devices` resolves the post-eviction module
-# whose broadcast the app never invokes).
+# Module-level binding for the devices router, so a monkeypatched
+# broadcast_to_dashboards actually patches what the app's route calls.
 from routes import devices as devices_routes  # noqa: E402
 
 client = TestClient(app)
@@ -175,10 +165,8 @@ class TestConfigEndpoint:
         its x-device-key sees the number (its sender allowlist needs it);
         everyone else gets an empty string and the app falls back to code-only
         SMS verification."""
-        # Patch the MODULE-LEVEL `config` binding (imported at the top of this
-        # file, pre-eviction) — a function-local re-import under full-suite
-        # runs resolves the post-eviction config module whose settings object
-        # the app's routes do NOT hold (same eviction pattern as database).
+        # Patch the MODULE-LEVEL `config` binding (imported at the top of
+        # this file), the same settings object the app's routes hold.
         saved = config.settings.TWILIO_SMS_FROM
         try:
             config.settings.TWILIO_SMS_FROM = "+15551234567"
@@ -381,15 +369,15 @@ class TestLocationReport:
 
         self._ensure_device()
         captured = {}
-        # Keep the ORIGINAL reference to restore exactly what was bound before
-        # (see the pre-eviction import note at the top of this file).
+        # Keep the ORIGINAL reference to restore exactly what was bound
+        # before (see the import note at the top of this file).
         original_broadcast = devices_routes.broadcast_to_dashboards
 
         async def fake_broadcast(message):
             captured.update(message)
 
         # Patch the module-level binding the app's route actually calls (see
-        # the pre-eviction import note at the top of this file).
+        # the import note at the top of this file).
         devices_routes.broadcast_to_dashboards = AsyncMock(side_effect=fake_broadcast)
         try:
             resp = client.post(
@@ -1613,10 +1601,8 @@ class TestUnownedDeviceCap:
     surface — account-linked devices are bounded by the per-user limit instead."""
 
     def test_cap_blocks_unowned_flood(self):
-        # Module-level `database` binding (pre-eviction instance the app's
-        # routers use — a function-local import resolves the post-eviction
-        # module whose DB_PATH points at another file's DB under full-suite
-        # runs, and the cap count would read the wrong table).
+        # Module-level `database` binding — the same instance the app's
+        # routers use, so the cap count reads the table the routes write.
         with database.get_db_context() as conn:
             unowned = conn.execute("SELECT COUNT(*) FROM devices WHERE owner_id IS NULL").fetchone()[0]
         saved = config.settings.MAX_UNOWNED_DEVICES
@@ -1708,9 +1694,8 @@ class TestEvidenceRetentionPurge:
             )
             conn.commit()
 
-        # Module-level `database` binding for the same eviction reason as the
-        # cap test: purge must run against the SAME DB the rows above were
-        # inserted into.
+        # Module-level `database` binding as in the cap test: purge must run
+        # against the SAME DB the rows above were inserted into.
         result = database.purge_old_data(0)  # 0-day retention: everything old is stale
 
         with database.get_db_context() as conn:
@@ -2412,9 +2397,9 @@ class TestSmsInboundWebhook:
         """A signature-valid MT-ACK from the device's own sms_phone marks the
         command executed server-side — the instant return channel."""
         # Patch the MODULE-LEVEL `config` binding (see test_config_exposes...
-        # for the eviction rationale) — the routes hold the pre-eviction
-        # settings object, so a function-local re-import would patch the wrong
-        # one and the webhook would see an unset/foreign token.
+        # for the rationale) — the routes hold that same settings object, so
+        # a function-local re-import would patch the wrong one and the
+        # webhook would see an unset/foreign token.
         saved_token = config.settings.TWILIO_AUTH_TOKEN
         config.settings.TWILIO_AUTH_TOKEN = "A" * 32
         try:
@@ -2975,8 +2960,8 @@ class TestGeofenceAutoActions:
         return resp
 
     def _pending(self, device_id: str, command: str = None) -> list:
-        # Commands are written by the app's routers, which hold PRE-eviction
-        # module references — the module-level `database` binding matches.
+        # Commands are written by the app's routers, which use the same
+        # `database` module — the module-level binding matches.
         with database.get_db_context() as conn:
             if command:
                 rows = conn.execute(
@@ -2992,10 +2977,10 @@ class TestGeofenceAutoActions:
 
     def _seed_current_db_device(self, device_id: str) -> None:
         """alert_engine.send_all resolves `from database import get_db_context`
-        at CALL time, so under full-suite runs it reads/writes the CURRENT
-        (post-eviction) database module. Seed the device row there too, or the
-        prefs lookup misses and the alert row's FK fails silently (same
-        convention as test_alert_settings.py's seed_device_row)."""
+        at CALL time, so seed the device row through the same module. Without
+        this seed the prefs lookup misses and the alert row's FK fails
+        silently (same convention as test_alert_settings.py's seed_device_row).
+        """
         import database as _current_db
 
         with _current_db.get_db_context() as conn:
@@ -3166,7 +3151,7 @@ class TestLocationCsvExport:
         real coordinates, never the 0.0 ciphertext placeholders."""
         device_id = "csv-device-enc"
         self._register(device_id)
-        # Module-level (pre-eviction) binding — see the note above the import.
+        # Module-level binding — see the note above the import.
         lat, lng, enc, data = _encrypt_location_for_store(6.5244, 3.3792, device_id)
         assert enc is True
         with database.get_db_context() as conn:
@@ -3562,10 +3547,10 @@ class TestFailedUnlockTheftie:
 
     def _seed_current_db_device(self, device_id: str) -> None:
         """alert_engine.send_all resolves `from database import get_db_context`
-        at CALL time, so under full-suite runs it reads/writes the CURRENT
-        (post-eviction) database module. Seed the device row there too, or the
-        alert row's FK fails silently (same convention as test_alert_settings.py
-        and TestGeofenceAutoActions)."""
+        at CALL time, so seed the device row through the same module. Without
+        this seed the alert row's FK fails silently (same convention as
+        test_alert_settings.py and TestGeofenceAutoActions).
+        """
         import database as _current_db
 
         with _current_db.get_db_context() as conn:
@@ -3647,10 +3632,7 @@ class TestFailedUnlockTheftie:
         assert len(self._pending(device_id)) == 2, "first crossing must queue the pair"
 
         # Device executes the pair, then keeps pinging from the locked screen.
-        # Module-level `database` (pre-eviction binding — the same instance
-        # the app's routers use); a fresh import would resolve the
-        # post-eviction module with a different DB file (eviction convention,
-        # see the module docstring).
+        # Module-level `database` — the same instance the app's routers use.
         with database.get_db_context() as conn:
             conn.execute(
                 "UPDATE commands SET status='executed' WHERE device_id=? AND status='pending'",

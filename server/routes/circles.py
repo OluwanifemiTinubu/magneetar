@@ -53,6 +53,10 @@ async def create_circle(
     if not owner_id:
         raise HTTPException(status_code=403, detail="User account required")
 
+    name = body.name.strip()[:50]
+    if not name:
+        raise HTTPException(status_code=400, detail="Circle name is required")
+
     circle_id = secrets.token_hex(16)
     invite_code = _generate_invite_code()
 
@@ -68,7 +72,7 @@ async def create_circle(
 
         db.execute(
             "INSERT INTO circles (id, name, owner_id, invite_code) VALUES (?, ?, ?, ?)",
-            (circle_id, body.name.strip()[:50], owner_id, invite_code),
+            (circle_id, name, owner_id, invite_code),
         )
         # Owner is also a member with admin role
         member_id = secrets.token_hex(16)
@@ -82,7 +86,7 @@ async def create_circle(
 
     return {
         "circle_id": circle_id,
-        "name": body.name.strip()[:50],
+        "name": name,
         "invite_code": invite_code,
         "role": "admin",
     }
@@ -110,11 +114,16 @@ async def join_circle(
 
         # Check if already a member
         existing = db.execute(
-            "SELECT id FROM circle_members WHERE circle_id=? AND user_id=?",
+            "SELECT role FROM circle_members WHERE circle_id=? AND user_id=?",
             (circle["id"], user_id),
         ).fetchone()
         if existing:
-            return {"circle_id": circle["id"], "name": circle["name"], "role": "member", "message": "Already a member"}
+            return {
+                "circle_id": circle["id"],
+                "name": circle["name"],
+                "role": existing["role"],
+                "message": "Already a member",
+            }
 
         member_id = secrets.token_hex(16)
         db.execute(
@@ -323,8 +332,17 @@ async def remove_member(
             raise HTTPException(status_code=403, detail="Admin access required")
 
         circle = db.execute("SELECT owner_id FROM circles WHERE id=?", (circle_id,)).fetchone()
-        if circle and circle["owner_id"] == target_user_id:
+        if not circle:
+            raise HTTPException(status_code=404, detail="Circle not found")
+        if circle["owner_id"] == target_user_id:
             raise HTTPException(status_code=400, detail="Cannot remove the circle owner")
+
+        target = db.execute(
+            "SELECT id FROM circle_members WHERE circle_id=? AND user_id=?",
+            (circle_id, target_user_id),
+        ).fetchone()
+        if not target:
+            raise HTTPException(status_code=404, detail="User is not a member of this circle")
 
         db.execute("DELETE FROM circle_members WHERE circle_id=? AND user_id=?", (circle_id, target_user_id))
         # Also remove any devices they shared with the circle
@@ -356,11 +374,70 @@ async def leave_circle(
                 status_code=400, detail="Owner cannot leave. Delete the circle or transfer ownership first."
             )
 
+        membership = db.execute(
+            "SELECT id FROM circle_members WHERE circle_id=? AND user_id=?",
+            (circle_id, user_id),
+        ).fetchone()
+        if not membership:
+            raise HTTPException(status_code=404, detail="You are not a member of this circle")
+
         db.execute("DELETE FROM circle_members WHERE circle_id=? AND user_id=?", (circle_id, user_id))
         db.execute("DELETE FROM circle_devices WHERE circle_id=? AND shared_by=?", (circle_id, user_id))
         db.commit()
 
     return {"status": "ok"}
+
+
+# ─── Update Member Role ─────────────────────────────────────────────────────
+
+
+@router.patch("/{circle_id}/members/{target_user_id}")
+async def update_member_role(
+    circle_id: str,
+    target_user_id: str,
+    body: UpdateMemberRequest,
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Promote/demote a member (admin only). The owner is always admin."""
+    user_id = user_id_from_subject(auth)
+    if not user_id:
+        raise HTTPException(status_code=403, detail="User account required")
+    if body.role not in ("admin", "member"):
+        raise HTTPException(status_code=400, detail="role must be 'admin' or 'member'")
+
+    with get_db_context() as db:
+        membership = db.execute(
+            "SELECT role FROM circle_members WHERE circle_id=? AND user_id=?",
+            (circle_id, user_id),
+        ).fetchone()
+        if not membership or membership["role"] != "admin":
+            raise HTTPException(status_code=403, detail="Admin access required")
+
+        circle = db.execute("SELECT owner_id FROM circles WHERE id=?", (circle_id,)).fetchone()
+        if not circle:
+            raise HTTPException(status_code=404, detail="Circle not found")
+        if circle["owner_id"] == target_user_id and body.role != "admin":
+            raise HTTPException(status_code=400, detail="The circle owner cannot be demoted")
+
+        target = db.execute(
+            "SELECT id FROM circle_members WHERE circle_id=? AND user_id=?",
+            (circle_id, target_user_id),
+        ).fetchone()
+        if not target:
+            raise HTTPException(status_code=404, detail="User is not a member of this circle")
+
+        db.execute(
+            "UPDATE circle_members SET role=? WHERE circle_id=? AND user_id=?",
+            (body.role, circle_id, target_user_id),
+        )
+        db.commit()
+
+    log_audit(
+        "circle_member_role_updated",
+        actor=auth,
+        details=f"Circle: {circle_id}, user: {target_user_id}, role: {body.role}",
+    )
+    return {"status": "ok", "user_id": target_user_id, "role": body.role}
 
 
 # ─── Delete Circle ──────────────────────────────────────────────────────────

@@ -1,11 +1,10 @@
 """
 Magneetar E2E Tests
-Standalone integration tests. Uses sys.modules cleanup to avoid
-module caching conflicts with other test files.
+Standalone integration tests sharing the suite's single app module
+generation (see the NOTE below).
 """
 
 import os
-import sys
 import tempfile
 import time
 
@@ -18,45 +17,11 @@ os.environ["MT_JWT_SECRET"] = "test-jwt-secret-" + "b" * 64
 os.environ["MT_ENCRYPTION_KEY"] = "e" * 64  # fixed: cross-generation decryption (see conftest.py)
 os.environ["MT_DB_PATH"] = test_db_path
 
-# Clear cached modules so they re-import with new env vars.
-#
-# Eviction is COLLECTION-time only: pytest imports every test module before
-# running any test, so a file's post-eviction modules are what every later
-# file's import-time bindings see. Restoring the pre-eviction modules at
-# teardown (the old `_restore_pre_eviction_modules` fixture) could not change
-# those bindings — it only made run-time `import database` / `import main`
-# resolve to a DIFFERENT generation than the app under test, which is what
-# broke test_user_security's DB-row assertions in the full suite.
-for mod_name in list(sys.modules.keys()):
-    if (
-        mod_name.startswith("config")
-        or mod_name.startswith("database")
-        or mod_name == "main"
-        or mod_name == "auth"
-        or mod_name == "models"
-        # ONLY the app's `logging_config` — never the stdlib `logging` module
-        # itself: evicting stdlib `logging` splits the logging registry into
-        # two generations whose logger objects are distinct, so a handler
-        # attached by a later test to `logging.getLogger("X")` never sees the
-        # app's (other-generation) records for `X`.
-        or mod_name.startswith("logging_config")
-        or mod_name == "waari"
-        or mod_name == "alerts"
-        or mod_name == "evidence"
-        or mod_name == "encryption"
-        or mod_name.startswith("routes")
-        or mod_name == "websocket_manager"
-        or mod_name == "user_auth"
-        or mod_name == "evidence_pdf"
-        or mod_name == "database_postgres"
-        or mod_name == "data_export"
-        or mod_name == "archive_monitor"
-        or mod_name == "offline_monitor"
-        or mod_name == "user_security"
-        or mod_name == "media_store"
-    ):
-        del sys.modules[mod_name]
-
+# NOTE: no collection-time sys.modules eviction. conftest.py establishes
+# the canonical test env BEFORE any app module is imported, so this file
+# shares the ONE config/database/main generation the whole suite runs
+# against. Evicting mid-collection would hand later files' import-time
+# bindings a dead generation — the failure mode fixed in 9658cd5.
 import database as db_module  # noqa: E402 (env set above)
 from config import settings  # noqa: E402
 
@@ -447,15 +412,13 @@ class TestGeofenceExitFlow:
         self._seed_current_db_device()
 
     def _seed_current_db_device(self):
-        """Seed the device row into the CURRENT database module's DB.
+        """Seed the device row into the database module's DB.
 
         send_all resolves `from database import get_db_context` at call time,
-        so its alert-row INSERT (FK -> devices.id) lands in whichever database
-        module is live in sys.modules — in the full suite that can be a
-        DIFFERENT instance than the one the app's TestClient binds to (the
-        documented test_e2e eviction hazard). Without this seed the INSERT
-        fails its foreign key and the alert row never appears. Mirrors
-        test_alert_settings.seed_device_row.
+        so its alert-row INSERT (FK -> devices.id) must land in the same DB
+        this seed writes to. One module generation exists for the whole suite,
+        so a function-local import is the same instance the app binds to; the
+        seed stays here as an explicit fixture for the device row.
         """
         import database as db_module
 
@@ -483,10 +446,9 @@ class TestGeofenceExitFlow:
         assert resp.status_code == 200, resp.text
 
     def _alert_count(self, device_id: str) -> int:
-        # send_all writes alert rows via the CURRENT module (documented
-        # full-suite eviction hazard — see test_api.TestGeofenceAutoActions
-        # _alerts helper), so query the call-time binding, not the module-
-        # level db_module captured at import.
+        # Keep resolving `database` at call time (codebase convention, see
+        # test_api.TestGeofenceAutoActions._alerts helper), so this helper
+        # cannot go stale the way an import-time binding can.
         import database as _current_db
 
         with _current_db.get_db_context() as conn:

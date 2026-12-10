@@ -20,8 +20,8 @@ they are awkward to construct exactly:
     confirm against, so the gate cannot apply).
 
 These tests import only config/models/waari (pure scoring — no DB, no
-app), mirroring test_waari.py, so they are immune to the module-eviction
-ordering hazards that integration suites in this repo must defend against.
+app), mirroring test_waari.py, so import-order interactions with the app
+modules cannot affect them.
 """
 
 import os

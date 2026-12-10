@@ -36,6 +36,7 @@ init_db(test_db_path)
 
 from auth import create_dashboard_tokens  # noqa: E402
 from main import app  # noqa: E402
+from tests.db_reset import reset_database  # noqa: E402
 
 client = TestClient(app)
 
@@ -96,30 +97,10 @@ def seed_device(device_id: str, user_token: str = None) -> dict:
 
 @pytest.fixture(autouse=True)
 def reset_db_state():
-    with database.get_db_context() as conn:
-        # Delete in order respecting foreign keys
-        for table in (
-            "media",
-            "evidence_cases",
-            "locations",
-            "commands",
-            "alerts",
-            "heartbeats",
-            "geofences",
-            "recovery_sightings",
-            "recovery_requests",
-            "device_shares",
-            "fcm_tokens",
-            "devices",
-            "api_keys",
-            "password_reset_tokens",
-            "email_verify_tokens",
-            "users",
-            "audit_log",
-            "rate_limits",
-        ):
-            conn.execute(f"DELETE FROM {table}")
-        conn.commit()
+    # Every table is cleared (FK-safe order), not only the ones this file
+    # writes: the suite shares one database, so rows from other files still
+    # reference devices/users and would break DELETE FROM devices.
+    reset_database()
     yield
 
 

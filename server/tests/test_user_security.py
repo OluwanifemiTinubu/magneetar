@@ -11,7 +11,6 @@ Locks the v1.4 account-security contract:
 """
 
 import os
-import sys
 import tempfile
 
 import pytest
@@ -26,13 +25,13 @@ os.environ["MT_JWT_SECRET"] = "test-jwt-secret-" + "b" * 64
 os.environ["MT_ENCRYPTION_KEY"] = "e" * 64  # fixed: cross-generation decryption (see conftest.py)
 os.environ["MT_DB_PATH"] = _test_db_path
 
-# ── Rebinds (module-eviction convention, see test_api.py) ──────────────────
+# ── Rebinds (shared module generation, see test_api.py) ─────────────────────
 # NOTE: no module eviction here. Evicting config/main/auth at import time
-# creates a second module generation whose settings object the OTHER files'
-# TestClients never see — under the full suite that poisons every file that
-# runs after us with 401s ("Invalid API key") and wrong-DB rate clears.
-# Rebinding only (HEAD's convention) keeps our own env/DB without
-# invalidating the apps other files built at their import time.
+# would create a second module generation whose settings object the OTHER
+# files' TestClients never see — under the full suite that poisons every file
+# that runs after us with 401s ("Invalid API key") and wrong-DB rate clears.
+# Rebinding only keeps our own env/DB without invalidating the apps other
+# files built at their import time.
 import config  # noqa: E402
 
 config.settings.DB_PATH = _test_db_path
@@ -58,14 +57,11 @@ STRONG_PASSWORD = "SecurePass123"
 @pytest.fixture(autouse=True)
 def _clear_rate_buckets():
     """Keep the shared rate-limit buckets deterministic across tests (see the
-    same fixture in test_api.py for the eviction rationale). The clear
-    resolves the CURRENT `database` module from sys.modules: under full-suite
-    runs test_e2e evicts and re-imports database with ITS env mid-collection,
-    and by the time these tests RUN the app's auth chain checks the
-    post-eviction module — the module-level binding points at this file's own
-    temp DB, so clearing it would miss the live bucket."""
-    current_db = sys.modules.get("database") or database
-    with current_db.get_db_context() as conn:
+    same fixture in test_api.py for the rationale). The module-level
+    `database` binding is the same instance the app's auth chain checks, so
+    clearing through it hits the live bucket.
+    """
+    with database.get_db_context() as conn:
         conn.execute("DELETE FROM rate_limits")
         conn.commit()
     yield
@@ -97,7 +93,7 @@ def _get_2fa_secret(email: str) -> str:
     """Fetch the stored TOTP secret straight from the DB — the raw secret
     from setup is only known to the caller, so tests re-derive it exactly
     like a real authenticator app would (via the decrypted store). Uses the
-    module-level `database` binding (eviction convention — see the fixture)."""
+    module-level `database` binding (see the fixture)."""
     from user_security import _decrypt_secret
 
     with database.get_db_context() as conn:
