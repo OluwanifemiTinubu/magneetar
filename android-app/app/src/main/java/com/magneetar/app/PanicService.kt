@@ -18,7 +18,6 @@ import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.*
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.File
@@ -178,11 +177,12 @@ class PanicService : Service() {
     @SuppressLint("MissingPermission")
     private suspend fun shareLocationRealtime() {
         val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-        val prefs = getSharedPreferences("magneetar", MODE_PRIVATE)
+        val prefs = getSharedPreferences("mt", MODE_PRIVATE)
         val serverUrl = prefs.getString("server_url", "") ?: ""
-        val apiKey = prefs.getString("api_key", "") ?: ""
+        val deviceId = prefs.getString("device_id", "") ?: ""
+        val deviceKey = prefs.getString("device_key", "") ?: ""
 
-        if (serverUrl.isEmpty() || apiKey.isEmpty()) return
+        if (serverUrl.isEmpty() || deviceId.isEmpty() || deviceKey.isEmpty()) return
 
         while (scope.isActive) {
             try {
@@ -190,7 +190,14 @@ class PanicService : Service() {
                     ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
 
                 if (location != null) {
-                    sendLocationToServer(serverUrl, apiKey, location.latitude, location.longitude)
+                    sendLocationToServer(
+                        serverUrl,
+                        deviceId,
+                        deviceKey,
+                        location.latitude,
+                        location.longitude,
+                        location.accuracy.toDouble(),
+                    )
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Location sharing failed", e)
@@ -199,23 +206,41 @@ class PanicService : Service() {
         }
     }
 
-    private fun sendLocationToServer(serverUrl: String, apiKey: String, lat: Double, lng: Double) {
+    /**
+     * SOS location pings go through the NORMAL device telemetry endpoint, not
+     * a dashboard route: this service runs in the background with only the
+     * device key, and the location must land in the device's real history (and
+     * trigger Waari/geofence logic) exactly like a regular fix.
+     */
+    private fun sendLocationToServer(
+        serverUrl: String,
+        deviceId: String,
+        deviceKey: String,
+        lat: Double,
+        lng: Double,
+        accuracy: Double,
+    ) {
         try {
             val json = JSONObject().apply {
+                put("device_id", deviceId)
                 put("lat", lat)
                 put("lng", lng)
-                put("panic", true)
-                put("timestamp", System.currentTimeMillis())
+                put("accuracy_horizontal", accuracy)
+                put("provider", "GPS")
+                put(
+                    "device_timestamp",
+                    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US).format(Date())
+                )
             }
 
             val body = json.toString().toRequestBody("application/json".toMediaType())
             val request = Request.Builder()
-                .url("$serverUrl/api/dashboard/locations")
-                .addHeader("Authorization", "Bearer $apiKey")
+                .url("$serverUrl/api/device/location")
+                .addHeader("x-device-key", deviceKey)
                 .post(body)
                 .build()
 
-            OkHttpClient().newCall(request).execute()
+            OkHttpClient().newCall(request).execute().close()
         } catch (e: Exception) {
             Log.e(TAG, "Send location failed", e)
         }
@@ -245,41 +270,49 @@ class PanicService : Service() {
     // ─── Upload Evidence ───────────────────────────────────────────────────
 
     private fun uploadEvidence() {
-        val prefs = getSharedPreferences("magneetar", MODE_PRIVATE)
+        // "magneetar"/"api_key" were stale names from before the app moved to
+        // the "mt" store and per-device keys; with them this method always
+        // returned before sending. The upload also targeted /api/dashboard/media
+        // (a dashboard GET) with a multipart body, so nothing ever landed.
+        val prefs = getSharedPreferences("mt", MODE_PRIVATE)
         val serverUrl = prefs.getString("server_url", "") ?: ""
-        val apiKey = prefs.getString("api_key", "") ?: ""
+        val deviceId = prefs.getString("device_id", "") ?: ""
+        val deviceKey = prefs.getString("device_key", "") ?: ""
+        val file = audioFile
 
-        if (serverUrl.isEmpty()) return
+        if (serverUrl.isEmpty() || deviceId.isEmpty() || deviceKey.isEmpty() || file == null || !file.exists()) {
+            return
+        }
 
         try {
-            val timestamp = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).format(Date())
+            // Same contract as MediaCaptureService: base64 JSON to the device
+            // media endpoint, authenticated with the per-device key.
+            val body = JSONObject().apply {
+                put("device_id", deviceId)
+                put("type", "audio")
+                put("data_b64", android.util.Base64.encodeToString(file.readBytes(), android.util.Base64.NO_WRAP))
+                put(
+                    "timestamp",
+                    SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).format(Date()),
+                )
+            }.toString().toRequestBody("application/json".toMediaType())
 
-            // Upload audio
-            audioFile?.let { file ->
-                if (file.exists()) {
-                    val requestBody = MultipartBody.Builder()
-                        .setType(MultipartBody.FORM)
-                        .addFormDataPart("device_id", prefs.getString("device_id", "") ?: "")
-                        .addFormDataPart("type", "audio")
-                        .addFormDataPart("description", "SOS audio recording")
-                        .addFormDataPart(
-                            "file", file.name,
-                            file.asRequestBody("audio/3gpp".toMediaType())
-                        )
-                        .build()
+            val request = Request.Builder()
+                .url("$serverUrl/api/device/media")
+                .addHeader("x-device-key", deviceKey)
+                .post(body)
+                .build()
 
-                    val request = Request.Builder()
-                        .url("$serverUrl/api/dashboard/media")
-                        .addHeader("Authorization", "Bearer $apiKey")
-                        .post(requestBody)
-                        .build()
-
-                    OkHttpClient().newCall(request).execute()
+            OkHttpClient().newCall(request).execute().use { response ->
+                if (response.isSuccessful) {
                     file.delete()
+                    Log.i(TAG, "SOS audio uploaded")
+                } else {
+                    // Keep the file: evidence that failed to upload is not
+                    // evidence the owner can use, and it must not be lost.
+                    Log.w(TAG, "SOS audio rejected: HTTP ${response.code}")
                 }
             }
-
-            Log.i(TAG, "Evidence uploaded")
         } catch (e: Exception) {
             Log.e(TAG, "Evidence upload failed", e)
         }

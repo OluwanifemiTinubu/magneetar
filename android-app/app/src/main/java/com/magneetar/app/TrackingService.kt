@@ -530,7 +530,7 @@ class TrackingService : Service() {
                 NOTIF_ID + 3,
                 NotificationCompat.Builder(this, CHANNEL_ID)
                     .setContentTitle("Magneetar — device limit reached")
-                    .setContentText("This phone can't be linked to your dashboard: delete a stale device or upgrade your plan.")
+                    .setContentText("This phone can't be linked to your dashboard: delete a stale device, or ask the instance operator to raise the device allowance.")
                     .setSmallIcon(android.R.drawable.ic_dialog_alert)
                     .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                     .setAutoCancel(true)

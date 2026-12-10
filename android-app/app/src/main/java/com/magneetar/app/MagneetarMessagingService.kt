@@ -314,7 +314,7 @@ class MagneetarMessagingService : FirebaseMessagingService() {
             }.toString().toRequestBody(JSON)
 
             val requestBuilder = okhttp3.Request.Builder()
-                .url("$serverUrl/api/device/command/$commandId/ack")
+                .url("$serverUrl/api/device/commands/$commandId/ack")
                 .post(body)
 
             if (deviceKey.isNotEmpty()) {

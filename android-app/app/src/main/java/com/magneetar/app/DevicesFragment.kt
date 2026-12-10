@@ -161,10 +161,22 @@ class DevicesFragment : Fragment() {
             sendCommand(deviceId, "lock")
         }
         card.findViewById<View>(R.id.btn_wipe)?.setOnClickListener {
+            // Wipe is destructive: the server requires the account password as
+            // step-up (params='CONFIRMED_WIPE' + password) so a stolen session
+            // alone cannot factory-reset a phone.
+            val passwordInput = android.widget.EditText(requireContext()).apply {
+                hint = "Account password"
+                inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                    android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                setSingleLine()
+            }
             AlertDialog.Builder(requireContext())
                 .setTitle("Wipe Device")
-                .setMessage("This will protect your data. Continue?")
-                .setPositiveButton("Wipe") { _, _ -> sendCommand(deviceId, "wipe") }
+                .setMessage("This will protect your data. Enter your password to confirm.")
+                .setView(passwordInput)
+                .setPositiveButton("Wipe") { _, _ ->
+                    sendCommand(deviceId, "wipe", passwordInput.text.toString())
+                }
                 .setNegativeButton("Cancel", null)
                 .show()
         }
@@ -172,15 +184,22 @@ class DevicesFragment : Fragment() {
         return card
     }
 
-    private fun sendCommand(deviceId: String, command: String) {
+    private fun sendCommand(deviceId: String, command: String, password: String? = null) {
         val prefs = requireContext().getSharedPreferences("mt", 0)
         val serverUrl = prefs.getString("server_url", "") ?: ""
         val userToken = TokenVault.accessToken(requireContext())
         if (serverUrl.isEmpty() || userToken.isEmpty() || deviceId.isEmpty()) return
 
-        val body = JSONObject().apply { put("command", command) }.toString()
+        val body = JSONObject().apply {
+            put("device_id", deviceId)
+            put("command", command)
+            if (command == "wipe") {
+                put("params", "CONFIRMED_WIPE")
+                if (!password.isNullOrEmpty()) put("password", password)
+            }
+        }.toString()
         val request = Request.Builder()
-            .url("$serverUrl/api/dashboard/devices/$deviceId/commands")
+            .url("$serverUrl/api/dashboard/command")
             .addHeader("Authorization", "Bearer $userToken")
             .addHeader("Content-Type", "application/json")
             .post(body.toRequestBody("application/json".toMediaType()))

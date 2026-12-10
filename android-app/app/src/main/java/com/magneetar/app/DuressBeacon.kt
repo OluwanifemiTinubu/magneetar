@@ -31,11 +31,13 @@ object DuressBeacon {
                 val prefs = context.getSharedPreferences("mt", Context.MODE_PRIVATE)
                 val securityPrefs = context.getSharedPreferences("mt_security", Context.MODE_PRIVATE)
                 val serverUrl = prefs.getString("server_url", "") ?: ""
-                val userToken = TokenVault.accessToken(context)
                 val deviceId = prefs.getString("device_id", "") ?: ""
+                // Device key, not the user session: a duress PIN must still
+                // reach the server when the account tokens were cleared.
+                val deviceKey = prefs.getString("device_key", "") ?: ""
 
-                if (serverUrl.isEmpty() || userToken.isEmpty()) {
-                    Log.w(TAG, "Cannot send beacon — no server or token")
+                if (serverUrl.isEmpty() || deviceId.isEmpty() || deviceKey.isEmpty()) {
+                    Log.w(TAG, "Cannot send beacon — no server or device key")
                     return@Thread
                 }
 
@@ -48,14 +50,14 @@ object DuressBeacon {
                 val battery = prefs.getInt("battery_percent", -1)
 
                 val body = JSONObject().apply {
-                    put("type", "duress_beacon")
-                    put("priority", "critical")
                     put("device_id", deviceId)
-                    put("latitude", lat)
-                    put("longitude", lng)
+                    // 0,0 means "never had a fix" here, not the Gulf of Guinea.
+                    if (lat != 0.0 && lng != 0.0) {
+                        put("lat", lat)
+                        put("lng", lng)
+                    }
                     put("model", model)
-                    put("battery_percent", battery)
-                    put("timestamp", System.currentTimeMillis())
+                    if (battery in 0..100) put("battery_percent", battery)
                     put("message", "DURESS: User forced to enter duress PIN. Silent beacon triggered.")
                 }
 
@@ -65,14 +67,16 @@ object DuressBeacon {
                     .build()
 
                 val request = Request.Builder()
-                    .url("$serverUrl/api/dashboard/alerts")
-                    .addHeader("Authorization", "Bearer $userToken")
+                    .url("$serverUrl/api/device/duress")
+                    .addHeader("x-device-key", deviceKey)
                     .addHeader("Content-Type", "application/json")
                     .post(body.toString().toRequestBody("application/json".toMediaType()))
                     .build()
 
                 val response = client.newCall(request).execute()
-                if (response.isSuccessful) {
+                val ok = response.isSuccessful
+                response.close()
+                if (ok) {
                     Log.i(TAG, "Duress beacon sent successfully")
                     // Record that beacon was sent
                     securityPrefs.edit()
