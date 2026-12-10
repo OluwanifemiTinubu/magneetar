@@ -14,13 +14,21 @@ const FOOTER_LINKS = [
       { label: 'Why Africa', href: '#africa' },
       { label: 'Our story', href: '#our-story' },
       { label: 'Security', href: '#security' },
-      { label: 'Pricing', href: '#pricing' },
+      { label: 'Open source', href: '#open-source' },
     ],
   },
   {
     title: 'Resources',
     links: [
       { label: 'Download APK', href: '/download' },
+      {
+        label: 'Source code (GitHub)',
+        href: 'https://github.com/Oluwanifemi-engineer/magneetar',
+      },
+      {
+        label: 'Self-hosting guide',
+        href: 'https://github.com/Oluwanifemi-engineer/magneetar#self-hosting',
+      },
       { label: 'System Status', href: 'https://api.magneetar.me/health' },
       { label: 'Responsible Disclosure', href: '/.well-known/security.txt' },
     ],

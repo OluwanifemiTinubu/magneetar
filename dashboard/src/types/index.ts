@@ -176,14 +176,14 @@ export interface AuthState {
   isConnected: boolean;
 }
 
-// User account profile from GET /api/auth/me — carries the plan tier and the
-// device allowance the server enforces (free=1 / personal=3 / guardian=10 /
-// enterprise=unlimited).
+// User account profile from GET /api/auth/me — carries the account role
+// ("free" community or "admin" operator) and the device allowance the server
+// enforces (MT_MAX_DEVICES for community accounts).
 export interface UserProfile {
   id: string;
   email: string;
   display_name: string | null;
-  tier: 'free' | 'personal' | 'guardian' | 'enterprise' | 'admin' | string;
+  tier: 'free' | 'admin' | string;
   is_active: boolean;
   created_at: string | null;
   device_count: number;

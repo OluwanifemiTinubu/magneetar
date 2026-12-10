@@ -70,12 +70,12 @@ const SECTIONS = [
   },
   {
     icon: FileText,
-    title: '6. Plans, Fees & Payments',
+    title: '6. Free & Open Source',
     body: [
-      'Magneetar offers a free plan (protects 1 device) and paid plans with higher device allowances: Personal (up to 3 devices) and Guardian (up to 10 devices), billed in Nigerian Naira monthly or yearly. Enterprise pricing is customised per organisation.',
-      'Paid plan fees are disclosed on our pricing page before you commit. We will give you at least 30 days&apos; notice before raising prices on an active paid plan, and you can downgrade or cancel at any time.',
-      'Until self-serve online payment is live, paid upgrades are activated manually by our team after payment. Once applied, your plan tier and its device allowance are enforced automatically by the service.',
-      'Upgrading never requires re-registering your devices, and downgrading never deletes your data — it only caps how many additional devices you can add.',
+      'Magneetar is free software. There are no fees, subscriptions, paid tiers, or feature paywalls. The server, dashboard, and Android app are published under the GNU Affero General Public License v3.0.',
+      'You may use, study, modify, and redistribute the software, including by running it as a hosted service, subject to the AGPL-3.0. If you run a modified version as a network service, you must offer its source code, including your changes, to the people who use it.',
+      'This hosted instance is provided as-is on a best-effort basis. Because the same software is self-hostable, you are never locked in: you can export your data and run your own instance at any time.',
+      'Device allowances on this instance are an operational safeguard, not a product tier. They are configured by the operator and can be raised without payment.',
     ],
   },
   {

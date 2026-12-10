@@ -10,8 +10,7 @@ import {
   Trash2,
   ShieldAlert,
   ShieldCheck,
-  Crown,
-  ArrowUpRight,
+  Shield,
   Smartphone,
   Mail,
   RefreshCw,
@@ -23,20 +22,10 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { ApiKey, ApiKeyCreated, ApiKeyScope, ApiKeyType } from '@/types';
-import { SubscriptionPage } from '@/components/settings/SubscriptionPage';
-
-const PLAN_LABELS: Record<string, string> = {
-  free: 'FREE',
-  personal: 'PERSONAL',
-  guardian: 'GUARDIAN',
-  enterprise: 'ENTERPRISE',
-  admin: 'ADMIN',
-};
-
 /**
- * Settings modal (opened from the header gear). Account info + plan status +
- * the Danger Zone. Account deletion lives HERE — deliberately NOT in the main
- * header, where a stressed user could hit it by accident.
+ * Settings modal (opened from the header gear). Account info, device usage,
+ * security, and the Danger Zone. Account deletion lives HERE — deliberately
+ * NOT in the main header, where a stressed user could hit it by accident.
  */
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const { serverUrl, logout } = useStore();
@@ -393,20 +382,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
             </div>
           </div>
 
-          {/* Plan */}
+          {/* Access (no plans — Magneetar is free and open source) */}
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
             <div className="text-[11px] font-mono text-gray-700 uppercase tracking-wider font-bold mb-2">
-              Plan
+              Access
             </div>
             {authMode === 'user' && profile ? (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-gray-700 font-bold">
-                    Current plan
-                  </span>
+                  <span className="text-[11px] font-mono text-gray-700 font-bold">Licence</span>
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 border border-gray-200 text-[11px] font-mono font-bold text-gray-900 uppercase tracking-wider">
-                    <Crown size={12} />
-                    {PLAN_LABELS[profile.tier] || profile.tier.toUpperCase()}
+                    <Shield size={12} />
+                    {profile.tier === 'admin' ? 'ADMIN' : 'COMMUNITY'}
                   </span>
                 </div>
                 <div>
@@ -430,22 +417,15 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 </div>
                 {atLimit ? (
                   <div className="text-[11px] font-mono text-amber-600 leading-relaxed">
-                    Device limit reached — upgrade your plan to protect more devices.
+                    Device limit reached — archive a device you no longer use to free a slot.
+                    Self-hosted deployments can raise the limit with{' '}
+                    <code className="font-mono">MT_MAX_DEVICES</code>.
                   </div>
                 ) : (
                   <div className="text-[11px] font-mono text-gray-700 leading-relaxed">
-                    Free plans protect 1 device. Upgrade for up to 3 (₦500/mo) or 10 (₦1500/mo).
+                    Magneetar is free and open source — there is no plan to upgrade to.
                   </div>
                 )}
-                <a
-                  href="/#pricing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-gray-900 hover:text-gray-700 transition-colors"
-                >
-                  See plans &amp; pricing
-                  <ArrowUpRight size={12} />
-                </a>
               </div>
             ) : authMode === 'user' && profileUnavailable ? (
               <div className="text-[11px] font-mono text-gray-700">
@@ -455,7 +435,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono text-gray-700 font-bold">Access</span>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 border border-gray-200 text-[11px] font-mono font-bold text-gray-900 uppercase tracking-wider">
-                  <Crown size={12} />
+                  <Shield size={12} />
                   ADMIN · UNLIMITED
                 </span>
               </div>
@@ -886,11 +866,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               )}
             </div>
           )}
-
-          {/* Subscription */}
-          <div>
-            <SubscriptionPage />
-          </div>
 
           {/* Danger Zone */}
           <div className="bg-red-50 border border-red-200 rounded-xl p-4">

@@ -9,15 +9,13 @@ export function Header() {
   const isAdmin = userProfile?.tier === 'admin';
 
   return (
-    <header className="h-10 bg-mag-bg border-b border-mag-border flex items-center px-4 gap-3 z-50 relative">
-      {/* Connection Status — Premium Pulse */}
+    <header className="h-12 bg-mag-bg/90 backdrop-blur-md border-b mag-hairline flex items-center px-4 gap-3 z-50 relative">
+      {/* Connection Status */}
       <div className="flex items-center gap-2">
         <div
           className={cn(
-            'w-1.5 h-1.5 rounded-full transition-all duration-300',
-            isConnected
-              ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] animate-pulse'
-              : 'bg-mag-surface-raised',
+            'w-1.5 h-1.5 rounded-full transition-colors',
+            isConnected ? 'bg-emerald-500' : 'bg-mag-surface-raised',
           )}
         />
         <span
@@ -30,9 +28,11 @@ export function Header() {
         </span>
       </div>
 
+      <div className="h-4 w-px bg-mag-border" aria-hidden="true" />
+
       {/* Trust Signal — Security Badge */}
-      <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-mag-surface border-mag-border">
-        <Shield size={12} className="text-emerald-400" />
+      <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-mag-surface border border-mag-border">
+        <Shield size={12} className="text-mag-text-muted" />
         <span className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider font-bold">
           E2E
         </span>

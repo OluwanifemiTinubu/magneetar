@@ -583,12 +583,6 @@ class MagneetarAPI {
   async rotateApiKey(_keyId: string, _password: string): Promise<any> {
     return {};
   }
-  async getSubscription(): Promise<any> {
-    return { plan: 'free', status: 'inactive', tier: 'free' };
-  }
-  async initializePayment(_plan: string, _email: string): Promise<any> {
-    return {};
-  }
   async getBeneficiaries(): Promise<any> {
     return { beneficiaries: [] };
   }

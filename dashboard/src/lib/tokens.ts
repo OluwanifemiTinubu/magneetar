@@ -43,12 +43,12 @@ export const STATUS = {
 
 /** Surfaces — near-black scale shared by web dashboard and app. */
 export const SURFACE = {
-  /** Page background (web uses #030712 via mag-bg; app uses #0B1120). */
-  webBg: '#030712',
+  /** Page background (web uses #05070c via mag-bg; app uses #0B1120). */
+  webBg: '#05070C',
   /** Android background. */
   androidBg: '#0B1120',
   /** Elevated card. */
-  raised: '#1F2937',
+  raised: '#161C27',
 } as const;
 
 /** Radii + spacing rhythm shared across platforms (dp == px at 1x). */
