@@ -5,6 +5,13 @@ architecture, hosting and deployment document in this repo (listed in §7).
 
 **Decided:** 2026-09-20 · **Owner:** Oluwanifemi · **Status:** accepted, execution in stages (§6)
 
+> **Superseded in part (2026-12-10):** Magneetar is AGPL-3.0 with no paid plans.
+> Every passage below that treats payments or the Guardian tier as future work is
+> now history, not a plan: `routes/payments.py` and the payments tables are
+> deleted, `plans.py` resolves every account to `free`, and the devices allowance
+> is a single `MT_MAX_DEVICES` limit. The architectural shape in §1–§5 still
+> stands.
+
 ---
 
 ## 1. The core promise — the only test anything must pass
