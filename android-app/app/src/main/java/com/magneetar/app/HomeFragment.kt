@@ -273,9 +273,12 @@ class HomeFragment : Fragment() {
 
         if (serverUrl.isEmpty() || userToken.isEmpty() || deviceId.isEmpty()) return
 
-        val body = JSONObject().apply { put("command", command) }.toString()
+        val body = JSONObject().apply {
+            put("device_id", deviceId)
+            put("command", command)
+        }.toString()
         val request = Request.Builder()
-            .url("$serverUrl/api/dashboard/devices/$deviceId/commands")
+            .url("$serverUrl/api/dashboard/command")
             .addHeader("Authorization", "Bearer $userToken")
             .addHeader("Content-Type", "application/json")
             .post(body.toRequestBody("application/json".toMediaType()))
@@ -297,8 +300,10 @@ class HomeFragment : Fragment() {
     private fun confirmSOS() {
         AlertDialog.Builder(requireContext())
             .setTitle("SOS Alert")
-            .setMessage("This will send an emergency alert with your location to all trusted contacts. Continue?")
-            .setPositiveButton("Send SOS") { _, _ -> sendCommand("siren") }
+            .setMessage("This will sound the alarm on the selected device. Continue?")
+            // "siren" is not a server command (VALID_COMMANDS has "alarm"), so
+            // the old payload was rejected outright and the tile did nothing.
+            .setPositiveButton("Send SOS") { _, _ -> sendCommand("alarm") }
             .setNegativeButton("Cancel", null)
             .show()
     }

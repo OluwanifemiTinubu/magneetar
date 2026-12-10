@@ -15,8 +15,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import okhttp3.*
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -126,30 +124,6 @@ class DashboardActivity : AppCompatActivity() {
 
     fun navigateToTab(itemId: Int) {
         bottomNav.selectedItemId = itemId
-    }
-
-    fun sendWipeCommand(deviceId: String) {
-        val prefs = getSharedPreferences("mt", 0)
-        val serverUrl = prefs.getString("server_url", "") ?: ""
-        val userToken = TokenVault.accessToken(this)
-
-        if (serverUrl.isEmpty() || userToken.isEmpty()) return
-
-        val body = JSONObject().apply { put("command", "wipe") }.toString()
-        val request = Request.Builder()
-            .url("$serverUrl/api/dashboard/devices/$deviceId/commands")
-            .addHeader("Authorization", "Bearer $userToken")
-            .addHeader("Content-Type", "application/json")
-            .post(body.toRequestBody("application/json".toMediaType()))
-            .build()
-
-        OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .build()
-            .newCall(request).enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) {}
-                override fun onResponse(call: Call, response: Response) {}
-            })
     }
 
     private fun loadDeviceId() {

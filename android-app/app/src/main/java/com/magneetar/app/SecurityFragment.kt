@@ -75,7 +75,7 @@ class SecurityFragment : Fragment() {
         layoutImei.setOnClickListener {
             val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val imei = tvImeiValue.text.toString()
-            if (imei != "Loading..." && imei != "Not available") {
+            if (imei != "Loading..." && imei != "Not available" && !imei.startsWith("Hashed")) {
                 clipboard.setPrimaryClip(ClipData.newPlainText("IMEI", imei))
                 Toast.makeText(requireContext(), "IMEI copied", Toast.LENGTH_SHORT).show()
             }
@@ -161,7 +161,11 @@ class SecurityFragment : Fragment() {
      * buttons did nothing while the UI implied success.
      */
     private fun executeEmergencyCommand(command: String, password: String? = null) {
-        val prefs = requireContext().getSharedPreferences("mt_session", Context.MODE_PRIVATE)
+        // "mt" is the app-wide store (sign-in and TrackingService write it);
+        // "mt_session" was never written by anything, so server_url and
+        // selected_device_id always resolved empty and these buttons silently
+        // refused to send anything.
+        val prefs = requireContext().getSharedPreferences("mt", Context.MODE_PRIVATE)
         val token = TokenVault.accessToken(requireContext())
         val deviceId = prefs.getString("selected_device_id", "") ?: ""
         val serverUrl = prefs.getString("server_url", "") ?: ""
@@ -233,36 +237,16 @@ class SecurityFragment : Fragment() {
     }
 
     private fun loadSecurityData() {
-        val prefs = requireContext().getSharedPreferences("mt_session", Context.MODE_PRIVATE)
-        val token = TokenVault.accessToken(requireContext())
-        val deviceId = prefs.getString("selected_device_id", "") ?: ""
-        val serverUrl = prefs.getString("server_url", "") ?: ""
-        if (serverUrl.isEmpty() || token.isEmpty() || deviceId.isEmpty()) return
+        // The server stores only a one-way IMEI hash (imei_hash) — plaintext
+        // IMEIs are deliberately never persisted or returned. Showing a
+        // fetching spinner here used to hit a nonexistent endpoint and leave
+        // "Loading..." forever; state the privacy guarantee instead.
+        tvImeiValue.text = "Hashed on device — not stored"
 
-        // Load IMEI
-        val imeiRequest = Request.Builder()
-            .url("$serverUrl/api/dashboard/devices/$deviceId/security")
-            .addHeader("Authorization", "Bearer $token")
-            .build()
-
-        client.newCall(imeiRequest).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {}
-            override fun onResponse(call: Call, response: Response) {
-                val body = response.body?.string() ?: return
-                response.close()
-                if (response.code != 200) return
-                try {
-                    val json = JSONObject(body)
-                    val imei = json.optString("imei", "Not available")
-                    activity?.runOnUiThread {
-                        tvImeiValue.text = imei
-                    }
-                } catch (_: Exception) {}
-            }
-        })
-
-        // Update status indicators
-        val isTracking = requireContext().getSharedPreferences("mt_session", 0).getBoolean("tracking_enabled", false)
+        // Update status indicators. Ask the service itself: the old code read
+        // a "tracking_enabled" boolean from an unwritten prefs file, so this
+        // always showed Inactive and capped the security score 25 points low.
+        val isTracking = TrackingService.isRunning
         val hasPin = requireContext().getSharedPreferences("mt_security", 0).getString("pin_hash", null) != null
         tvTrackingStatus.text = if (isTracking) "Active" else "Inactive"
         tvTrackingStatus.setTextColor(resources.getColor(if (isTracking) R.color.status_green else R.color.status_yellow, null))
