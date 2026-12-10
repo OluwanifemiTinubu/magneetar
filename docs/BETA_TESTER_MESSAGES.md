@@ -84,7 +84,7 @@ Copy-paste these into WhatsApp. Customize the [bracketed] parts.
 
 > Hi [name]! You've been testing Magneetar for about 2 weeks now. I'd love to hear your honest thoughts:
 >
-> 1. Would you pay ₦1,500/month (~$2) for this? Why or why not?
+> 1. What's the most useful thing Magneetar has done for you so far?
 > 2. What's the one feature you wish it had?
 > 3. Would you recommend it to a friend?
 >

@@ -10,7 +10,7 @@
 | **Version** | 1.4.0 (report revision 1.0) |
 | **Date** | August 7, 2026 |
 | **Repository** | private (commit diary not exposed — OPSEC); per-release source tarball + SHA-256 from `/apk/source` |
-| **License** | Business Source License 1.1 (converts to Apache 2.0 on 2030-08-01) |
+| **License** | GNU Affero General Public License v3.0 (AGPL-3.0) |
 
 ---
 

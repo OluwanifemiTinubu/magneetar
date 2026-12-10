@@ -31,6 +31,23 @@ Magneetar solves this by making the phone fight back — even after it's stolen.
 | **Family / guardian circles** | _In development_ — shared location tracking is planned but not live in this release |
 | **IMEI vault** | _In development_ — secure IMEI storage and police-report helper is planned but not live in this release |
 
+## Free & open source
+
+Magneetar is **free software, forever**. There are no paid plans, no device
+paywalls, no subscription tiers, and no commercial edition. Every feature —
+theft detection, evidence capture, remote commands, geofencing, the dashboard —
+is in this repository and available to everyone.
+
+The entire stack is licensed under the **GNU Affero General Public License
+v3.0 (AGPL-3.0)**. You can run it for yourself, for your family, at your school,
+or as a service for others. If you run a modified version as a network service,
+the AGPL requires you to publish your changes — that is the point: improvements
+stay with the community instead of disappearing into a closed product.
+
+- **Self-host it** — see [self-hosting](#self-hosting) below; one Docker command runs the whole stack.
+- **Audit it** — every line of the server, dashboard, and Android app is here.
+- **Improve it** — contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Architecture
 
 ```
@@ -176,10 +193,31 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for how to get started.
 - **Rate limiting:** Per-endpoint rate limits prevent abuse
 - **Device Admin:** Prevents unauthorized app uninstallation
 
+## Self-hosting
+
+The Docker stack runs Postgres, Redis, the FastAPI server, and the dashboard on
+your own machine. No account with us is required, and no usage data leaves your
+infrastructure.
+
+```bash
+git clone https://github.com/Oluwanifemi-engineer/magneetar.git
+cd magneetar
+cp server/.env.example server/.env   # set your own secrets
+docker compose up -d
+```
+
+The dashboard is served at `http://localhost:3000` and the API at
+`http://localhost:8000`. The device allowance is operator-controlled through
+`MT_MAX_DEVICES` — there is no plan to buy and no limit imposed by us.
+
 ## License
 
-Business Source License 1.1 — source-available, non-commercial use allowed.
-Converts to Apache 2.0 on 2030-08-01.
+GNU Affero General Public License v3.0 — free software, no commercial edition.
+See [LICENSE](LICENSE).
+
+Because this is AGPL-3.0, you may use, study, modify, and redistribute Magneetar
+freely, including as a hosted service, provided you offer the corresponding
+source (including your modifications) to its users.
 
 ## Author
 

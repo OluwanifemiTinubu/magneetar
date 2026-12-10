@@ -79,7 +79,7 @@ These features exist in the codebase but **no real user has ever needed them**. 
 |---------|-----------|-----------------|
 | iOS app | Build pending a Mac; Android-first market | After 100 Android users |
 | BLE Find Network | Needs guardian adoption first | After 50 active users |
-| Payments (Paystack) | No revenue until users exist | After first paying user |
+| Payments | Out of scope — Magneetar is free software (AGPL-3.0), not a paid product | Never |
 | Kubernetes deployment | Single server handles 1,000 users | After SQLite hits limits |
 | Multi-language | English works for Nigerian tech users | After international expansion |
 | Hardware tags | Manufacturing + certification = months | After software product-market fit |

@@ -124,14 +124,18 @@ All critical limitations have been systematically addressed. Magneetar is now **
 
 ---
 
-## 💰 Monetization Ready
+## 💰 Monetization (removed 2026-12)
 
-### Free Tier
+> Historical note: the paid-tier plan below was removed when Magneetar was
+> relicensed under AGPL-3.0. Every capability is available to every account;
+> the only limit is the operator's device allowance (MT_MAX_DEVICES).
+
+### Former Free Tier
 - 1 device
 - Basic tracking
 - 7-day location history
 
-### Pro Tier ($9.99/month)
+### Former Pro Tier ($9.99/month)
 - 5 devices
 - Advanced tracking
 - 30-day location history
