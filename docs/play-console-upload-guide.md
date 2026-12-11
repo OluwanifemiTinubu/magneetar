@@ -1,6 +1,6 @@
 # Magneetar — Play Console Upload Guide
 
-**Purpose:** Step-by-step guide for uploading v1.4.4 to the Play internal testing
+**Purpose:** Step-by-step guide for uploading v1.0.0 to the Play internal testing
 track (G1/G2 install channel per ADR-0007).
 
 **Time estimate:** 45–60 minutes for first-time setup, 10 minutes for subsequent
@@ -8,8 +8,8 @@ uploads.
 
 **Prerequisites:**
 - Google Play Console developer account ($25 one-time fee)
-- v1.4.4 AAB: `server/static/apk/magneetar-v1.4.4-play.aab`
-- Store listing copy: `docs/play-listing-copy-1.4.4.md`
+- v1.0.0 AAB: `server/static/apk/magneetar-v1.0.0-play.aab`
+- Store listing copy: `docs/play-listing-copy.md`
 - Feature graphic + icon: `docs/play-assets/`
 - Privacy policy live at `https://magneetar.me/privacy`
 
@@ -38,7 +38,7 @@ uploads.
 ### 2b. Data Safety
 
 1. Go to **App content** → **Data safety**
-2. Answer per `docs/play-listing-copy-1.4.4.md` § Data Safety Form:
+2. Answer per `docs/play-listing-copy.md` § Data Safety Form:
    - **Location:** Collected → Yes (Precise + Approximate) → App Functionality → Not shared
    - **Photos and videos:** Collected → Yes → App Functionality → Not shared
    - **Audio:** Collected → Yes → App Functionality → Not shared
@@ -50,7 +50,7 @@ uploads.
 ### 2c. Permissions Declaration
 
 1. Go to **App content** → **Permissions declarations**
-2. Add each permission with the explanation from `docs/play-listing-copy-1.4.4.md`:
+2. Add each permission with the explanation from `docs/play-listing-copy.md`:
 
 | Permission | Explanation |
 |-----------|-------------|
@@ -90,8 +90,8 @@ uploads.
 
 1. Go to **Store presence** → **Main store listing**
 2. **App name:** `Magneetar — Anti-Theft Guardian`
-3. **Short description:** Copy from `docs/play-listing-copy-1.4.4.md` (64 chars)
-4. **Full description:** Copy from `docs/play-listing-copy-1.4.4.md` (3,331 chars)
+3. **Short description:** Copy from `docs/play-listing-copy.md` (64 chars)
+4. **Full description:** Copy from `docs/play-listing-copy.md` (3,331 chars)
 5. **App icon:** Upload `docs/play-assets/icon-512.png`
 6. **Feature graphic:** Upload `docs/play-assets/feature-graphic-1024x500.png`
 7. **Phone screenshots:** Upload 6–8 screenshots (see §3b below)
@@ -127,9 +127,9 @@ These must be captured on a real device (cannot be generated):
 
 1. Go to **Testing** → **Internal testing**
 2. Click **Create new release**
-3. Upload: `server/static/apk/magneetar-v1.4.4-play.aab`
-4. **Release name:** `1.4.4 (vc13) — trigger-first audio, evidence capture, adaptive cadence`
-5. **Release notes:** Copy from `docs/play-listing-copy-1.4.4.md` § Release notes
+3. Upload: `server/static/apk/magneetar-v1.0.0-play.aab`
+4. **Release name:** `1.0.0 (vc17) — first public release`
+5. **Release notes:** Copy from `docs/play-listing-copy.md` § Release notes
 6. Click **Review release**
 
 ## Step 5: Add Testers

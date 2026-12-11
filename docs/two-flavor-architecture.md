@@ -135,7 +135,7 @@ If the Play Store version is used, the server simply waits for FCM reconnection.
   with Magneetar's anti-theft permission profile (see
   `docs/play-store-checklist.md` / `docs/PLAY_POLICY_ANALYSIS.md`). The
   SMS-capable sideload build is still produced
-  (`assembleSideloadRelease` → `magneetar-v1.4.1-sideload-release.apk`) for
+  (`assembleSideloadRelease` → `magneetar-v1.0.0-sideload-release.apk`) for
   power users who install via adb or pause Play Protect scanning.
 - Manual updates (or use ADB)
 - Commands work without internet only in the SMS-capable sideload build (SMS relay)

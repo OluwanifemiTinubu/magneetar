@@ -1,6 +1,6 @@
 # Magneetar Developer Setup Guide
 
-**Version**: 1.4.4  
+**Version**: 1.0.0  
 **Last Updated**: 2026-09-03
 
 ---
@@ -367,7 +367,7 @@ MT_FIREBASE_KEY=
 
 ```bash
 NEXT_PUBLIC_API_URL=http://localhost:8002
-NEXT_PUBLIC_APP_VERSION=1.4.4-dev
+NEXT_PUBLIC_APP_VERSION=1.0.0-dev
 ```
 
 ---

@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Author** | Oluwanifemi Tinubu — Electronic & Electrical Engineering |
-| **Version** | 1.4.0 (report revision 1.0) |
+| **Version** | 1.0.0 (report revision 1.0) |
 | **Date** | August 7, 2026 |
 | **Repository** | private (commit diary not exposed — OPSEC); per-release source tarball + SHA-256 from `/apk/source` |
 | **License** | GNU Affero General Public License v3.0 (AGPL-3.0) |

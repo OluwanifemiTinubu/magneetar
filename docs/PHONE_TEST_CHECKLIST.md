@@ -1,7 +1,7 @@
 # Magneetar — Manual Phone Test Checklist (Pre-Play Gate)
 
 **Version:** 1.1 · **Prepared:** 2026-08-11
-**Scope:** Full real-device test of the **v1.4.0 device-key build** against the **live production stack**
+**Scope:** Full real-device test of the **v1.0.0 device-key build** against the **live production stack**
 (`magneetar.me` download page, `api.magneetar.me`, `app.magneetar.me` dashboard).
 **Gate:** this checklist must pass **before** the Play Store submission is uploaded.
 
@@ -17,8 +17,8 @@
 | Android Device | Physical phone, **Android 8.0 (API 26) – Android 16 (API 36)** (targetSdk 36) |
 | Sideload APK | Download from **https://magneetar.me/download** (ticket-gated flow) |
 | Served build | **Play-clean flavor** (no SMS/phone-state permissions — the hard block is still possible because device-admin remains; see §1 note for the install path; offline SMS relay unavailable on it) |
-| Served SHA-256 | `5958bbb415158bf9270458b459fa3a5d04a831215ff12fc457b4fcac0467a003` |
-| Server API | `https://api.magneetar.me` (health: `{"status":"online","version":"1.4.0","database":true}`) |
+| Served SHA-256 | `dbd1b0e62d680e70c99a3f5716bbcd878d0134f97d373f6ae49f7143fe71e9f5` |
+| Server API | `https://api.magneetar.me` (health: `{"status":"online","version":"1.0.0","database":true}`) |
 | Dashboard | `https://app.magneetar.me` |
 | A tester | One physical phone + one browser (laptop/desktop or a second phone) |
 | Test SIM | Any active SIM (a second SIM useful for the SIM-swap test) |
@@ -32,7 +32,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://magneetar.me/download  # 200
 
 # APK checksum (must match the table above)
 curl -s https://api.magneetar.me/apk/checksum
-#   expect sha256 5958bbb4…a003 (Play-clean build — no SMS/phone permissions)
+#   expect sha256 dbd1b0e6…e9f5 (Play-clean build — no SMS/phone permissions)
 
 # Server health
 curl -s https://api.magneetar.me/health
@@ -44,7 +44,7 @@ curl -s https://api.magneetar.me/health
 
 | # | Action | Expected Result | Pass/Fail |
 |---|--------|-----------------|-----------|
-| 1.1 | Open `magneetar.me/download` in a mobile browser | Download button, version **1.4.0**, and the SHA-256 checksum displayed | ☐ |
+| 1.1 | Open `magneetar.me/download` in a mobile browser | Download button, version **1.0.0**, and the SHA-256 checksum displayed | ☐ |
 | 1.2 | Tap **Download APK** | A signed download URL is minted (`api.magneetar.me/apk/download?expires=…&sig=…`) and the APK downloads | ☐ |
 | 1.3 | If Play Protect shows **"App blocked to protect your device"** (expected for any sideload of an anti-theft app) | The old "More details → Install anyway" flow no longer exists — see the note below; verify the checksum against the page's SHA-256 first | ☐ |
 | 1.4 | Install the APK | App installs with the **Magneetar** icon | ☐ |
@@ -134,7 +134,7 @@ notification, then retry. The dashboard honestly shows "Unarmed" when capture is
 | 6.3 | While armed, issue **PHOTO / FRONT / AUDIO** | Capture runs even with screen locked (armed MediaCaptureService) | ☐ |
 | 6.4 | Evidence panel | Photos/audio + location trail present with **SHA-256 chain-of-custody** hashes | ☐ |
 | 6.5 | Guardian network panel | Device marked lost; nearby guardians (if any) can submit sightings | ☐ |
-| 6.6 | **Failed-unlock "theftie" (v1.5.1):** with the device locked, enter the wrong PIN/pattern ≥ 5 times across screen-on/off cycles, then check the dashboard | `failed_unlock_attempts` alert fires + `capture_photo_front`/`capture_audio` queued (evidence lands in the gallery). On device-owner installs (provisioned via `scripts/enable-uninstall-protection.sh`) the DPC's exact count is used; otherwise the keyguard heuristic counts locked screen-on sessions (one per screen-on/off cycle). A correct unlock resets the counter | ☐ |
+| 6.6 | **Failed-unlock "theftie":** with the device locked, enter the wrong PIN/pattern ≥ 5 times across screen-on/off cycles, then check the dashboard | `failed_unlock_attempts` alert fires + `capture_photo_front`/`capture_audio` queued (evidence lands in the gallery). On device-owner installs (provisioned via `scripts/enable-uninstall-protection.sh`) the DPC's exact count is used; otherwise the keyguard heuristic counts locked screen-on sessions (one per screen-on/off cycle). A correct unlock resets the counter | ☐ |
 | 6.7 | End the response (mark recovered / disarm) | Theft mode clears; device returns to normal tracking | ☐ |
 
 ---
@@ -153,7 +153,7 @@ notification, then retry. The dashboard honestly shows "Unarmed" when capture is
 
 ## 8. Play-Flavor Differences (know before publishing)
 
-The **Play build** (`Magneetar-v1.4.0-b6.aab`) deliberately strips the SMS/phone
+The **Play build** (`magneetar-v1.0.0-play.aab`, versionCode 17) deliberately strips the SMS/phone
 permissions. After you test the sideload build, confirm you understand:
 
 - **No offline SMS relay** in the Play build (offline queue + FCM commands still work).

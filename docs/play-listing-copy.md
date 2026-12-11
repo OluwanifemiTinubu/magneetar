@@ -1,4 +1,4 @@
-# Magneetar — Google Play listing copy (v1.4.4 AAB)
+# Magneetar — Google Play listing copy (v1.0.0 AAB)
 
 > Status: **DRAFT for the internal-testing upload** (ADR-0007). This copy is
 > written for the first AAB upload to the **internal testing track** — it is
@@ -111,7 +111,7 @@ explicit permission to protect.
 - [ ] Command panel (lock / alarm / evidence).
 - [ ] Evidence case (photos + audio segments).
 
-## Release notes for the AAB upload (internal testing, v1.4.4, versionCode 13)
+## Release notes for the AAB upload (internal testing, v1.0.0, versionCode 17)
 ```
 • Trigger-first armed audio: mic is closed while armed (no permanent
   indicator); it opens on a theft signal and closes itself when the
@@ -127,9 +127,9 @@ explicit permission to protect.
 ```
 
 ## Upload checklist (internal testing track)
-1. AAB: `server/static/apk/magneetar-v1.4.4-play.aab` (**versionCode 13**,
-   SHA-256 `3cc83b5c…`, zero SMS, zero accessibility service — verified
-   2026-08-16 after the rebuild that added the G1-11 trigger-first audio).
+1. AAB: `server/static/apk/magneetar-v1.0.0-play.aab` (**versionCode 17**,
+   SHA-256 `315c6b30cd3c4327cda355119412613b9e7c0e542ca57ddc059b36b1874818d0`,
+   zero SMS, zero accessibility service — the 1.0.0 open-source release build).
 2. Fill store listing with the copy above.
 3. Complete app content (privacy policy URL `https://magneetar.me/privacy`,
    data safety, permissions declaration, IARC, account deletion).
