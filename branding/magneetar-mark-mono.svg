@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Magneetar mark — monochrome variant. Same glyph geometry as
+  magneetar-mark.svg with the tile removed; the stroke uses currentColor so
+  it can be tinted by the host (Android themed icons, CSS, print).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img">
+  <title>Magneetar</title>
+  <path d="M148 360 V152 L256 295 L364 152 V360"
+        fill="none" stroke="currentColor" stroke-width="60"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -321,7 +321,7 @@ export function Sidebar() {
             <div className="px-4 pt-4 pb-3 border-b mag-hairline shrink-0">
               <div className="flex items-center gap-3">
                 <img
-                  src="/magneetar-mhalf.svg"
+                  src="/brand/mark.svg"
                   alt="Magneetar"
                   className="w-9 h-9 rounded-xl ring-1 ring-white/10 shrink-0"
                 />

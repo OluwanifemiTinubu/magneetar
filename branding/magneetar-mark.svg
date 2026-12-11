@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Magneetar mark — master artwork (512 x 512).
+  Tile: squircle, aubergine-magenta gradient (#C0549C -> #8E2A6E).
+  Glyph: geometric "M", white, monoline, 21.9% stroke weight.
+  Grid: glyph occupies exactly 54% of the tile width (118..394) and is
+  optically centred at (256, 256), so it never touches a mask edge.
+  Every icon, favicon and splash in the repo is rendered from this file;
+  see docs/BRAND.md before changing it.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img">
+  <title>Magneetar</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D470B4"/>
+      <stop offset="0.55" stop-color="#C0549C"/>
+      <stop offset="1" stop-color="#8E2A6E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Tile -->
+  <path id="tile-shape"
+        d="M256 0 H396 Q512 0 512 116 V396 Q512 512 396 512 H116 Q0 512 0 396 V116 Q0 0 116 0 Z"
+        fill="url(#tile)"/>
+
+  <!-- Glyph -->
+  <path d="M148 360 V152 L256 295 L364 152 V360"
+        fill="none" stroke="#FFFFFF" stroke-width="60"
+        stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

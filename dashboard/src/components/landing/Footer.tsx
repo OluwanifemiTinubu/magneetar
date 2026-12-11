@@ -50,7 +50,7 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <img src="/magneetar-mhalf.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
+              <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
               <div className="leading-none">
                 <div className="text-mag-text text-sm font-bold tracking-[0.25em]">MAGNEETAR</div>
                 <div className="text-[11px] font-mono text-mag-text-muted tracking-[0.3em] mt-1">

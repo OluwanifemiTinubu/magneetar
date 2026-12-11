@@ -71,7 +71,7 @@ export function DeviceDrawer() {
         {/* Header */}
         <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-mag-border">
           <div className="flex items-center gap-3">
-            <img src="/magneetar-mhalf.svg" alt="" className="w-7 h-7 rounded-lg" />
+            <img src="/brand/mark.svg" alt="" className="w-7 h-7 rounded-lg" />
             <div>
               <div className="text-[11px] font-bold tracking-[0.2em] text-mag-text">MAGNEETAR</div>
               <div className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider">
