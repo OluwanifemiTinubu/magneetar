@@ -103,8 +103,8 @@ function ResetPasswordForm() {
         <div className="w-full max-w-md">
           <Link href="/" className="inline-flex items-center gap-2.5 mb-8">
             {/* The shared asset, not a hand-inlined copy of the mark — the other
-                auth pages draw the logo from /magneetar-mhalf.svg. */}
-            <img src="/magneetar-mhalf.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
+                auth pages draw the logo from /brand/mark.svg. */}
+            <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
             <div className="leading-none">
               <div className="text-mag-text text-[15px] font-bold tracking-[0.25em]">MAGNEETAR</div>
               <div className="text-[11px] font-mono text-mag-text-muted tracking-[0.3em] mt-1">

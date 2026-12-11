@@ -235,7 +235,7 @@ export default function LoginPage() {
 
           <div className="relative">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
-              <img src="/magneetar-mhalf.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
+              <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
               <div className="leading-none">
                 <div className="text-mag-text text-[15px] font-bold tracking-[0.25em]">
                   MAGNEETAR
@@ -419,7 +419,7 @@ export default function LoginPage() {
           >
             {/* Mobile brand */}
             <Link href="/" className="lg:hidden inline-flex items-center gap-2.5 mb-10">
-              <img src="/magneetar-mhalf.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
+              <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
               <div className="leading-none">
                 <div className="text-mag-text text-[15px] font-bold tracking-[0.25em]">
                   MAGNEETAR

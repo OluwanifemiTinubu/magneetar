@@ -41,7 +41,7 @@ function PremiumLoadingScreen() {
     <div className="h-screen flex items-center justify-center bg-mag-bg relative overflow-hidden">
       <div className="absolute inset-0 mag-grid-bg opacity-[0.03]" />
       <div className="text-center relative z-10 flex flex-col items-center justify-center">
-        <img src="/magneetar-mhalf.svg" alt="Magneetar" className="w-28 h-28 rounded-3xl mb-6" />
+        <img src="/brand/mark.svg" alt="Magneetar" className="w-28 h-28 rounded-3xl mb-6" />
         <div className="text-2xl font-display font-bold tracking-[0.3em] mb-2 text-mag-text">
           MAGNEETAR
         </div>

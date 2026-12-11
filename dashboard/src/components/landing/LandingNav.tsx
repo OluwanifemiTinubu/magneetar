@@ -35,7 +35,7 @@ export function LandingNav({ authed }: { authed: boolean }) {
         {/* Brand */}
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           <img
-            src="/magneetar-mhalf.svg"
+            src="/brand/mark.svg"
             alt="Magneetar"
             className="w-9 h-9 rounded-lg transition-all duration-300 group-hover:scale-110"
           />

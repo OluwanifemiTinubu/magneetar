@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="branding/icon-128.png" width="96" height="96" alt="Magneetar">
+</p>
+
 # Magneetar
 
 > **Anti-theft tracking for Android.** When your phone is stolen, Magneetar keeps reporting its location, captures evidence, and lets you lock or alarm it remotely.

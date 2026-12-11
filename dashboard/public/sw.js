@@ -8,7 +8,7 @@
  * freshness — the SW doesn't need to cache these at all.
  */
 
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const STATIC_CACHE = `magneetar-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `magneetar-dynamic-${CACHE_VERSION}`;
 
@@ -17,8 +17,8 @@ const STATIC_ASSETS = [
   '/login',
   '/signup',
   '/favicon.svg',
-  '/m-logo.svg',
-  '/magneetar-mhalf.svg',
+  '/brand/mark.svg',
+  '/icon-192.png',
 ];
 
 self.addEventListener('install', (event) => {

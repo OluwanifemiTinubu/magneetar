@@ -1,43 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<!--
+  Magneetar mark — master artwork (512 x 512).
+  Tile: squircle, aubergine-magenta gradient (#C0549C -> #8E2A6E).
+  Glyph: geometric "M", white, monoline, 21.9% stroke weight.
+  Grid: glyph occupies exactly 54% of the tile width (118..394) and is
+  optically centred at (256, 256), so it never touches a mask edge.
+  Every icon, favicon and splash in the repo is rendered from this file;
+  see docs/BRAND.md before changing it.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img">
+  <title>Magneetar</title>
   <defs>
-    <linearGradient id="brandGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#ffffff"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D470B4"/>
+      <stop offset="0.55" stop-color="#C0549C"/>
+      <stop offset="1" stop-color="#8E2A6E"/>
     </linearGradient>
   </defs>
 
-  <!-- Background: black squircle (#000000) — swatch revision to black background / white mark. -->
-  <path d="M100,0 H156 Q256,0 256,100 V156 Q256,256 156,256 H100 Q0,256 0,156 V100 Q0,0 100,0 Z"
-        fill="#000000"/>
+  <!-- Tile -->
+  <path id="tile-shape"
+        d="M256 0 H396 Q512 0 512 116 V396 Q512 512 396 512 H116 Q0 512 0 396 V116 Q0 0 116 0 Z"
+        fill="url(#tile)"/>
 
-  <!-- Brand mark: single rounded silhouette with midline-left concave notch,
-       hot pink (left) -> deep magenta (right).
-       Full-resolution contour traced from branding/icon-256.png, simplified to ~160 pts. -->
-  <path d="M205,0 L202,7 L199,14 L196,22 L194,29 L191,36 L188,43 L186,50
-           L183,57 L180,65 L177,72 L174,79 L172,86 L169,93 L166,101
-           L163,108 L161,115 L158,122 L156,117 L156,110 L156,95
-           L156,88 L155,81 L152,74 L146,66 L139,60 L132,56 L125,54
-           L118,52 L111,51 L103,50 L96,51 L89,52 L82,53 L75,56
-           L67,60 L60,66 L54,73 L51,80 L50,87 L49,94 L49,102
-           L49,109 L49,116 L49,123 L49,130 L49,138 L49,145 L49,152
-           L49,159 L49,166 L49,173 L49,181 L49,188 L52,192 L59,192
-           L66,192 L74,192 L74,185 L74,178 L74,171 L74,164 L74,157
-           L74,149 L74,142 L74,135 L74,128 L74,121 L74,113 L74,106
-           L74,99 L74,92 L76,85 L83,79 L91,76 L98,75 L105,75
-           L112,76 L119,78 L126,82 L131,90 L132,97 L132,104 L132,111
-           L132,118 L132,126 L132,133 L132,140 L132,147 L132,154
-           L132,161 L132,169 L132,176 L132,183 L132,190 L132,197
-           L132,205 L132,212 L132,219 L132,226 L132,233 L132,240
-           L132,248 L132,255 L135,249 L138,242 L141,235 L144,227
-           L146,220 L149,213 L152,206 L154,199 L157,192 L160,184
-           L163,177 L166,170 L168,163 L171,156 L174,148 L177,141
-           L180,134 L182,137 L182,144 L182,151 L182,159 L182,166
-           L182,173 L182,180 L182,187 L185,192 L192,192 L199,192
-           L206,192 L206,185 L206,178 L206,170 L206,163 L206,156
-           L206,149 L206,142 L206,134 L206,127 L206,120 L206,113
-           L206,106 L206,99 L206,91 L206,84 L206,77 L206,70 L206,63
-           L206,55 L206,48 L206,41 L206,34 L206,27 L206,20 L206,12
-           L206,5 L205,0 Z"
-        fill="url(#brandGradient)"/>
+  <!-- Glyph -->
+  <path d="M148 360 V152 L256 295 L364 152 V360"
+        fill="none" stroke="#FFFFFF" stroke-width="60"
+        stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

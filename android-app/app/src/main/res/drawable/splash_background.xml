@@ -6,7 +6,8 @@
             <solid android:color="#000000" />
         </shape>
     </item>
-    <!-- Centered Magneetar logo (PNG from branding/icon-512.png) -->
+    <!-- Centred brand mark. Rendered from branding/magneetar-mark.svg by
+         scripts/render-brand-assets.js — see docs/BRAND.md. -->
     <item
         android:gravity="center"
         android:width="120dp"
