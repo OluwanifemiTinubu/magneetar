@@ -53,7 +53,7 @@ class DeviceSimulator:
                     "fingerprint": fingerprint,
                     "model": "LoadTest",
                     "os_version": "14",
-                    "app_version": "1.4.4",
+                    "app_version": "1.0.0",
                 },
                 headers={"x-api-key": self.api_key},
                 timeout=aiohttp.ClientTimeout(total=10),

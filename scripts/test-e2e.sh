@@ -390,7 +390,7 @@ D1_RESP=$(curl -s -w "\n%{http_code}" -X POST "$SERVER_URL/api/device/register" 
     -H "Content-Type: application/json" \
     -H "x-api-key: $API_KEY" \
     -H "Authorization: Bearer $U1_TOKEN" \
-    -d "{\"device_id\": \"$D1_ID\", \"fingerprint\": \"fp-setup-a-${TS}\", \"model\": \"Pixel 8\", \"os_version\": \"Android 14\", \"app_version\": \"1.4.1\", \"device_key\": \"$D1_KEY\"}")
+    -d "{\"device_id\": \"$D1_ID\", \"fingerprint\": \"fp-setup-a-${TS}\", \"model\": \"Pixel 8\", \"os_version\": \"Android 14\", \"app_version\": \"1.0.0\", \"device_key\": \"$D1_KEY\"}")
 STATUS=$(echo "$D1_RESP" | tail -1)
 BODY=$(echo "$D1_RESP" | head -n -1)
 assert_status "POST /api/device/register (auto-linked)" "200" "$STATUS"
@@ -401,7 +401,7 @@ D1_TOKEN=$(echo "$BODY" | python3 -c "import sys, json; print(json.load(sys.stdi
 STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$SERVER_URL/api/device/register" \
     -H "Content-Type: application/json" \
     -H "x-api-key: $API_KEY" \
-    -d "{\"device_id\": \"$D2_ID\", \"fingerprint\": \"fp-setup-b-${TS}\", \"model\": \"Samsung A54\", \"os_version\": \"Android 14\", \"app_version\": \"1.4.1\", \"device_key\": \"$D2_KEY\"}")
+    -d "{\"device_id\": \"$D2_ID\", \"fingerprint\": \"fp-setup-b-${TS}\", \"model\": \"Samsung A54\", \"os_version\": \"Android 14\", \"app_version\": \"1.0.0\", \"device_key\": \"$D2_KEY\"}")
 assert_status "POST /api/device/register (ownerless)" "200" "$STATUS"
 
 U2_RESP=$(curl -s -w "\n%{http_code}" -X POST "$SERVER_URL/api/auth/register" \

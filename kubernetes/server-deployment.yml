@@ -5,7 +5,7 @@ metadata:
   namespace: magneetar
   labels:
     app: magneetar-server
-    version: v1.4.0
+    version: v1.0.0
 spec:
   replicas: 3
   selector:

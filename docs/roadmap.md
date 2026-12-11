@@ -12,7 +12,7 @@
 
 ---
 
-## Current Position (v1.4.4)
+## Current Position (v1.0.0)
 
 The Magneetar ecosystem is production-ready with:
 - **Android app** with stealth tracking, evidence capture, and remote commands

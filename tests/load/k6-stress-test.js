@@ -142,7 +142,7 @@ export function registerAndTrack(data) {
       device_id: deviceId,
       device_fingerprint: fingerprint,
       platform: 'android',
-      app_version: '1.4.4',
+      app_version: '1.0.0',
       os_version: '14',
       model: 'Stress Test Device',
     }), {

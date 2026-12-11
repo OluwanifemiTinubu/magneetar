@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react';
  * baked from the repo VERSION file by the Docker build) until the fetch
  * resolves or when the API is unreachable.
  */
-const FALLBACK_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || '1.4.4';
+const FALLBACK_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0';
 
 export type ServerStatus = 'checking' | 'online' | 'offline';
 
