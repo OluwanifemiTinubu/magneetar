@@ -9,10 +9,10 @@ submission; production still waits for G1 + G2 (ADR-0006).
 
 ## Artifact
 
-- `server/static/apk/magneetar-v1.4.4-play.aab`
-- SHA-256: `c958dcfd6b089cbeebb84558365c266cc297f4adec1c37c62484435420db25ae`
-- versionCode 10 / versionName 1.4.4, not debuggable, zero SMS
-  permissions, zero accessibility service (verified 2026-08-15)
+- `server/static/apk/magneetar-v1.0.0-play.aab`
+- SHA-256: `315c6b30cd3c4327cda355119412613b9e7c0e542ca57ddc059b36b1874818d0`
+- versionCode 17 / versionName 1.0.0, not debuggable, zero SMS
+  permissions, zero accessibility service
 
 ## Steps (one-time, ~45 min)
 
@@ -31,9 +31,9 @@ submission; production still waits for G1 + G2 (ADR-0006).
 ### 2. Create the internal testing track
 1. Play Console → **Testing → Internal testing** (left menu).
 2. **Create a new version** (or reuse an existing track).
-3. Upload `server/static/apk/magneetar-v1.4.4-play.aab`.
+3. Upload `server/static/apk/magneetar-v1.0.0-play.aab`.
 4. **Release notes** — keep minimal and honest:
-   > Private beta — anti-theft tracking. v1.4.4: device-admin uninstall
+   > Private beta — anti-theft tracking. v1.0.0: device-admin uninstall
    > protection, background theft detection, recovery beacon, evidence
    > capture, offline command relay (network/FCM). Please report any
    > issue from Settings → Report.

@@ -2,7 +2,7 @@
 
 # Magneetar Deployment Guide
 
-**Version**: 1.5.0  
+**Version**: 1.0.0  
 **Last Updated**: 2026-09-03
 
 ---
@@ -226,7 +226,7 @@ Response:
 ```json
 {
   "status": "healthy",
-  "version": "1.5.0",
+  "version": "1.0.0",
   "database": "connected",
   "redis": "connected"
 }

@@ -34,7 +34,7 @@ install. The "no Play before validation" constraint (ADR-0006) is preserved:
 |---|---|
 | **Play internal testing track** | **PRIMARY install channel for G1 AND G2** — testers install from the private Play link (no Play Protect block, no "Install unknown apps", no adb). Every new AAB upload auto-updates testers. |
 | **magneetar.me/download** | Secondary — still serves the verified play-clean APK for devices where sideloading works (older Android, adb users, or testers who accept the pause-Play-Protect dance). Documented as the fallback, not the primary path. |
-| **Sideload SMS-relay build** | Internal only — `magneetar-v1.4.4-sideload-release.apk` (explicit filename, never the resolver default). Used to validate the offline SMS relay channel on one device that can sideload it. |
+| **Sideload SMS-relay build** | Internal only — `magneetar-v1.0.0-sideload-release.apk` (explicit filename, never the resolver default). Used to validate the offline SMS relay channel on one device that can sideload it. |
 | **Play production (public)** | BLOCKED until G1 AND G2 both pass. |
 
 ---
@@ -139,7 +139,7 @@ assumed.
 
 Only after G1 passes:
 
-1. Upload the v1.4.3 AAB (`server/static/apk/magneetar-v1.4.3-play.aab`) to
+1. Upload the v1.0.0 AAB (`server/static/apk/magneetar-v1.0.0-play.aab`) to
    **Internal testing** first (~hours) → smoke-test the Play-signed APKs on
    a real device.
 2. Promote to **Closed testing** (expect 24–72h review; up to 7d for a new
@@ -164,7 +164,7 @@ monitoring cadence from §5).
 
 - **Play Console prep** (screenshots, declaration forms, listing copy) can
   continue in parallel — `docs/PLAY_STORE_LISTING.md` is already written.
-- **Version cadence** — if G1 surfaces fixes, they ship as 1.4.3+ to the
+- **Version cadence** — if G1 surfaces fixes, they ship as 1.0.x+ to the
   download page; the AAB uploaded at G2 is the latest validated build
   (versionCode strictly increasing).
 - **Twilio** — on hold by owner (no credits); FCM push + Resend email are

@@ -4,7 +4,7 @@
 
 This document outlines the process for submitting Magneetar to the Google
 Play Store. The **canonical store listing copy** lives in
-`docs/play-listing-copy-1.4.4.md` — do not maintain duplicate descriptions
+`docs/play-listing-copy.md` — do not maintain duplicate descriptions
 here.
 
 **Timeline**: 2-4 weeks (including closed testing requirement)
@@ -33,7 +33,7 @@ here.
 
 ### 3. Store Listing
 
-> **Copy source:** `docs/play-listing-copy-1.4.4.md` — short description,
+> **Copy source:** `docs/play-listing-copy.md` — short description,
 > full description, permissions explanations, and Play Console form answers
 > are all maintained there. Copy-paste from that file.
 
@@ -55,7 +55,7 @@ Publicly hosted at `https://magneetar.me/privacy` (verified 200).
 
 ## Data Safety Form
 
-> **Answers:** see `docs/play-listing-copy-1.4.4.md` § Play Console form
+> **Answers:** see `docs/play-listing-copy.md` § Play Console form
 > answers → Data Safety Form section.
 
 ---
@@ -82,7 +82,7 @@ For personal developer accounts created after Nov 13, 2023:
 - [ ] AAB installs on test device via internal testing track
 - [ ] All features work correctly — no crashes, no errors
 - [ ] Privacy policy URL accessible
-- [ ] Store listing complete (copy from `play-listing-copy-1.4.4.md`)
+- [ ] Store listing complete (copy from `play-listing-copy.md`)
 - [ ] Screenshots uploaded (6–8, incl. prominent disclosure)
 - [ ] Data safety form complete
 - [ ] Content rating complete
