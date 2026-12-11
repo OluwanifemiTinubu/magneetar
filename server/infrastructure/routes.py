@@ -341,18 +341,14 @@ async def apk_version_check(
 
     digest, size_bytes = await asyncio.to_thread(_get_apk_checksum, path)
 
-    # Determine if update is available (semantic version comparison)
-    def _parse_ver(v: str):
-        try:
-            return tuple(int(x) for x in v.split(".")[:3])
-        except (ValueError, AttributeError):
-            return (0,)
-
-    try:
-        update_available = current_version != "" and _parse_ver(APP_VERSION) > _parse_ver(current_version)
-    except Exception:
-        # Fallback: string inequality (conservative — may show false positive)
-        update_available = current_version != APP_VERSION and current_version != ""
+    # Any reported version other than the current release is offered the
+    # update. This is deliberately NOT a semver `>` comparison: the 1.0.0
+    # open-source release renumbered the project DOWN from 1.5.x, so `>` would
+    # tell every existing 1.5.x/1.4.x install it is already current and strand
+    # those testers on the old build forever. /apk/download always serves the
+    # bytes for APP_VERSION, and the 1.0.0 APK keeps versionCode 17 so it
+    # installs over those builds.
+    update_available = current_version != "" and current_version != APP_VERSION
 
     # Generate a download URL (the app will need to fetch a ticket first)
     download_url = "/apk/ticket"  # App fetches ticket from here

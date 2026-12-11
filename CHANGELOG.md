@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.0] — 2026-12-11
+
+### First public release
+
+Magneetar ships as **1.0.0** — the first version published as free, open-source
+software under AGPL-3.0, with no paid tiers or device limits. The version is
+single-sourced from the repo `VERSION` file, so the Android app, the server's
+`/health` and `/api/config`, the dashboard badge and the APK filename all report
+the same number.
+
+Entries below were written while the project was still a private pre-release and
+keep the numbers they were recorded under (1.4.x, 1.5.0); they are not retracted,
+only renumbered by this release.
+
+---
+
 ## [1.5.0] — 2026-09-18
 
 ### Why this release

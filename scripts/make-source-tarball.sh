@@ -10,7 +10,7 @@
 # Usage:
 #   scripts/make-source-tarball.sh [tag] [output-dir]
 #   scripts/make-source-tarball.sh          # HEAD (current working tree)
-#   scripts/make-source-tarball.sh v1.4.4 /tmp/releases
+#   scripts/make-source-tarball.sh v1.0.0 /tmp/releases
 #
 # Outputs: <output-dir>/magneetar-<version>-source.tar.gz + .sha256
 
@@ -79,6 +79,7 @@ rm -rf \
     "$STAGE"/dashboard/build \
     "$STAGE"/server/static \
     "$STAGE"/server/venv \
+    "$STAGE"/server/venv[0-9]* \
     "$STAGE"/server/.venv \
     "$STAGE"/server/__pycache__ \
     "$STAGE"/server/media \

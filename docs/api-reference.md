@@ -39,7 +39,7 @@ GET /health
 ```json
 {
   "status": "online",
-  "version": "1.4.0",
+  "version": "1.0.0",
   "uptime": 12345.67,
   "server_time": "2026-08-09T12:00:00Z",
   "database": true

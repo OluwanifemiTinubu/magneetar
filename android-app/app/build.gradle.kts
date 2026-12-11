@@ -173,7 +173,10 @@ android {
         // fused wait-for-accurate / no-cached-first-fix), 14 = v1.4.4 with
         // G1-16 location resilience (raw GPS fallback + self-heal watchdog +
         // stationary-silence refresh), 15 = v1.4.4 with G1-17 (location
-        // MODE detection + Wi-Fi RTT indoor ranging).
+        // MODE detection + Wi-Fi RTT indoor ranging), 16/17 = the 1.0.0
+        // open-source release. versionCode is never renumbered alongside the
+        // versionName: Play rejects a code lower than one already uploaded, so
+        // 1.0.0 ships on 17 rather than 1.
         versionCode = 17
         versionName = appVersion
 

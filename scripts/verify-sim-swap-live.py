@@ -45,7 +45,7 @@ CONTAINER = os.environ.get("MT_SERVER_CONTAINER", "magneetar-server")
 # Read the live version from the repo VERSION file so the probe always
 # reports the CURRENT build (the UA mimics the real Android app).
 _VERSION_FILE = Path(__file__).resolve().parent.parent / "VERSION"
-APP_VERSION = _VERSION_FILE.read_text().strip() if _VERSION_FILE.exists() else "1.4.4"
+APP_VERSION = _VERSION_FILE.read_text().strip() if _VERSION_FILE.exists() else "1.0.0"
 
 
 def load_env(path: Path) -> dict:

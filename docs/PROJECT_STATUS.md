@@ -1,8 +1,8 @@
 # Magneetar — Project Status
 
-**Date:** August 27, 2026
-**Version:** 1.4.4
-**Status:** Pilot-ready MVP
+**Date:** December 11, 2026
+**Version:** 1.0.0
+**Status:** First public release — open source (AGPL-3.0), free for everyone
 
 ---
 
@@ -12,51 +12,45 @@ The project started as a feature-heavy anti-theft platform with 25 route modules
 
 That was too much for one person.
 
-On August 27, the project was stripped to its core: **tracking, theft detection, alerts, and remote commands.** 19 route modules deleted. 8 dashboard pages removed. 7 component directories cleaned out. The app icon was fixed to stop overflowing the Android squircle.
+On August 27, the project was stripped to its core: **tracking, theft detection, alerts, and remote commands.** 19 route modules deleted. 8 dashboard pages removed. 7 component directories cleaned out.
 
-The result: a lean, focused MVP that actually works.
+It has since been open-sourced and renumbered as the first public release, **1.0.0** — the same version across the server, dashboard, Android (and iOS) apps, deployment manifests and download artifacts. The repo `VERSION` file is the single source; the server reads it at import, Android at build time.
 
 ## Current state
 
 | Component | Status | Tests |
 |-----------|--------|-------|
-| **Server (FastAPI)** | 4 route modules, 73 endpoints | 535 passing |
-| **Dashboard (Next.js)** | Stripped to core pages | 209 passing |
-| **Android app** | APK built (7.4MB) | - |
+| **Server (FastAPI)** | 16 route modules, 121 endpoints | 817 passing, 4 skipped |
+| **Dashboard (Next.js)** | 10 pages | 241 passing (28 suites) |
+| **Android app** | Signed release APK, 8.8 MB (versionCode 17 / 1.0.0) | — |
 | **TypeScript** | Clean | 0 errors |
-| **Server** | Deployed, healthy | `/health` green |
+| **Server** | `/health` green, reports `1.0.0` | — |
 
-## What was removed
+Measured on December 11, 2026: `server` 27,304 Python lines (excluding tests), `dashboard/src` 21,554 lines.
 
-### Server (20 route modules deleted)
-- Guardian Network (community recovery)
-- P2P device pairing
-- Paystack payments
-- Family Safety Circles
-- Community Watch Map
-- Recovery Bounties
-- Support Tickets
-- NPS Surveys
-- Email Tracking
-- Trust Scores / IMEI verification
-- Digital Inheritance
-- Smart Geofences (AI)
-- Referral Program
-- WhatsApp Bot
-- USSD Menu / USSD Payments
-- WhatsApp Catalog
-- GDPR data export
-- Developer API Keys
+## Access model
 
-### Dashboard (8 pages, 7 component directories deleted)
-- Community, Compare, Developers, Trust, Admin, Payment-Success pages
-- Bounty, Family, Inheritance, Referral, Trust, Admin components
-- GuardianPanel, AnalyticsPanel, CommunityHeatmap
+There are no paid tiers and no billing code. Every account resolves to the `free` tier with the full feature set; the operator account is `admin`. All accounts share a single device allowance (`MT_MAX_DEVICES`). Payments, referrals and monetisation surfaces were removed with the open-source move.
 
-### What remains
+## Release artifacts
+
+| Artifact | Path |
+|----------|------|
+| Download-page APK (play flavor) | `server/static/apk/magneetar-v1.0.0-release.apk` |
+| Sideload APK (SMS relay included) | `server/static/apk/magneetar-v1.0.0-sideload-release.apk` |
+| Play AAB | `server/static/apk/magneetar-v1.0.0-play.aab` |
+| Source tarball + SHA-256 | `server/static/apk/magneetar-v1.0.0-source.tar.gz` |
+
+Each has a matching `.sha256`. `/apk/download` serves the play-flavor APK with a short-lived signed ticket, `/apk/checksum` reports the hash and size of those exact bytes, and `/apk/source` serves the tarball. Version checks offer the update to any install reporting a version other than `1.0.0` (a numeric comparison would strand testers on the older 1.5.x/1.4.x builds, since 1.0.0 is numerically lower).
+
+`versionCode` stays at 17 rather than being reset to 1: Play rejects a code lower than one already uploaded, so the renumber applies to `versionName` only.
+
+## What remains
+
 - Device registration + JWT auth
 - Real-time GPS tracking (3s intervals)
 - Sentinel theft detection + auto-evidence capture
+- SOS / duress flow (`PanicService` → `/api/device/duress` with `kind=sos`)
 - Remote commands (lock, siren, alarm, wipe, capture)
 - Geofencing with auto-actions
 - Device sharing with RBAC (owner/admin/viewer/device_only)
@@ -64,35 +58,21 @@ The result: a lean, focused MVP that actually works.
 - Evidence PDF export
 - Location CSV export
 - 2FA (TOTP)
+- Developer API keys (scoped `mtk_` keys)
 
-## App icon fix
+## Brand
 
-**Problem:** The M mark was 315x512px, going edge-to-edge vertically (0px top/bottom margin). Android's squircle mask clipped the top and bottom.
-
-**Fix:** Scaled to 286x286px, centered with 113px margins on all sides. Regenerated all mipmap densities (mdpi through xxxhdpi).
-
-## Pilot prep
-
-| File | Purpose |
-|------|---------|
-| `scripts/deploy-mvp.sh` | One-command Docker deploy |
-| `docs/PILOT_BRIEF.md` | Product brief for testers |
-| `docs/QUICK_START.md` | 30-second install guide |
-| `docs/TESTER_INVITE.md` | WhatsApp message template |
-| `docs/PRE_LAUNCH_CHECKLIST.md` | Everything before sending APK |
+The traced bitmap logo was replaced by a single monoline geometric **M** on a brand-magenta squircle, generated from one master SVG into every launcher icon, mask, splash, web favicon and store asset. Geometry and the asset map live in `docs/BRAND.md`.
 
 ## What's next
 
-1. Configure alerts (Twilio or Firebase)
-2. Test on own phone first
-3. Send to 1 person, watch them install
-4. Send to 10 people
-5. After 30 days, ask: "Would you recommend it to a friend?"
+1. Real-device validation of the 1.0.0 APK (install, permissions, tracking, SOS).
+2. Play closed testing with the 1.0.0 AAB.
+3. A signed 1.0.0 release build produced through the release keystore flow in CI.
 
 ## Numbers
 
-- **26,370 → 18,081 lines** of Python (31% reduction)
-- **25 → 4 route modules**
-- **129 → 73 HTTP endpoints**
-- **835 → 744 tests** (535 backend + 209 dashboard)
-- **3 clean commits**, all pre-commit hooks passing
+- **16 route modules, 121 HTTP endpoints**
+- **817 backend tests + 241 dashboard tests**, all green
+- **10 dashboard pages**
+- Zero TypeScript errors

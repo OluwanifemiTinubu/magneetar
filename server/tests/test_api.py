@@ -1976,6 +1976,25 @@ class TestApkChecksum:
         assert hashlib.sha256(dl.content).hexdigest() == data["sha256"]
         assert len(dl.content) == data["size_bytes"]
 
+    def test_renumbered_release_is_offered_to_older_installs(self):
+        """1.0.0 renumbered the project DOWN from 1.5.x. A numeric semver `>`
+        comparison would therefore tell every existing 1.5.x/1.4.x install it
+        is already current and strand those testers on the old build; any
+        reported version other than the release must be offered the update."""
+        latest = client.get("/apk/version").json()
+        if "update_available" not in latest:
+            return  # no APK staged — nothing to be offered
+
+        assert latest["update_available"] is False  # no version reported
+        assert (
+            client.get("/apk/version", params={"current_version": latest["latest_version"]}).json()["update_available"]
+            is False
+        )
+        for older in ("1.4.5", "1.4.4", "1.3.0", "0.9.9"):
+            data = client.get("/apk/version", params={"current_version": older}).json()
+            assert data["latest_version"] == latest["latest_version"]
+            assert data["update_available"] is True, f"{older} was not offered the 1.0.0 update"
+
     def test_updater_pulls_are_marked_in_the_access_log(self, caplog):
         """The in-app self-updater tags its own checksum/ticket/download
         calls with X-Magneetar-Client: app-updater, so a device that
