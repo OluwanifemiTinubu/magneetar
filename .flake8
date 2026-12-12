@@ -11,6 +11,12 @@ max-line-length = 120
 # B008: function calls in argument defaults — false positive for FastAPI's
 #       dependency-injection pattern (`= Depends(...)` / `= Header(...)`).
 extend-ignore = E203, W503, B008
+# E501 in the email templates: the HTML is built in triple-quoted strings where a
+# single logical line is a whole inline-styled element. Wrap at 120 and the
+# markup breaks; the old workaround appended literal "# noqa: E501" text INSIDE
+# the strings, which rendered in every email. Ignore the rule for that file.
+per-file-ignores =
+    server/email_service.py: E501
 exclude =
     .git,
     venv,

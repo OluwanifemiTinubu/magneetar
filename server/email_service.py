@@ -88,7 +88,7 @@ def _base_template(content: str, preview_text: str = "") -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Magneetar</title>
 </head>
-<body style="margin:0;padding:0;background:#f8f9fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">  # noqa: E501  # noqa: E501
+<body style="margin:0;padding:0;background:#f8f9fa;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
   <div style="max-width:600px;margin:0 auto;background:#ffffff;">
     <!-- Preview text -->
     <div style="display:none;max-height:0;overflow:hidden;">{preview_text}</div>
@@ -98,7 +98,7 @@ def _base_template(content: str, preview_text: str = "") -> str:
     <!-- Header -->
     <div style="padding:32px 40px 24px;border-bottom:1px solid #e5e7eb;">
       <div style="font-size:18px;font-weight:800;letter-spacing:0.15em;color:#111827;">MAGNEETAR</div>
-      <div style="font-size:9px;font-family:monospace;color:#9ca3af;letter-spacing:0.2em;margin-top:4px;">TRACK · PROTECT · RECOVER</div>  # noqa: E501  # noqa: E501
+      <div style="font-size:9px;font-family:monospace;color:#9ca3af;letter-spacing:0.2em;margin-top:4px;">TRACK · PROTECT · RECOVER</div>
     </div>
 
     <!-- Content -->
@@ -124,29 +124,29 @@ def _base_template(content: str, preview_text: str = "") -> str:
 def welcome_email(name: str, email: str) -> tuple[str, str]:
     """Welcome email sent immediately after signup."""
     content = f"""
-      <h1 style="font-size:24px;font-weight:800;color:#111827;margin:0 0 16px;">Welcome to Magneetar, {name.split()[0]}! 🎉</h1>  # noqa: E501  # noqa: E501
+      <h1 style="font-size:24px;font-weight:800;color:#111827;margin:0 0 16px;">Welcome to Magneetar, {name.split()[0]}! 🎉</h1>
       <p style="font-size:15px;color:#6b7280;line-height:1.6;margin:0 0 24px;">
-        You've just joined thousands of people protecting what matters most — their devices and their people.
+        Your account is ready. Two minutes of setup and your phone starts reporting to you instead of to whoever takes it.
       </p>
 
       <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px;margin:0 0 24px;">
         <h2 style="font-size:14px;font-weight:700;color:#166534;margin:0 0 12px;">🚀 Quick Start (2 minutes)</h2>
         <div style="font-size:14px;color:#166534;line-height:1.8;">
-          <p style="margin:0 0 8px;"><strong>1.</strong> Download the APK from <a href="{FRONTEND_URL}/download" style="color:#166534;">magneetar.me/download</a></p>  # noqa: E501  # noqa: E501
+          <p style="margin:0 0 8px;"><strong>1.</strong> Download the APK from <a href="{FRONTEND_URL}/download" style="color:#166534;">magneetar.me/download</a></p>
           <p style="margin:0 0 8px;"><strong>2.</strong> Install and grant permissions (takes 30 seconds)</p>
           <p style="margin:0 0 8px;"><strong>3.</strong> Open the dashboard and see your device in real-time</p>
         </div>
       </div>
 
-      <h2 style="font-size:14px;font-weight:700;color:#111827;margin:0 0 12px;">What you get for free:</h2>
+      <h2 style="font-size:14px;font-weight:700;color:#111827;margin:0 0 12px;">Everything, from day one:</h2>
       <ul style="font-size:14px;color:#6b7280;line-height:1.8;padding-left:20px;margin:0 0 24px;">
         <li>Real-time device tracking</li>
-        <li>Remote lock &amp; alarm</li>
-        <li>Community watch map</li>
-        <li>Basic security score</li>
+        <li>Theft detection with automatic evidence capture</li>
+        <li>Remote lock, siren, camera, audio and wipe</li>
+        <li>Geofence alerts when the device leaves a safe zone</li>
       </ul>
 
-      <a href="{FRONTEND_URL}/download" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">  # noqa: E501  # noqa: E501
+      <a href="{FRONTEND_URL}/download" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">
         Download APK →
       </a>
     """
@@ -168,12 +168,12 @@ def day1_followup(name: str, email: str) -> tuple[str, str]:
         <h3 style="font-size:13px;font-weight:700;color:#111827;margin:0 0 12px;">Why people love Magneetar:</h3>
         <div style="font-size:14px;color:#6b7280;line-height:1.8;">
           <p style="margin:0 0 8px;">✅ <strong>3-second GPS updates</strong> — know exactly where your device is</p>
-          <p style="margin:0 0 8px;">✅ <strong>Panic Button</strong> — one tap alerts your entire circle</p>
-          <p style="margin:0 0 8px;">✅ <strong>Community recovery</strong> — phones get found when people help each other</p>  # noqa: E501  # noqa: E501
+          <p style="margin:0 0 8px;">✅ <strong>Panic Button</strong> — one tap raises an SOS with your location</p>
+          <p style="margin:0 0 8px;">✅ <strong>Evidence capture</strong> — photos and audio when theft is detected</p>
         </div>
       </div>
 
-      <a href="{FRONTEND_URL}/download" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">  # noqa: E501  # noqa: E501
+      <a href="{FRONTEND_URL}/download" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">
         Install Magneetar Now →
       </a>
     """
@@ -184,80 +184,76 @@ def day1_followup(name: str, email: str) -> tuple[str, str]:
 
 
 def day3_circle_reminder(name: str, email: str) -> tuple[str, str]:
-    """Day 3 — remind about Family/Circle feature."""
+    """Day 3 — remind that a device can be shared with someone trusted."""
     content = f"""
-      <h1 style="font-size:20px;font-weight:800;color:#111827;margin:0 0 16px;">Your people need to be in your circle</h1>  # noqa: E501  # noqa: E501
+      <h1 style="font-size:20px;font-weight:800;color:#111827;margin:0 0 16px;">Share your device with someone you trust</h1>
       <p style="font-size:15px;color:#6b7280;line-height:1.6;margin:0 0 24px;">
-        Magneetar isn't just about protecting your phone — it's about staying connected with the people who matter.
+        Magneetar works better with a second pair of eyes. Add a partner, a parent or a housemate to your device, and they can see where it is and help you act if it goes missing.
       </p>
 
       <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:20px;margin:0 0 24px;">
-        <h3 style="font-size:13px;font-weight:700;color:#1e40af;margin:0 0 12px;">👤 Your Circle</h3>
-        <p style="font-size:14px;color:#1e40af;line-height:1.6;margin:0 0 16px;">
-          Invite your family, coworkers, or friends to your circle. You'll see each other's locations in real-time — no more "where are you?" texts.
-        </p>
+        <h3 style="font-size:13px;font-weight:700;color:#1e40af;margin:0 0 12px;">👤 Two roles, both included</h3>
         <div style="font-size:13px;color:#1e40af;line-height:1.8;">
-          <p style="margin:0 0 4px;">👨‍👩‍👧‍👦 <strong>Family</strong> — know your kids arrived at school safely</p>
-          <p style="margin:0 0 4px;">👥 <strong>Coworkers</strong> — coordinate without constant calls</p>
-          <p style="margin:0 0 4px;">💑 <strong>Partners</strong> — peace of mind without asking</p>
-          <p style="margin:0 0 4px;">🏘️ <strong>Friends</strong> — meet up without "where are you?" texts</p>
+          <p style="margin:0 0 4px;">👁️ <strong>Viewer</strong> — sees the live location and alerts, cannot send commands</p>
+          <p style="margin:0 0 4px;">🛠️ <strong>Admin</strong> — can also lock, alarm and capture evidence</p>
+          <p style="margin:0 0 4px;">🔒 <strong>You stay the owner</strong> — sharing never gives away your account, and you can revoke it at any time</p>
         </div>
       </div>
 
       <p style="font-size:14px;color:#6b7280;line-height:1.6;margin:0 0 24px;">
-        <strong>Upgrade to Personal (₦500/month)</strong> to create a circle of up to 5 people.
+        Device sharing is part of every account. There is no plan to upgrade to and nothing to pay.
       </p>
 
-      <a href="{FRONTEND_URL}/login" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">  # noqa: E501  # noqa: E501
+      <a href="{FRONTEND_URL}/login" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">
         Open Dashboard →
       </a>
     """
-    return ("Your circle is waiting", _base_template(content, "Family, friends, coworkers — stay connected."))
+    return ("Share your device with someone you trust", _base_template(content, "Add a trusted person to your device."))
 
 
 def day7_engagement(name: str, email: str) -> tuple[str, str]:
-    """Day 7 — feature showcase + upgrade push."""
+    """Day 7 — what the account can already do."""
     content = f"""
-      <h1 style="font-size:20px;font-weight:800;color:#111827;margin:0 0 16px;">You're protecting 1 device. What about the others?</h1>  # noqa: E501  # noqa: E501
+      <h1 style="font-size:20px;font-weight:800;color:#111827;margin:0 0 16px;">A week in — here's what your account can already do</h1>
       <p style="font-size:15px;color:#6b7280;line-height:1.6;margin:0 0 24px;">
-        Hey {name.split()[0]}, you've been using Magneetar for a week. Here's what you're missing with the free plan:
+        Hey {name.split()[0]}, you've been protecting your phone for a week. Every one of these is already switched on — nothing is held back behind a plan:
       </p>
 
       <div style="margin:0 0 24px;">
         <div style="display:flex;align-items:flex-start;gap:12px;margin:0 0 16px;">
-          <div style="width:32px;height:32px;border-radius:8px;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">⚡</div>  # noqa: E501  # noqa: E501
+          <div style="width:32px;height:32px;border-radius:8px;background:#fef3c7;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">⚡</div>
           <div>
-            <h3 style="font-size:13px;font-weight:700;color:#111827;margin:0;">Real-time Tracking</h3>
-            <p style="font-size:13px;color:#6b7280;margin:4px 0 0;">Free: 5 min updates → Personal: <strong>3-second updates</strong></p>  # noqa: E501  # noqa: E501
+            <h3 style="font-size:13px;font-weight:700;color:#111827;margin:0;">Real-time tracking</h3>
+            <p style="font-size:13px;color:#6b7280;margin:4px 0 0;">A fix every 3 seconds while moving, backing off to 30s when stationary and 60s under 15% battery</p>
           </div>
         </div>
         <div style="display:flex;align-items:flex-start;gap:12px;margin:0 0 16px;">
-          <div style="width:32px;height:32px;border-radius:8px;background:#fce7f3;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">👨‍👩‍👧‍👦</div>  # noqa: E501  # noqa: E501
+          <div style="width:32px;height:32px;border-radius:8px;background:#fce7f3;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📸</div>
           <div>
-            <h3 style="font-size:13px;font-weight:700;color:#111827;margin:0;">Family Circles</h3>
-            <p style="font-size:13px;color:#6b7280;margin:4px 0 0;">Free: not available → Personal: <strong>up to 5 people</strong></p>  # noqa: E501  # noqa: E501
+            <h3 style="font-size:13px;font-weight:700;color:#111827;margin:0;">Evidence capture</h3>
+            <p style="font-size:13px;color:#6b7280;margin:4px 0 0;">When a theft signal escalates, the device takes a front-camera burst and records audio into one case with a SHA-256 chain of custody</p>
           </div>
         </div>
         <div style="display:flex;align-items:flex-start;gap:12px;margin:0 0 16px;">
-          <div style="width:32px;height:32px;border-radius:8px;background:#fee2e2;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🆘</div>  # noqa: E501  # noqa: E501
+          <div style="width:32px;height:32px;border-radius:8px;background:#fee2e2;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🆘</div>
           <div>
-            <h3 style="font-size:13px;font-weight:700;color:#111827;margin:0;">Panic Button</h3>
-            <p style="font-size:13px;color:#6b7280;margin:4px 0 0;">One-tap SOS with evidence capture + family alerts</p>  # noqa: E501  # noqa: E501
+            <h3 style="font-size:13px;font-weight:700;color:#111827;margin:0;">Remote commands that work offline</h3>
+            <p style="font-size:13px;color:#6b7280;margin:4px 0 0;">Lock, siren, camera, audio and wipe — queued and delivered even when the phone has no data</p>
           </div>
         </div>
       </div>
 
       <p style="font-size:14px;color:#111827;font-weight:700;margin:0 0 24px;">
-        Upgrade to Personal for ₦500/month — less than ₦17/day.
+        Magneetar is free and open source. There is no plan to upgrade to.
       </p>
 
-      <a href="{FRONTEND_URL}/login" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">  # noqa: E501  # noqa: E501
-        Upgrade Now →
+      <a href="{FRONTEND_URL}/login" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">
+        Open Dashboard →
       </a>
     """
     return (
-        "You're missing out on protection",
-        _base_template(content, "3-second tracking, family circles, panic button — unlock everything."),
+        "What your account can already do",
+        _base_template(content, "Tracking, evidence capture and offline commands — all included."),
     )
 
 
@@ -329,7 +325,7 @@ def ticket_created_email(name: str, email: str, ticket_id: str, subject_text: st
         Hey {name.split()[0]}, our team has received your support request and will respond within 24 hours.
       </p>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:0 0 24px;">
-        <div style="font-size:10px;font-family:monospace;color:#9ca3af;letter-spacing:0.1em;margin-bottom:8px;">TICKET</div>  # noqa: E501
+        <div style="font-size:10px;font-family:monospace;color:#9ca3af;letter-spacing:0.1em;margin-bottom:8px;">TICKET</div>
         <div style="font-size:14px;font-weight:700;color:#111827;margin-bottom:4px;">{subject_text}</div>
         <div style="font-size:12px;font-family:monospace;color:#6b7280;">#{ticket_id[:16]}</div>
       </div>
@@ -353,11 +349,11 @@ def ticket_response_email(
         Hey {name.split()[0]}, {responder_name} responded to your support request.
       </p>
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:20px;margin:0 0 24px;">
-        <div style="font-size:10px;font-family:monospace;color:#9ca3af;letter-spacing:0.1em;margin-bottom:8px;">{subject_text}</div>  # noqa: E501
+        <div style="font-size:10px;font-family:monospace;color:#9ca3af;letter-spacing:0.1em;margin-bottom:8px;">{subject_text}</div>
         <div style="font-size:14px;color:#111827;line-height:1.6;white-space:pre-wrap;">{response_message}</div>
         <div style="font-size:11px;font-family:monospace;color:#9ca3af;margin-top:12px;">— {responder_name}</div>
       </div>
-      <a href="{FRONTEND_URL}/login" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">  # noqa: E501
+      <a href="{FRONTEND_URL}/login" style="display:inline-block;background:#111827;color:#ffffff;padding:12px 24px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;letter-spacing:0.05em;">
         View in Dashboard →
       </a>
     """
@@ -382,9 +378,9 @@ def ticket_resolved_email(name: str, email: str, ticket_id: str, subject_text: s
         How was your experience? Rate us so we can improve:
       </p>
       <div style="display:flex;gap:8px;margin:0 0 24px;">
-        {[str(i) for i in range(11)].map(lambda s: f'<a href="{FRONTEND_URL}/nps?ticket={ticket_id}&score={s}" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid #e5e7eb;font-size:13px;font-weight:700;color:#374151;text-decoration:none;">{s}</a>').join('')}  # noqa: E501
+        {[str(i) for i in range(11)].map(lambda s: f'<a href="{FRONTEND_URL}/nps?ticket={ticket_id}&score={s}" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid #e5e7eb;font-size:13px;font-weight:700;color:#374151;text-decoration:none;">{s}</a>').join('')}
       </div>
-      <div style="display:flex;justify-content:space-between;font-size:9px;font-family:monospace;color:#9ca3af;margin-top:-16px;margin-bottom:24px;">  # noqa: E501
+      <div style="display:flex;justify-content:space-between;font-size:9px;font-family:monospace;color:#9ca3af;margin-top:-16px;margin-bottom:24px;">
         <span>Not likely</span><span>Very likely</span>
       </div>
     """

@@ -21,6 +21,17 @@ Entries below were written while the project was still a private pre-release and
 keep the numbers they were recorded under (1.4.x, 1.5.0); they are not retracted,
 only renumbered by this release.
 
+### Fixed
+
+- **Onboarding emails still sold a plan** — the day-3 and day-7 messages pitched
+  "Personal at ₦500/month" and a circle feature that is not live, in a product
+  that has no paid tier. Both are rewritten around what the account actually
+  does (device sharing with viewer/admin roles, tracking, evidence, offline
+  commands), and the device-limit error no longer tells the user to upgrade.
+- **Every email rendered `# noqa: E501` as visible text** — the lint markers were
+  appended *inside* the HTML template strings rather than as Python comments.
+  The template now ignores E501 per-file in `.flake8` and the markers are gone.
+
 ---
 
 ## [1.5.0] — 2026-09-18
