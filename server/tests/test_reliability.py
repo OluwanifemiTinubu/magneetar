@@ -530,8 +530,17 @@ class TestWebSocketConnectionLimits:
     async def test_websocket_rejects_tampered_signature(self, live_ws_server):
         """A valid token with a corrupted signature is rejected with 4001."""
         token = create_token("dashboard:tampered", "dashboard")
-        # Flip one char in the signature segment (base64url chars only)
-        tampered = token[:-1] + ("A" if token[-1] != "A" else "B")
+        # Corrupt a character INSIDE the payload segment, never the last char of
+        # the signature. A 32-byte HS256 signature is 43 base64url chars whose
+        # final char carries only 4 significant bits, so swapping it for another
+        # char with the same high nibble ('A' <-> 'B') decodes to the SAME bytes:
+        # the "tampered" token is then still validly signed and the server is
+        # right to accept it. That made this test fail whenever the freshly
+        # minted signature happened to end in 'A' or 'B' (observed in the full
+        # suite). Changing payload bytes always invalidates the signature.
+        header, payload, signature = token.split(".")
+        tampered_payload = ("x" if payload[0] != "x" else "y") + payload[1:]
+        tampered = f"{header}.{tampered_payload}.{signature}"
         assert tampered != token
         url = f"{live_ws_server}?token={tampered}"
         active_dashboard_connections.clear()
