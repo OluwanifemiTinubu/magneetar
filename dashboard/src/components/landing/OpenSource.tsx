@@ -2,7 +2,7 @@
 
 import { Code2, Github, Server, Lock, HeartHandshake, ArrowUpRight, Terminal } from 'lucide-react';
 
-const REPO_URL = 'https://github.com/Oluwanifemi-engineer/magneetar';
+const REPO_URL = 'https://github.com/OluwanifemiTinubu/magneetar';
 const SELF_HOST_URL = `${REPO_URL}#self-hosting`;
 
 const PILLARS = [

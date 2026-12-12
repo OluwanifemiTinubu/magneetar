@@ -106,7 +106,7 @@ describe('Landing Page', () => {
     expect(screen.getByText('AGPL-3.0')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /source on github/i })).toHaveAttribute(
       'href',
-      'https://github.com/Oluwanifemi-engineer/magneetar',
+      'https://github.com/OluwanifemiTinubu/magneetar',
     );
     expect(screen.queryByText('PRICING')).not.toBeInTheDocument();
     expect(screen.queryByText('₦500')).not.toBeInTheDocument();

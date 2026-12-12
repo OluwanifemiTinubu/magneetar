@@ -1,5 +1,11 @@
 # Magneetar — System Plan
 
+> **Dated snapshot — 2026-09-20.** The version numbers and test counts below were
+> measured before the 1.0.0 renumbering (the stack went from 1.5.x to 1.0.0) and
+> before the open-source licence change. For the current state see
+> [PROJECT_STATUS.md](PROJECT_STATUS.md); the defects listed here are kept as the
+> record of that audit.
+
 **Authority:** This is the single source of truth for what Magneetar *is*, what state it is
 actually in, and the order in which it gets fixed. Where any other document disagrees with
 this one, this one wins.

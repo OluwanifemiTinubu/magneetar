@@ -11,15 +11,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Oluwanifemi-engineer/magneetar.git"
+    "url": "git+https://github.com/OluwanifemiTinubu/magneetar.git"
   },
   "keywords": [],
   "author": "",
   "license": "AGPL-3.0-only",
   "bugs": {
-    "url": "https://github.com/Oluwanifemi-engineer/magneetar/issues"
+    "url": "https://github.com/OluwanifemiTinubu/magneetar/issues"
   },
-  "homepage": "https://github.com/Oluwanifemi-engineer/magneetar#readme",
+  "homepage": "https://github.com/OluwanifemiTinubu/magneetar#readme",
   "devDependencies": {
     "@sentry/cli": "^3.6.2",
     "firebase-tools": "^15.24.0"

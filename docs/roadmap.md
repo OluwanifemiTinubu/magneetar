@@ -27,7 +27,7 @@ The Magneetar ecosystem is production-ready with:
 - **Session tokens encrypted at rest** — AndroidKeyStore AES-256-GCM vault; no plaintext credentials on disk (v1.4.2)
 - **Transactional email delivering** — Resend provider: reset/verify links finally reach users (v1.4.2)
 - **Developer API keys live** — scoped `mtk_` keys with a read-only type + usage metering (v1.7)
-- **Test suite** — 558 backend + 211 dashboard, all green (2026-08-16)
+- **Test suite** — 817 backend (+4 skipped) + 241 dashboard, all green (2026-12-11, v1.0.0)
 - **iOS companion app code-complete** — full SwiftUI app (owner dashboard +
   protected-iPhone roles) committed under `ios-app/`; build pending a Mac
   (see `docs/ios-port-capability-map.md` for the honest iOS scope)

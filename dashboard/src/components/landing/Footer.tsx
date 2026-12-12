@@ -23,11 +23,11 @@ const FOOTER_LINKS = [
       { label: 'Download APK', href: '/download' },
       {
         label: 'Source code (GitHub)',
-        href: 'https://github.com/Oluwanifemi-engineer/magneetar',
+        href: 'https://github.com/OluwanifemiTinubu/magneetar',
       },
       {
         label: 'Self-hosting guide',
-        href: 'https://github.com/Oluwanifemi-engineer/magneetar#self-hosting',
+        href: 'https://github.com/OluwanifemiTinubu/magneetar#self-hosting',
       },
       { label: 'System Status', href: 'https://api.magneetar.me/health' },
       { label: 'Responsible Disclosure', href: '/.well-known/security.txt' },
