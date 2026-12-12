@@ -265,7 +265,10 @@ def _enforce_device_limit(conn: sqlite3.Connection, user_id: str) -> None:
 
         raise HTTPException(
             status_code=403,
-            detail=(f"Device limit reached ({count}/{limit}) — " "upgrade your plan to protect more devices"),
+            detail=(
+                f"Device limit reached ({count}/{limit}) — delete a device or ask "
+                "the instance operator to raise the device allowance"
+            ),
         )
 
 
