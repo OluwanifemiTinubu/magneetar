@@ -7,7 +7,7 @@
 > **Anti-theft tracking for Android.** When your phone is stolen, Magneetar keeps reporting its location, captures evidence, and lets you lock or alarm it remotely.
 
 ![Status](https://img.shields.io/badge/status-active%20development-blue)
-![Tests](https://img.shields.io/badge/tests-653%20backend%20%2B%20209%20dashboard-brightgreen)
+![Tests](https://img.shields.io/badge/tests-817%20backend%20%2B%20241%20dashboard-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.140-green)
 ![Kotlin](https://img.shields.io/badge/kotlin-Android-orange)
@@ -204,14 +204,15 @@ your own machine. No account with us is required, and no usage data leaves your
 infrastructure.
 
 ```bash
-git clone https://github.com/Oluwanifemi-engineer/magneetar.git
+git clone https://github.com/OluwanifemiTinubu/magneetar.git
 cd magneetar
 cp server/.env.example server/.env   # set your own secrets
 docker compose up -d
 ```
 
 The dashboard is served at `http://localhost:3000` and the API at
-`http://localhost:8000`. The device allowance is operator-controlled through
+`http://localhost:8002` (`docker compose` maps it there; a bare
+`make server` runs on 8000). The device allowance is operator-controlled through
 `MT_MAX_DEVICES` — there is no plan to buy and no limit imposed by us.
 
 ## License

@@ -40,7 +40,7 @@
 1. Go to [railway.app](https://railway.app)
 2. Sign in with GitHub
 3. Click "New Project" → "Deploy from GitHub repo"
-4. Select `Oluwanifemi-engineer/magneetar`
+4. Select `OluwanifemiTinubu/magneetar`
 
 ### 1.2 Configure Environment Variables
 In Railway dashboard, go to Variables tab and add:
@@ -82,7 +82,7 @@ Your backend URL will be: `https://magneetar-server.up.railway.app`
 1. Go to [vercel.com](https://vercel.com)
 2. Sign in with GitHub
 3. Click "Add New..." → "Project"
-4. Import `Oluwanifemi-engineer/magneetar`
+4. Import `OluwanifemiTinubu/magneetar`
 5. Framework Preset: **Next.js**
 6. Root Directory: `dashboard`
 

@@ -33,7 +33,7 @@ LOCAL_PROPS="$ANDROID_DIR/local.properties"
 KEYSTORE="$ANDROID_DIR/release.keystore"
 
 APPLY=false
-REPO="${GH_REPO:-Oluwanifemi-engineer/magneetar}"
+REPO="${GH_REPO:-OluwanifemiTinubu/magneetar}"
 
 for arg in "$@"; do
     case "$arg" in

@@ -59,7 +59,7 @@ Magneetar is an anti-theft tracking app for Android. If your phone is stolen, it
 ## Key facts
 
 - **Developer:** Oluwanifemi Tinubu (EEE, OAU)
-- **Version:** 1.4.4 (535 backend tests, 209 dashboard tests)
+- **Version:** 1.0.0 (817 backend tests, 241 dashboard tests)
 - **Security:** AES-256-GCM encryption at rest, device-key auth, JWT tokens
 - **License:** GNU AGPL-3.0 — free forever, self-hostable, no paid tiers
 
