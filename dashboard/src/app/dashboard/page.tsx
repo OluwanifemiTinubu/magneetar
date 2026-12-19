@@ -395,7 +395,7 @@ export default function DashboardPage() {
         }`}
       >
         {rightPanelOpen && (
-          <div className="mag-panel-elevated flex flex-col border-l-0 shadow-2xl">
+          <div className="mag-panel-elevated flex flex-1 min-h-0 flex-col border-l-0 shadow-2xl">
             {/* Panel header — names the open panel; connection state sits
                 beside the close control (never a decorative "Live" pulse). */}
             <div className="flex items-center justify-between gap-3 px-4 py-3 border-b mag-hairline">

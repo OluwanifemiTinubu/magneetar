@@ -14,7 +14,7 @@ import {
   formatTimestamp,
   locationTimestamp,
 } from '@/lib/utils';
-import { BASEMAP, DARK_TILE_CLASS } from '@/lib/mapTiles';
+import { BASEMAP } from '@/lib/mapTiles';
 import { getOSRMRoute, snapToRoad, NavigationRoute } from '@/services/navigation';
 import type { Location } from '@/types';
 
@@ -769,8 +769,17 @@ export function MapView() {
             attribution={showSatellite ? SATELLITE_ATTRIBUTION : BASEMAP.attribution}
             maxNativeZoom={showSatellite ? SATELLITE_MAX_NATIVE_ZOOM : BASEMAP.maxNativeZoom}
             maxZoom={21}
-            className={!showSatellite && BASEMAP.darken ? DARK_TILE_CLASS : undefined}
           />
+
+          {/* Street and place labels drawn over the dark base tiles */}
+          {!showSatellite && BASEMAP.labelsUrl && (
+            <TileLayer
+              key="labels"
+              url={BASEMAP.labelsUrl}
+              maxNativeZoom={BASEMAP.maxNativeZoom}
+              maxZoom={21}
+            />
+          )}
 
           {/* Street paths over satellite imagery (roads only; no labels) */}
           {showSatellite && (

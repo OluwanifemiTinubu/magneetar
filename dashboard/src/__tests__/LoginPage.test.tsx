@@ -55,12 +55,14 @@ describe('Login Page', () => {
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
     // Integrity: no fabricated adoption claims (fake avatars, "1,200+"
-    // owners, invented star ratings) — the mockup is labelled DEMO and the
-    // stats are the verifiable ones.
+    // owners, invented star ratings) and no simulated device mockup — the
+    // visual is a real capture from the shipped dashboard.
     expect(screen.queryByText(/TRUSTED BY 1,200\+ DEVICE OWNERS/i)).not.toBeInTheDocument();
     expect(screen.queryByText('4.9')).not.toBeInTheDocument();
-    expect(screen.getByText('Galaxy S24 · Demo device')).toBeInTheDocument();
-    expect(screen.getByText('DEMO')).toBeInTheDocument();
+    expect(
+      screen.getByAltText(/Magneetar command center with theft detection/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('DEMO')).not.toBeInTheDocument();
   });
 
   it('switches to API key mode and back', async () => {

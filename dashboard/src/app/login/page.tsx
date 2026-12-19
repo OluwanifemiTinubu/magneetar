@@ -6,53 +6,18 @@ import { useStore } from '@/store/useStore';
 import { extractErrorMessage } from '@/lib/api';
 import {
   ShieldCheck,
-  Radar,
-  Camera,
-  MapPin,
   ArrowRight,
   Mail,
   Lock,
   KeyRound,
   Eye,
   EyeOff,
-  Check,
   AlertCircle,
   Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type LoginMode = 'account' | 'apikey';
-
-const BRAND_POINTS = [
-  {
-    icon: Radar,
-    title: 'Live real-time tracking',
-    text: 'WebSocket streaming to your command center',
-  },
-  {
-    icon: Camera,
-    title: 'Remote evidence capture',
-    text: 'Photo & audio you can take to the police',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Theft detection',
-    text: 'Automatic theft scoring with false-positive prevention',
-  },
-  {
-    icon: MapPin,
-    title: 'Geofencing & alerts',
-    text: 'Instant exit alerts via push, email & SMS (WhatsApp in development)',
-  },
-];
-
-const TICKER_LINES = [
-  'PING #4821 · 38 km/h · battery 84%',
-  'HEARTBEAT OK · wifi · 12s ago',
-  'EVIDENCE SEALED · TAMPER-EVIDENT',
-  'GEOFENCE OK · SAFE ZONE ACTIVE',
-  'SIM UNCHANGED · THEFT MODE ARMED',
-];
 
 export default function LoginPage() {
   const { setCredentials, setConnected } = useStore();
@@ -196,43 +161,12 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-mag-bg text-mag-text relative overflow-hidden">
-      {/* Ambient background */}
       <div className="absolute inset-0 landing-vignette pointer-events-none" />
-      <div className="absolute inset-0 landing-grid opacity-20 pointer-events-none" />
-      <div
-        className="absolute -top-40 left-1/3 w-[600px] h-[400px] rounded-full bg-emerald-500/[0.04] blur-[130px] animate-aurora pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-teal-500/[0.03] blur-[120px] animate-aurora pointer-events-none"
-        style={{ animationDelay: '-6s' }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-40 -left-24 w-[520px] h-[380px] rounded-full bg-cyan-500/[0.03] blur-[130px] animate-aurora pointer-events-none"
-        style={{ animationDelay: '-11s' }}
-        aria-hidden="true"
-      />
-      {/* Floating particles */}
-      {[0, 1, 2, 3, 4].map((i) => (
-        <div
-          key={i}
-          aria-hidden="true"
-          className="absolute w-1 h-1 rounded-full bg-emerald-500/30 animate-float-particle"
-          style={{
-            left: `${8 + i * 20}%`,
-            top: `${20 + (i % 3) * 28}%`,
-            animationDelay: `${i * 1.9}s`,
-          }}
-        />
-      ))}
 
       {/* Split Layout */}
       <div className="relative min-h-screen grid lg:grid-cols-2">
         {/* Left — Brand Showcase */}
         <div className="hidden lg:flex flex-col justify-between p-12 xl:p-16 border-r border-mag-border/50 bg-mag-bg relative overflow-hidden">
-          <div className="grid-floor" aria-hidden="true" />
-
           <div className="relative">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
               <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
@@ -263,150 +197,33 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Live Command-Center Telemetry */}
-          <div className="relative my-10 animate-fade-slide" style={{ animationDelay: '0.15s' }}>
-            <div className="relative rounded-2xl border-mag-border/50 bg-mag-surface shadow-2xl shadow-black/60 overflow-hidden">
-              {/* Window chrome */}{' '}
-              <div className="flex items-center gap-2 px-4 py-3 border-b border-mag-border/50 bg-mag-surface">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F57]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#FEBC2E]" />
-                <span className="w-2.5 h-2.5 rounded-full bg-[#28C840]" />
-                <span className="ml-3 text-[11px] font-mono text-mag-text-muted tracking-widest font-bold">
-                  MAGNEETAR — COMMAND CENTER
+          {/* Real product capture */}
+          <figure className="relative my-10 animate-fade-slide" style={{ animationDelay: '0.15s' }}>
+            <div className="overflow-hidden rounded-xl border border-mag-border/50 bg-mag-landing shadow-elevation-4">
+              <div className="flex items-center gap-2 px-3 py-2 bg-mag-landing-chrome border-b border-mag-border/50">
+                <div className="flex gap-1.5" aria-hidden="true">
+                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
+                </div>
+                <span className="mx-auto px-3 py-0.5 rounded-md bg-mag-surface text-[11px] font-mono text-mag-text-dim">
+                  magneetar.me/dashboard
                 </span>
-                <span className="ml-auto flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-mag-surface border-mag-border">
-                  <Radar size={12} className="text-amber-400" />
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-amber-400">
-                    DEMO
-                  </span>
-                </span>
+                <div className="w-10" aria-hidden="true" />
               </div>
-              {/* Map area */}
-              <div className="relative h-44 overflow-hidden">
-                <div className="absolute inset-0 landing-grid opacity-60" />
-                <div
-                  className="absolute left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent animate-scan-line"
-                  aria-hidden="true"
-                />
-                <div
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-14"
-                  aria-hidden="true"
-                >
-                  <span className="absolute inset-0 rounded-full border border-emerald-400/40 animate-radar-ping" />
-                  <span
-                    className="absolute inset-0 rounded-full border border-emerald-400/25 animate-radar-ping"
-                    style={{ animationDelay: '1.2s' }}
-                  />
-                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-[0_0_16px_rgba(16,185,129,0.8)]" />
-                </div>
-                <svg
-                  className="absolute inset-0 w-full h-full"
-                  viewBox="0 0 400 220"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M40 180 C 120 150, 160 90, 240 110 S 360 60, 380 50"
-                    stroke="url(#route-grad-dk)"
-                    strokeWidth="1.5"
-                    className="dash-flow"
-                  />
-                  <circle cx="40" cy="180" r="3" fill="#10b981" />
-                  <circle cx="380" cy="50" r="3" fill="#6B7280" />
-                  <defs>
-                    <linearGradient id="route-grad-dk" x1="40" y1="180" x2="380" y2="50">
-                      <stop offset="0%" stopColor="#10b981" />
-                      <stop offset="100%" stopColor="#6B7280" />
-                    </linearGradient>
-                  </defs>
-                </svg>
-                <div className="absolute top-3 left-3 px-2.5 py-1.5 rounded-lg bg-mag-bg/80 border-mag-border/50 backdrop-blur-md">
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-mag-text-dim">
-                    6.5244° N, 3.3792° E
-                  </span>
-                </div>
-                <div className="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-lg bg-mag-bg/80 border-mag-border/50 backdrop-blur-md flex items-center gap-1.5">
-                  <MapPin size={12} className="text-mag-text-muted" />
-                  <span className="text-[11px] font-mono font-bold tracking-wider text-mag-text-dim">
-                    12 m · 38 km/h
-                  </span>
-                </div>
-              </div>
-              {/* Readouts */}
-              <div className="grid grid-cols-3 gap-px bg-mag-surface border-t border-mag-border/50">
-                <div className="bg-mag-surface px-4 py-3">
-                  <div className="text-[11px] font-mono text-mag-text-muted tracking-widest font-bold mb-1.5">
-                    THREAT
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]" />
-                    <span className="text-mag-text-dim text-sm font-bold font-mono">SAFE</span>
-                  </div>
-                </div>
-                <div className="bg-mag-surface px-4 py-3">
-                  <div className="text-[11px] font-mono text-mag-text-muted tracking-widest font-bold mb-1.5">
-                    SENTINEL
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-mag-text text-sm font-bold font-mono">12</span>
-                    <div className="flex-1 h-1 rounded-full border-mag-border/50 overflow-hidden">
-                      <div className="bar-sweep h-full rounded-full bg-gradient-to-r from-emerald-500 to-emerald-400" />
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-mag-surface px-4 py-3">
-                  <div className="text-[11px] font-mono text-mag-text-muted tracking-widest font-bold mb-1.5">
-                    EVIDENCE
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Camera size={12} className="text-mag-text-muted" />
-                    <span className="text-mag-text-dim text-sm font-bold font-mono">3 files</span>
-                  </div>
-                </div>
-              </div>
-              {/* Live ticker */}
-              <div className="border-t border-mag-border/50 bg-mag-surface/25 overflow-hidden h-7">
-                <div className="ticker-scroll">
-                  {[0, 1].map((copy) => (
-                    <div key={copy}>
-                      {TICKER_LINES.map((line) => (
-                        <div
-                          key={`${copy}-${line}`}
-                          className="px-4 py-1 text-[11px] font-mono text-mag-text-muted tracking-wider whitespace-nowrap leading-[18px]"
-                        >
-                          <span className="text-emerald-500 mr-1.5">▸</span>
-                          {line}
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <img
+                src="/screenshots/theft-detection.webp"
+                alt="Magneetar command center with theft detection open beside a dark live map"
+                width={1440}
+                height={810}
+                loading="eager"
+                className="block w-full h-auto"
+              />
             </div>
-
-            {/* Floating chips */}
-            <div className="absolute -top-4 -right-3 sm:-right-6 px-3.5 py-2 rounded-xl border-mag-border/50 bg-mag-surface shadow-xl shadow-black/50 animate-float-slow flex items-center gap-2">
-              <span className="relative flex w-2 h-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-                <span className="relative inline-flex rounded-full w-2 h-2 bg-emerald-500" />
-              </span>
-              <span className="text-[11px] font-mono font-bold text-mag-text-dim">
-                Galaxy S24 · Demo device
-              </span>
-            </div>
-            <div
-              className="absolute -bottom-4 -left-3 sm:-left-6 px-3.5 py-2 rounded-xl border-mag-border/50 bg-mag-surface shadow-xl shadow-black/50 animate-float-slow flex items-center gap-2"
-              style={{ animationDelay: '-2.5s' }}
-            >
-              <span className="w-4 h-4 rounded-full bg-emerald-500/[0.1] border border-emerald-500/20 flex items-center justify-center">
-                <Check size={12} className="text-emerald-400" />
-              </span>
-              <span className="text-[11px] font-mono font-bold text-mag-text-dim">
-                Recovery enabled
-              </span>
-            </div>
-          </div>
+            <figcaption className="mt-3 text-center text-[11px] font-mono text-mag-text-muted">
+              Real capture from the shipped dashboard — not a mockup
+            </figcaption>
+          </figure>
         </div>
 
         {/* Right — Form */}

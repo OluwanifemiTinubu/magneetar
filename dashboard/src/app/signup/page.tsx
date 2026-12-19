@@ -109,29 +109,12 @@ export default function SignupPage() {
 
   return (
     <div className="min-h-screen bg-mag-bg text-mag-text relative overflow-hidden">
-      {/* Ambient background */}
       <div className="absolute inset-0 landing-vignette pointer-events-none" />
-      <div className="absolute inset-0 landing-grid opacity-20 pointer-events-none" />
-      <div
-        className="absolute -top-40 left-1/3 w-[600px] h-[400px] rounded-full bg-emerald-500/[0.04] blur-[130px] animate-aurora pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-teal-500/[0.03] blur-[120px] animate-aurora pointer-events-none"
-        style={{ animationDelay: '-6s' }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute -bottom-40 -left-24 w-[520px] h-[380px] rounded-full bg-cyan-500/[0.03] blur-[130px] animate-aurora pointer-events-none"
-        style={{ animationDelay: '-11s' }}
-        aria-hidden="true"
-      />
 
       {/* ─── Split Layout ─────────────────────────────────────────────────── */}
       <div className="relative min-h-screen grid lg:grid-cols-2">
         {/* ─── Left — Brand Showcase ─────────────────────────────────────── */}
         <div className="hidden lg:flex flex-col justify-between p-12 xl:p-16 border-r border-mag-border/50 bg-mag-bg relative overflow-hidden">
-          <div className="grid-floor" aria-hidden="true" />
           <div className="relative">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
               <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
@@ -173,42 +156,33 @@ export default function SignupPage() {
               </div>
             ))}
           </div>
-          {/* Stats strip */}
-          <div
-            className="relative grid grid-cols-3 gap-3 max-w-md animate-fade-slide"
+          {/* Real product capture */}
+          <figure
+            className="relative mt-6 w-full max-w-[420px] animate-fade-slide"
             style={{ animationDelay: '0.2s' }}
           >
-            {' '}
-            {[
-              { value: 'FREE', label: 'to start' },
-              { value: '24/7', label: 'stealth tracking' },
-              { value: '∞', label: 'devices per email' },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-xl border-mag-border bg-mag-surface px-4 py-3"
-              >
-                <div className="text-mag-text text-sm font-bold font-mono tabular-nums">
-                  {stat.value}
+            <div className="overflow-hidden rounded-xl border border-mag-border/50 bg-mag-landing shadow-elevation-4">
+              <div className="flex items-center gap-2 px-3 py-2 bg-mag-landing-chrome border-b border-mag-border/50">
+                <div className="flex gap-1.5" aria-hidden="true">
+                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
                 </div>
-                <div className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider mt-0.5 font-semibold">
-                  {stat.label}
-                </div>
+                <span className="mx-auto px-3 py-0.5 rounded-md bg-mag-surface text-[11px] font-mono text-mag-text-dim">
+                  magneetar.me/dashboard
+                </span>
+                <div className="w-10" aria-hidden="true" />
               </div>
-            ))}
-          </div>{' '}
-          <div
-            className="mt-10 flex items-center gap-3 animate-fade-slide"
-            style={{ animationDelay: '0.25s' }}
-          >
-            <span className="relative flex w-2 h-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-              <span className="relative inline-flex rounded-full w-2 h-2 bg-emerald-500" />
-            </span>
-            <span className="text-[11px] font-mono font-bold tracking-wider text-mag-text-muted">
-              FREE TO START · NO CARD REQUIRED
-            </span>
-          </div>
+              <img
+                src="/screenshots/command-center.webp"
+                alt="Magneetar command center showing a device on a dark live map"
+                width={1440}
+                height={810}
+                loading="lazy"
+                className="block w-full h-auto"
+              />
+            </div>
+          </figure>
         </div>
 
         {/* ─── Right — Form ──────────────────────────────────────────────── */}
