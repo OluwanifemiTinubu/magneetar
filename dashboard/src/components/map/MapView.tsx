@@ -558,6 +558,7 @@ export function MapView() {
   } = useStore();
 
   const mapRef = useRef<any>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const [mapReady, setMapReady] = useState(false);
   const [iconsReady, setIconsReady] = useState(false);
@@ -671,32 +672,31 @@ export function MapView() {
     initIcons().then(() => setIconsReady(true));
   }, []);
 
-  // ROBUST map size invalidation: run on mount, after delay, and on window resize
+  // The sidebar and right panel change the map's width without a window resize.
+  // Watch the container itself so Leaflet never keeps a stale size (cropped map).
   useEffect(() => {
     if (!mapReady) return;
+    const container = containerRef.current;
+    if (!container) return;
 
+    let timer = 0;
     const invalidateMapSize = () => {
-      if (mapRef.current && mapRef.current.invalidateSize) {
-        mapRef.current.invalidateSize();
-      }
+      window.clearTimeout(timer);
+      // Wait for the 300ms width transition to finish. Resizing on every frame
+      // moved the tile grid and left unpainted blocks.
+      timer = window.setTimeout(() => {
+        mapRef.current?.invalidateSize?.({ pan: false });
+      }, 200);
     };
 
-    // Immediate invalidation
-    invalidateMapSize();
-
-    // Delayed invalidation (for flex layout settling)
-    const timers = [
-      setTimeout(invalidateMapSize, 100),
-      setTimeout(invalidateMapSize, 300),
-      setTimeout(invalidateMapSize, 500),
-      setTimeout(invalidateMapSize, 1000),
-    ];
-
-    // Also invalidate on window resize
+    const observer = new ResizeObserver(invalidateMapSize);
+    observer.observe(container);
     window.addEventListener('resize', invalidateMapSize);
+    mapRef.current?.invalidateSize?.({ pan: false });
 
     return () => {
-      timers.forEach(clearTimeout);
+      window.clearTimeout(timer);
+      observer.disconnect();
       window.removeEventListener('resize', invalidateMapSize);
     };
   }, [mapReady]);
@@ -748,7 +748,7 @@ export function MapView() {
   if (!mapReady) return <div className="w-full h-full bg-mag-bg" />;
 
   return (
-    <div className="w-full h-full relative bg-mag-bg">
+    <div ref={containerRef} className="w-full h-full relative bg-mag-bg">
       {mapReady && iconsReady && (
         <MapContainer
           ref={mapRef}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/store/useStore';
 import { getAPI } from '@/lib/api';
@@ -89,18 +89,40 @@ export function Sidebar() {
   } = useStore();
   const isMobile = useIsMobile();
   const sidebarVisible = sidebarOpen;
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [revealTarget, setRevealTarget] = useState<string | null>(null);
 
   // The collapsed rail cannot scroll to a section that is not rendered yet, so
-  // expand first and scroll once it is on screen.
+  // expand first and scroll once it is on screen. Scroll the section list only:
+  // scrollIntoView also moves the page, which hid the masthead and cropped the map.
   const revealSection = useCallback(
     (id: string) => {
       setSidebarOpen(true);
-      requestAnimationFrame(() => {
-        document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      });
+      setRevealTarget(id);
     },
     [setSidebarOpen],
   );
+
+  useEffect(() => {
+    if (!sidebarOpen || !revealTarget) return;
+    const frame = requestAnimationFrame(() => {
+      const content = contentRef.current;
+      const target = document.getElementById(revealTarget);
+      if (!content || !target) return;
+      const contentBox = content.getBoundingClientRect();
+      const targetBox = target.getBoundingClientRect();
+      const offsetTop = targetBox.top - contentBox.top;
+      const offsetBottom = targetBox.bottom - contentBox.top;
+      // Scroll only when the section is actually out of view, and only as far
+      // as needed. This keeps whole cards visible instead of clipping one.
+      let nextTop = content.scrollTop;
+      if (offsetTop < 0) nextTop += offsetTop;
+      else if (offsetBottom > content.clientHeight) nextTop += offsetBottom - content.clientHeight;
+      if (nextTop !== content.scrollTop) content.scrollTo({ top: nextTop, behavior: 'smooth' });
+      setRevealTarget(null);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [sidebarOpen, revealTarget]);
 
   // What the collapsed rail offers. Order mirrors the expanded sidebar so the
   // two views agree about where things are.
@@ -259,7 +281,7 @@ export function Sidebar() {
       )}
       <aside
         className={cn(
-          'bg-mag-landing-side border-r border-mag-border/70 flex flex-col transition-all duration-300 ease-out relative overflow-hidden',
+          'bg-mag-landing-side border-r border-mag-border/70 flex h-full flex-col transition-all duration-300 ease-out relative overflow-hidden',
           isMobile
             ? cn(
                 'fixed top-0 left-0 bottom-0 z-40',
@@ -384,312 +406,325 @@ export function Sidebar() {
                 )}
               </div>
             </div>
-            {/* Hero KPI Card */}
-            {stats && (
-              <div id="sidebar-overview" className="px-3 py-3 border-b border-mag-border shrink-0">
-                <div className="flex items-center gap-1.5 mb-3">
-                  <BarChart3 size={12} className="text-mag-text-muted" />
-                  <span className="text-[11px] font-mono text-mag-text-muted uppercase tracking-[0.15em] font-bold">
-                    Overview
-                  </span>
-                </div>
+            {/* Only this list scrolls, so the masthead and Dashboard button stay put. */}
+            <div
+              ref={contentRef}
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-hide"
+            >
+              {/* Hero KPI Card */}
+              {stats && (
+                <div
+                  id="sidebar-overview"
+                  className="px-3 py-3 border-b border-mag-border shrink-0"
+                >
+                  <div className="flex items-center gap-1.5 mb-3">
+                    <BarChart3 size={12} className="text-mag-text-muted" />
+                    <span className="text-[11px] font-mono text-mag-text-muted uppercase tracking-[0.15em] font-bold">
+                      Overview
+                    </span>
+                  </div>
 
-                {/* Hero metric — neutral surface, status colour only on the
+                  {/* Hero metric — neutral surface, status colour only on the
                     live count and the fill that measures it. */}
-                <div className="rounded-xl border border-mag-border bg-mag-surface/60 p-3 mb-2">
-                  <div className="flex items-end justify-between">
-                    <div>
-                      <div className="font-mono text-3xl font-bold text-mag-text tabular-nums leading-none">
-                        {stats.total_devices}
+                  <div className="rounded-xl border border-mag-border bg-mag-surface/60 p-3 mb-2">
+                    <div className="flex items-end justify-between">
+                      <div>
+                        <div className="font-mono text-3xl font-bold text-mag-text tabular-nums leading-none">
+                          {stats.total_devices}
+                        </div>
+                        <div className="mt-1.5 text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
+                          Device{stats.total_devices !== 1 ? 's' : ''} linked
+                        </div>
                       </div>
-                      <div className="mt-1.5 text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
-                        Device{stats.total_devices !== 1 ? 's' : ''} linked
+                      <div className="text-right">
+                        <div className="flex items-center gap-1.5 justify-end">
+                          <Wifi size={12} className="text-emerald-400" />
+                          <span className="font-mono text-sm font-bold text-emerald-400 tabular-nums">
+                            {stats.active_devices}
+                          </span>
+                        </div>
+                        <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider mt-0.5">
+                          Active
+                        </div>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="flex items-center gap-1.5 justify-end">
-                        <Wifi size={12} className="text-emerald-400" />
-                        <span className="font-mono text-sm font-bold text-emerald-400 tabular-nums">
-                          {stats.active_devices}
-                        </span>
-                      </div>
-                      <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider mt-0.5">
-                        Active
-                      </div>
+                    <div className="mt-3 h-1 rounded-full bg-mag-surface-raised overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                        style={{
+                          width: `${stats.total_devices ? Math.min((stats.active_devices / stats.total_devices) * 100, 100) : 0}%`,
+                        }}
+                      />
                     </div>
                   </div>
-                  <div className="mt-3 h-1 rounded-full bg-mag-surface-raised overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-emerald-500 transition-all duration-500"
-                      style={{
-                        width: `${stats.total_devices ? Math.min((stats.active_devices / stats.total_devices) * 100, 100) : 0}%`,
-                      }}
-                    />
-                  </div>
-                </div>
 
-                {/* Secondary metrics */}
-                <div className="grid grid-cols-2 gap-1.5">
-                  <div className="bg-mag-surface border-mag-border rounded-xl p-2 text-center">
-                    <div className="font-mono text-sm font-bold text-mag-text tabular-nums">
-                      {stats.total_locations}
+                  {/* Secondary metrics */}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <div className="bg-mag-surface border-mag-border rounded-xl p-2 text-center">
+                      <div className="font-mono text-sm font-bold text-mag-text tabular-nums">
+                        {stats.total_locations}
+                      </div>
+                      <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
+                        Locations
+                      </div>
                     </div>
-                    <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
-                      Locations
-                    </div>
-                  </div>
-                  <div
-                    className={cn(
-                      'rounded-xl p-2 text-center border',
-                      stats.stolen_devices > 0
-                        ? 'bg-red-500/[0.06] border-red-500/15'
-                        : 'bg-mag-surface border-mag-border',
-                    )}
-                  >
                     <div
                       className={cn(
-                        'font-mono text-sm font-bold tabular-nums',
-                        stats.stolen_devices > 0 ? 'text-red-400' : 'text-mag-text',
+                        'rounded-xl p-2 text-center border',
+                        stats.stolen_devices > 0
+                          ? 'bg-red-500/[0.06] border-red-500/15'
+                          : 'bg-mag-surface border-mag-border',
                       )}
                     >
-                      {stats.stolen_devices}
-                    </div>
-                    <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
-                      Stolen
+                      <div
+                        className={cn(
+                          'font-mono text-sm font-bold tabular-nums',
+                          stats.stolen_devices > 0 ? 'text-red-400' : 'text-mag-text',
+                        )}
+                      >
+                        {stats.stolen_devices}
+                      </div>
+                      <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
+                        Stolen
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            )}
-            {/* Circles Section */}
-            <div id="sidebar-circles" className="px-3 py-2 border-b border-mag-border shrink-0">
-              <div className="flex items-center gap-2 mb-2">
-                <CirclesMark className="text-mag-text-muted" />
-                <span className="text-[11px] font-mono text-mag-text-2 uppercase tracking-[0.2em] font-bold">
-                  Circles
-                </span>
-                <span className="ml-auto text-[11px] font-mono text-mag-text-3 font-bold tabular-nums">
-                  {circles.length}
-                </span>
-              </div>
-              {circles.length === 0 ? (
-                <div className="text-[11px] font-mono text-mag-text-muted mb-2">No circles yet</div>
-              ) : (
-                <div className="space-y-1 mb-2">
-                  {circles.slice(0, 3).map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-mag-surface border-mag-border"
-                    >
-                      <div className="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                        <span className="text-[11px] font-mono font-bold text-emerald-400">
-                          {c.name?.[0]?.toUpperCase() || 'C'}
-                        </span>
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-[11px] font-mono font-bold text-mag-text-dim truncate">
-                          {c.name}
-                        </div>
-                        <div className="text-[11px] font-mono text-mag-text-muted">
-                          {c.member_count || 0} members
-                        </div>
-                      </div>
-                      {c.my_role === 'admin' && (
-                        <span className="text-[11px] font-mono font-bold text-emerald-400">
-                          ADMIN
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
               )}
-              <div className="flex gap-1">
-                <button
-                  onClick={() => {
-                    setShowCircleModal('create');
-                    setCircleError('');
-                  }}
-                  className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/15 hover:border-emerald-500/30 transition-all"
-                >
-                  + Create
-                </button>
-                <button
-                  onClick={() => {
-                    setShowCircleModal('join');
-                    setCircleError('');
-                  }}
-                  className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text hover:bg-mag-primary/15 border border-mag-primary/30 hover:border-mag-primary-bright/50 transition-colors"
-                >
-                  Join
-                </button>
+              {/* Circles Section */}
+              <div id="sidebar-circles" className="px-3 py-2 border-b border-mag-border shrink-0">
+                <div className="flex items-center gap-2 mb-2">
+                  <CirclesMark className="text-mag-text-muted" />
+                  <span className="text-[11px] font-mono text-mag-text-2 uppercase tracking-[0.2em] font-bold">
+                    Circles
+                  </span>
+                  <span className="ml-auto text-[11px] font-mono text-mag-text-3 font-bold tabular-nums">
+                    {circles.length}
+                  </span>
+                </div>
+                {circles.length === 0 ? (
+                  <div className="text-[11px] font-mono text-mag-text-muted mb-2">
+                    No circles yet
+                  </div>
+                ) : (
+                  <div className="space-y-1 mb-2">
+                    {circles.slice(0, 3).map((c) => (
+                      <div
+                        key={c.id}
+                        className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-mag-surface border-mag-border"
+                      >
+                        <div className="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                          <span className="text-[11px] font-mono font-bold text-emerald-400">
+                            {c.name?.[0]?.toUpperCase() || 'C'}
+                          </span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-[11px] font-mono font-bold text-mag-text-dim truncate">
+                            {c.name}
+                          </div>
+                          <div className="text-[11px] font-mono text-mag-text-muted">
+                            {c.member_count || 0} members
+                          </div>
+                        </div>
+                        {c.my_role === 'admin' && (
+                          <span className="text-[11px] font-mono font-bold text-emerald-400">
+                            ADMIN
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => {
+                      setShowCircleModal('create');
+                      setCircleError('');
+                    }}
+                    className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/15 hover:border-emerald-500/30 transition-all"
+                  >
+                    + Create
+                  </button>
+                  <button
+                    onClick={() => {
+                      setShowCircleModal('join');
+                      setCircleError('');
+                    }}
+                    className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text hover:bg-mag-primary/15 border border-mag-primary/30 hover:border-mag-primary-bright/50 transition-colors"
+                  >
+                    Join
+                  </button>
+                </div>
               </div>
-            </div>
-            {/* Devices Section Header */}
-            <div id="sidebar-devices" className="px-4 py-2.5 border-b border-mag-border shrink-0">
-              <div className="flex items-center gap-2">
-                <Smartphone size={12} className="text-mag-text-muted" />
-                <span className="text-[11px] font-mono text-mag-text-2 uppercase tracking-[0.2em] font-bold">
-                  Devices
-                </span>
-                {/* The plain device count used to appear here, in the Overview card
+              {/* Devices Section Header */}
+              <div id="sidebar-devices" className="px-4 py-2.5 border-b border-mag-border shrink-0">
+                <div className="flex items-center gap-2">
+                  <Smartphone size={12} className="text-mag-text-muted" />
+                  <span className="text-[11px] font-mono text-mag-text-2 uppercase tracking-[0.2em] font-bold">
+                    Devices
+                  </span>
+                  {/* The plain device count used to appear here, in the Overview card
                   (DEVICES LINKED / ACTIVE) and again in the footer (N online / N
                   offline) — one fact stated three times. The Overview keeps it;
                   only the archived figure is unique at this point in the list. */}
-                {archivedDevices.length > 0 && (
-                  <span className="ml-auto text-[11px] font-mono font-bold tabular-nums text-amber-400">
-                    {archivedDevices.length} archived
-                  </span>
-                )}
-                <button
-                  onClick={() => setShowClaimModal(true)}
-                  title="Link a device"
-                  aria-label="Link a device"
-                  className="flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/15 hover:border-emerald-500/30 transition-all"
-                >
-                  <Link2 size={12} />
-                  Link
-                </button>
+                  {archivedDevices.length > 0 && (
+                    <span className="ml-auto text-[11px] font-mono font-bold tabular-nums text-amber-400">
+                      {archivedDevices.length} archived
+                    </span>
+                  )}
+                  <button
+                    onClick={() => setShowClaimModal(true)}
+                    title="Link a device"
+                    aria-label="Link a device"
+                    className="flex items-center gap-1 px-1.5 py-1 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/15 hover:border-emerald-500/30 transition-all"
+                  >
+                    <Link2 size={12} />
+                    Link
+                  </button>
+                </div>
               </div>
-            </div>
-            {/* Device List */}
-            <div className="flex-1 overflow-y-auto overscroll-contain">
-              {!isConnected ? (
-                <SidebarSkeleton />
-              ) : devices.length === 0 ? (
-                <div className="p-6 text-center">
-                  <Smartphone size={20} className="mx-auto text-mag-text-muted mb-3" />
-                  {/* This branch only renders when isConnected is true, so the old
+              {/* Device List */}
+              <div>
+                {!isConnected ? (
+                  <SidebarSkeleton />
+                ) : devices.length === 0 ? (
+                  <div className="p-6 text-center">
+                    <Smartphone size={20} className="mx-auto text-mag-text-muted mb-3" />
+                    {/* This branch only renders when isConnected is true, so the old
                     "Connect to server first." told a connected user to do the one
                     thing they had already done. Say what is actually left to do. */}
-                  <div className="text-mag-text-dim text-sm font-bold">No devices linked yet.</div>
-                  <div className="text-mag-text-muted text-[11px] font-mono mt-1">
-                    Install the app on a phone and link it to see it here.
+                    <div className="text-mag-text-dim text-sm font-bold">
+                      No devices linked yet.
+                    </div>
+                    <div className="text-mag-text-muted text-[11px] font-mono mt-1">
+                      Install the app on a phone and link it to see it here.
+                    </div>
                   </div>
-                </div>
-              ) : (
-                [...activeDevices, ...archivedDevices]
-                  .sort((a, b) => {
-                    // Exception-first: stolen > high risk > elevated > safe
-                    const scoreA = a.is_stolen ? 1000 : a.waari_score;
-                    const scoreB = b.is_stolen ? 1000 : b.waari_score;
-                    return scoreB - scoreA;
-                  })
-                  .map((device) => {
-                    const archived = !!device.archived_at;
-                    const online = isOnline(device.last_seen);
-                    const signal = getSignalLevel(device.last_seen);
-                    const scoreColor =
-                      device.is_stolen || device.waari_score >= 70
-                        ? 'bg-red-500'
-                        : device.waari_score >= 40
-                          ? 'bg-amber-500'
-                          : 'bg-emerald-500';
-                    const scoreText = device.is_stolen
-                      ? 'text-red-400 bg-red-500/10 border border-red-500/20'
-                      : device.waari_score >= 70
+                ) : (
+                  [...activeDevices, ...archivedDevices]
+                    .sort((a, b) => {
+                      // Exception-first: stolen > high risk > elevated > safe
+                      const scoreA = a.is_stolen ? 1000 : a.waari_score;
+                      const scoreB = b.is_stolen ? 1000 : b.waari_score;
+                      return scoreB - scoreA;
+                    })
+                    .map((device) => {
+                      const archived = !!device.archived_at;
+                      const online = isOnline(device.last_seen);
+                      const signal = getSignalLevel(device.last_seen);
+                      const scoreColor =
+                        device.is_stolen || device.waari_score >= 70
+                          ? 'bg-red-500'
+                          : device.waari_score >= 40
+                            ? 'bg-amber-500'
+                            : 'bg-emerald-500';
+                      const scoreText = device.is_stolen
                         ? 'text-red-400 bg-red-500/10 border border-red-500/20'
-                        : device.waari_score >= 40
-                          ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20'
-                          : 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20';
+                        : device.waari_score >= 70
+                          ? 'text-red-400 bg-red-500/10 border border-red-500/20'
+                          : device.waari_score >= 40
+                            ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20'
+                            : 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20';
 
-                    return (
-                      <button
-                        key={device.id}
-                        onClick={() => selectDevice(device.id)}
-                        className={cn(
-                          'w-full text-left px-4 py-3.5 border-b mag-hairline transition-colors duration-200',
-                          'hover:bg-mag-surface-raised/70 group',
-                          selectedDeviceId === device.id
-                            ? 'bg-mag-surface-raised border-l-2 border-l-mag-primary-bright'
-                            : 'border-l-2 border-l-transparent',
-                          archived && 'opacity-45 hover:opacity-70',
-                        )}
-                      >
-                        {/* Top row: Name + Status */}
-                        <div className="flex items-center justify-between mb-1.5">
-                          <span className="text-[13px] font-bold text-mag-text truncate group-hover:text-mag-text transition-colors max-w-[65%]">
-                            {deviceDisplayName(device)}
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            {archived && (
-                              <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-500/15 text-amber-400 bg-amber-500/[0.06] shrink-0">
-                                Archived
-                              </span>
-                            )}
-                            {!device.is_owner && device.access_role && (
+                      return (
+                        <button
+                          key={device.id}
+                          onClick={() => selectDevice(device.id)}
+                          className={cn(
+                            'w-full text-left px-4 py-3.5 border-b mag-hairline transition-colors duration-200',
+                            'hover:bg-mag-surface-raised/70 group',
+                            selectedDeviceId === device.id
+                              ? 'bg-mag-surface-raised border-l-2 border-l-mag-primary-bright'
+                              : 'border-l-2 border-l-transparent',
+                            archived && 'opacity-45 hover:opacity-70',
+                          )}
+                        >
+                          {/* Top row: Name + Status */}
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-[13px] font-bold text-mag-text truncate group-hover:text-mag-text transition-colors max-w-[65%]">
+                              {deviceDisplayName(device)}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              {archived && (
+                                <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border border-amber-500/15 text-amber-400 bg-amber-500/[0.06] shrink-0">
+                                  Archived
+                                </span>
+                              )}
+                              {!device.is_owner && device.access_role && (
+                                <span
+                                  className={cn(
+                                    'text-[11px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0',
+                                    device.access_role === 'admin'
+                                      ? 'border-emerald-500/25 text-emerald-400 bg-emerald-500/[0.08]'
+                                      : device.access_role === 'viewer'
+                                        ? 'border-blue-500/25 text-blue-400 bg-blue-500/[0.08]'
+                                        : 'border-mag-border text-mag-text-muted bg-mag-surface-raised',
+                                  )}
+                                  title={`Shared access — ${device.access_role} role`}
+                                >
+                                  {device.access_role === 'admin'
+                                    ? 'ADMIN'
+                                    : device.access_role === 'viewer'
+                                      ? 'VIEW'
+                                      : 'STATUS'}
+                                </span>
+                              )}
+                              <StatusIndicator
+                                isOnline={online}
+                                signal={signal}
+                                className="scale-[0.7] origin-right -mr-1"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Middle row: Device ID + Online status */}
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <span className="font-mono text-[11px] text-mag-text-muted truncate font-bold">
+                              {device.id}
+                            </span>
+                            <span className="flex items-center gap-1">
                               <span
                                 className={cn(
-                                  'text-[11px] font-mono font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0',
-                                  device.access_role === 'admin'
-                                    ? 'border-emerald-500/25 text-emerald-400 bg-emerald-500/[0.08]'
-                                    : device.access_role === 'viewer'
-                                      ? 'border-blue-500/25 text-blue-400 bg-blue-500/[0.08]'
-                                      : 'border-mag-border text-mag-text-muted bg-mag-surface-raised',
+                                  'w-1.5 h-1.5 rounded-full',
+                                  online
+                                    ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
+                                    : 'bg-mag-surface-raised',
                                 )}
-                                title={`Shared access — ${device.access_role} role`}
-                              >
-                                {device.access_role === 'admin'
-                                  ? 'ADMIN'
-                                  : device.access_role === 'viewer'
-                                    ? 'VIEW'
-                                    : 'STATUS'}
+                              />
+                              <span className="font-mono text-[11px] text-mag-text-muted font-bold">
+                                {relativeTime(device.last_seen)}
                               </span>
-                            )}
-                            <StatusIndicator
-                              isOnline={online}
-                              signal={signal}
-                              className="scale-[0.7] origin-right -mr-1"
-                            />
+                            </span>
                           </div>
-                        </div>
 
-                        {/* Middle row: Device ID + Online status */}
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className="font-mono text-[11px] text-mag-text-muted truncate font-bold">
-                            {device.id}
-                          </span>
-                          <span className="flex items-center gap-1">
+                          {/* Bottom row: Waari score + Progress bar */}
+                          <div className="flex items-center gap-2">
                             <span
                               className={cn(
-                                'w-1.5 h-1.5 rounded-full',
-                                online
-                                  ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
-                                  : 'bg-mag-surface-raised',
+                                'text-[11px] font-mono font-bold uppercase px-2 py-0.5 rounded-lg',
+                                scoreText,
                               )}
-                            />
-                            <span className="font-mono text-[11px] text-mag-text-muted font-bold">
-                              {relativeTime(device.last_seen)}
+                            >
+                              {device.is_stolen ? 'STOLEN' : waariLevel(device.waari_score)}
                             </span>
-                          </span>
-                        </div>
-
-                        {/* Bottom row: Waari score + Progress bar */}
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={cn(
-                              'text-[11px] font-mono font-bold uppercase px-2 py-0.5 rounded-lg',
-                              scoreText,
-                            )}
-                          >
-                            {device.is_stolen ? 'STOLEN' : waariLevel(device.waari_score)}
-                          </span>
-                          <span className="text-[11px] font-mono font-bold text-white/70 tabular-nums">
-                            {device.waari_score}
-                          </span>
-                          <div className="flex-1 h-1 rounded-full bg-mag-border overflow-hidden">
-                            <div
-                              className={cn(
-                                'h-full rounded-full transition-all duration-500',
-                                scoreColor,
-                              )}
-                              style={{ width: `${Math.min(device.waari_score, 100)}%` }}
-                            />
+                            <span className="text-[11px] font-mono font-bold text-white/70 tabular-nums">
+                              {device.waari_score}
+                            </span>
+                            <div className="flex-1 h-1 rounded-full bg-mag-border overflow-hidden">
+                              <div
+                                className={cn(
+                                  'h-full rounded-full transition-all duration-500',
+                                  scoreColor,
+                                )}
+                                style={{ width: `${Math.min(device.waari_score, 100)}%` }}
+                              />
+                            </div>
                           </div>
-                        </div>
-                      </button>
-                    );
-                  })
-              )}
+                        </button>
+                      );
+                    })
+                )}
+              </div>
             </div>
             {/* Sidebar Footer */}
             <div className="px-4 py-2.5 border-t mag-hairline flex items-center justify-between shrink-0">
