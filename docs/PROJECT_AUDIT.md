@@ -1,3 +1,9 @@
+> **SUPERSEDED — historical snapshot (August 23, 2026). Do not follow as current state.**
+> Several files and features listed here were later removed or changed. See `docs/PROJECT_STATUS.md` for the current state.
+>
+> **Revenue/monetization sections are historical and no longer apply.** Magneetar
+> is free software under AGPL-3.0; there are no subscriptions, paid tiers, or bounty fees.
+
 # Magneetar Project Audit — August 23, 2026
 
 ## Executive Summary
@@ -225,7 +231,9 @@ Magneetar is a **production-ready** phone safety platform built for Nigeria/Afri
 
 ---
 
-## Revenue Readiness
+## Revenue Readiness (historical — no longer applies)
+
+> Magneetar is non-monetized under AGPL-3.0. This table is kept for history only.
 
 | Stream | Status | Revenue Potential |
 |--------|--------|-------------------|

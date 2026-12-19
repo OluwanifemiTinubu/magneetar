@@ -24,7 +24,6 @@ import org.json.JSONObject
  * - geofence_exit: Device exited a monitored zone
  * - sos_alert: Emergency SOS activated
  * - theft_detected: Theft behavior detected
- * - bounty_nearby: A recovery bounty is active nearby
  */
 class AnomalyNotificationService : FirebaseMessagingService() {
 
@@ -32,7 +31,6 @@ class AnomalyNotificationService : FirebaseMessagingService() {
         private const val TAG = "AnomalyNotifService"
         private const val CHANNEL_ANOMALY = "anomaly_alerts"
         private const val CHANNEL_SOS = "sos_alerts"
-        private const val CHANNEL_BOUNTY = "bounty_alerts"
         private const val CHANNEL_GEOFENCE = "geofence_alerts"
     }
 
@@ -67,9 +65,6 @@ class AnomalyNotificationService : FirebaseMessagingService() {
 
             // Theft detection
             "theft_detected" -> handleTheftAlert(data)
-
-            // Bounty alerts
-            "bounty_nearby" -> handleBountyAlert(data)
 
             // System notifications
             "shutdown" -> handleShutdownAlert(data)
@@ -187,31 +182,6 @@ class AnomalyNotificationService : FirebaseMessagingService() {
         )
     }
 
-    private fun handleBountyAlert(data: Map<String, String>) {
-        val amount = data["amount"] ?: "₦0"
-        val deviceName = data["device_name"] ?: "Unknown Device"
-        val bountyId = data["bounty_id"] ?: ""
-
-        val notificationTitle = "💰 Bounty Nearby: $amount"
-        val notificationBody = "A reward is offered for finding $deviceName"
-
-        val intent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("navigate_to", "bounties")
-            putExtra("bounty_id", bountyId)
-        }
-
-        showNotification(
-            channelId = CHANNEL_BOUNTY,
-            notificationId = System.currentTimeMillis().toInt(),
-            title = notificationTitle,
-            body = notificationBody,
-            intent = intent,
-            priority = NotificationCompat.PRIORITY_HIGH,
-            autoCancel = true,
-        )
-    }
-
     private fun handleShutdownAlert(data: Map<String, String>) {
         val message = data["message"] ?: "Server is shutting down"
 
@@ -289,13 +259,6 @@ class AnomalyNotificationService : FirebaseMessagingService() {
                     description = "Emergency SOS alerts from family/coworkers"
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0, 500, 200, 500, 200, 500)
-                },
-                NotificationChannel(
-                    CHANNEL_BOUNTY,
-                    "Bounty Alerts",
-                    NotificationManager.IMPORTANCE_HIGH,
-                ).apply {
-                    description = "Nearby recovery bounty notifications"
                 },
                 NotificationChannel(
                     CHANNEL_GEOFENCE,

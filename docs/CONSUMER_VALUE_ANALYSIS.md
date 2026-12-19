@@ -1,3 +1,7 @@
+> **SUPERSEDED — historical analysis. Do not follow as current state.**
+> Magneetar is free software under AGPL-3.0 and is not monetized. Pricing, revenue
+> projections, and paid features below are historical and no longer apply.
+
 # Consumer Value Analysis: What Will Make People Pay
 
 ## The Core Question
