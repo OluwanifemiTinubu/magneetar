@@ -51,7 +51,7 @@ describe('Landing Page', () => {
     // Hero
     expect(screen.getAllByText(/Protect/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/close/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Galaxy S24 · Active').length).toBeGreaterThan(0);
+    expect(screen.getByAltText(/The Magneetar command center/i)).toBeInTheDocument();
     expect(screen.getAllByText('Free software · AGPL-3.0 · No paid tiers').length).toBeGreaterThan(
       0,
     );

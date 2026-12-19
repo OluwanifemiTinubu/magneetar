@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { cn } from '@/lib/utils';
 import { MapPin, Clock, Download, Filter, Layers } from 'lucide-react';
-import { BASEMAP, DARK_TILE_CLASS } from '@/lib/mapTiles';
+import { BASEMAP } from '@/lib/mapTiles';
 
 // Dynamic imports for SSR safety
 const MapContainer = dynamic(() => import('react-leaflet').then((m) => m.MapContainer), {
@@ -263,8 +263,10 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
           attribution={BASEMAP.attribution}
           maxNativeZoom={BASEMAP.maxNativeZoom}
           maxZoom={21}
-          className={BASEMAP.darken ? DARK_TILE_CLASS : undefined}
         />
+        {BASEMAP.labelsUrl && (
+          <TileLayer url={BASEMAP.labelsUrl} maxNativeZoom={BASEMAP.maxNativeZoom} maxZoom={21} />
+        )}
 
         {/* Trail */}
         {showTrail && sortedLocations.length > 1 && (

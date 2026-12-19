@@ -16,9 +16,9 @@ const SCREENSHOTS = [
   {
     id: 'dashboard',
     label: 'Command Center',
-    description: 'Full-screen map with device tracking, floating actions, and device drawer',
+    description: 'Full-screen dark map with the device sidebar, live status, and trail history',
     src: '/screenshots/command-center.webp',
-    alt: 'Magneetar dashboard: full-screen map tracking a device, with the device drawer open',
+    alt: 'Magneetar dashboard: full-screen dark map tracking a device, with the device sidebar open',
   },
   {
     id: 'waari',
@@ -30,9 +30,9 @@ const SCREENSHOTS = [
   {
     id: 'evidence',
     label: 'Evidence Capture',
-    description: 'Tamper-evident photos and audio you can take to the police',
+    description: 'One-click recovery dossier with a tamper-evident integrity chain',
     src: '/screenshots/evidence-capture.webp',
-    alt: 'Magneetar dashboard: evidence panel listing captured photos and audio with hashes',
+    alt: 'Magneetar dashboard: evidence locker showing a case ID, item counts, and integrity chain',
   },
   {
     id: 'commands',
@@ -51,9 +51,9 @@ function ScreenshotFrame({ src, alt }: { src: string; alt: string }) {
       {/* Window chrome — deliberately plain, no fake controls */}
       <div className="flex items-center gap-2 px-3 py-2 bg-mag-landing-chrome border-b border-mag-border/50">
         <div className="flex gap-1.5" aria-hidden="true">
-          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-mag-text-muted" />
-          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-mag-text-muted" />
-          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-mag-text-muted" />
+          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
+          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
         </div>
         <span className="mx-auto px-3 py-0.5 rounded-md bg-mag-surface text-[11px] font-mono text-mag-text-dim">
           magneetar.me/dashboard
