@@ -682,18 +682,6 @@ class MagneetarAPI {
   async getSafeRoute(_sLat: number, _sLng: number, _eLat: number, _eLng: number): Promise<any> {
     return { waypoints: [] };
   }
-  async createBounty(_data: any): Promise<any> {
-    return {};
-  }
-  async getActiveBounties(_lat: number, _lng: number): Promise<any> {
-    return { bounties: [] };
-  }
-  async claimBounty(_data: any): Promise<any> {
-    return {};
-  }
-  async getMyBounties(): Promise<any> {
-    return { bounties: [] };
-  }
   async createTicket(_data: any): Promise<any> {
     return {};
   }

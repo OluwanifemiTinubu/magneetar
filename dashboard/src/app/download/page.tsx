@@ -133,7 +133,7 @@ const INSTALL_FAQ = [
   },
   {
     q: 'Android says “App not installed”',
-    a: "The downloaded file is fine (it's checksum-verified on this page) — the phone is refusing to install over a previous Magneetar, and Magneetar protects itself from removal, so an old install can linger invisibly. Remove it properly, in order: (1) Settings → Security → Device admin apps → Magneetar → Deactivate. (2) Settings → Accessibility → turn OFF “System Update Protection”. (3) Now Settings → Apps → Magneetar → Uninstall. If the app still won't uninstall or you can't find it, use a PC with adb: adb uninstall com.magneetar.app, then adb install <downloaded.apk> — adb prints the exact reason if anything else is wrong. Also pause Play Protect (and Samsung's separate “App security”) during install, and make sure the file is the full 7.5 MB (compare SHA-256 below).",
+    a: "The downloaded file is fine (it's checksum-verified on this page) — the phone is refusing to install over a previous Magneetar, and Magneetar protects itself from removal, so an old install can linger invisibly. Remove it properly, in order: (1) Settings → Security → Device admin apps → Magneetar → Deactivate. (2) Settings → Accessibility → turn OFF “System Update Protection”. (3) Now Settings → Apps → Magneetar → Uninstall. If the app still won't uninstall or you can't find it, use a PC with adb: adb uninstall com.magneetar.app, then adb install <downloaded.apk> — adb prints the exact reason if anything else is wrong. Also pause Play Protect (and Samsung's separate “App security”) during install, and make sure the file is the full 9.3 MB (compare SHA-256 below).",
   },
   {
     q: 'How does SMS relay work?',
