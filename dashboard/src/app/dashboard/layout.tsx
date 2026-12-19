@@ -110,10 +110,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <ToastProvider>
         <div className="h-screen flex overflow-hidden bg-mag-bg">
           <div className="fixed inset-0 mag-grid-bg opacity-[0.02] pointer-events-none z-0" />
-          <div className="hidden md:block">
+          <div className="hidden md:block h-full min-h-0 shrink-0">
             <Sidebar />
           </div>
-          <main className="flex-1 overflow-hidden relative z-10">{children}</main>
+          <main className="flex-1 min-w-0 overflow-hidden relative z-10">{children}</main>
           <KeyboardShortcutsHelp />
           <PwaInstallPrompt />
           {showOnboarding && (
