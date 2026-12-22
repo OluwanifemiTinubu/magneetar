@@ -26,6 +26,7 @@ import {
   UserPlus,
   UserMinus,
   ShieldCheck,
+  ArrowRightLeft,
 } from 'lucide-react';
 import {
   MagInput,
@@ -100,6 +101,10 @@ export function DevicePanel() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
+  const [showTransfer, setShowTransfer] = useState(false);
+  const [transferCode, setTransferCode] = useState('');
+  const [transferSaving, setTransferSaving] = useState(false);
+  const [transferError, setTransferError] = useState('');
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [nameSaving, setNameSaving] = useState(false);
@@ -220,6 +225,20 @@ export function DevicePanel() {
       setDeleteError(e.message || 'Failed to delete device');
     } finally {
       setDeleting(false);
+    }
+  };
+
+  const createTransferCode = async () => {
+    if (!device || transferSaving) return;
+    setTransferSaving(true);
+    setTransferError('');
+    try {
+      const res = await getAPI().createTransferCode(device.id);
+      setTransferCode(res.code);
+    } catch (e: any) {
+      setTransferError(e.message || 'Failed to create transfer code');
+    } finally {
+      setTransferSaving(false);
     }
   };
 
@@ -794,6 +813,71 @@ export function DevicePanel() {
                 {smsSaving ? 'SAVING...' : smsSaved ? 'SAVED ✓' : 'Save SMS Settings'}
               </MagButton>
               {smsError && <div className="text-[11px] font-mono text-red-400">{smsError}</div>}
+            </div>
+          )}
+        </MagPanel>
+      )}
+
+      {/* Transfer Device — move this phone to another account */}
+      {isOwner && (
+        <MagPanel>
+          {!showTransfer ? (
+            <MagButton
+              variant="ghost"
+              onClick={() => {
+                setShowTransfer(true);
+                setTransferCode('');
+                setTransferError('');
+              }}
+              startIcon={<ArrowRightLeft size={14} />}
+            >
+              Transfer Device to Another Account
+            </MagButton>
+          ) : (
+            <div className="space-y-3">
+              <div className="text-xs font-mono text-mag-text-2">
+                Move this phone to the account that is signed in on the phone. Create a code here,
+                then open Magneetar on the phone, tap “Move this phone”, and enter the code. The
+                code works once and expires after 15 minutes.
+              </div>
+              <div className="flex gap-2">
+                <MagButton
+                  variant="primary"
+                  onClick={createTransferCode}
+                  disabled={transferSaving}
+                  startIcon={<ArrowRightLeft size={12} />}
+                >
+                  {transferSaving
+                    ? 'CREATING...'
+                    : transferCode
+                      ? 'New Code'
+                      : 'Create Transfer Code'}
+                </MagButton>
+                <MagButton
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setShowTransfer(false);
+                    setTransferCode('');
+                    setTransferError('');
+                  }}
+                >
+                  Close
+                </MagButton>
+              </div>
+              {transferCode && (
+                <div className="rounded border border-mag-border bg-mag-surface-2 px-4 py-3">
+                  <div className="text-[10px] font-mono uppercase tracking-wider text-mag-text-3">
+                    Transfer code
+                  </div>
+                  <div className="mt-1 text-2xl font-mono font-bold tracking-[0.3em] text-mag-text-1">
+                    {transferCode}
+                  </div>
+                </div>
+              )}
+              {transferError && (
+                <div className="text-[11px] font-mono text-red-400">{transferError}</div>
+              )}
             </div>
           )}
         </MagPanel>

@@ -113,6 +113,14 @@ class PostgresDatabase:
 
                     CREATE INDEX IF NOT EXISTS idx_devices_key_hash ON devices(device_key_hash);
 
+                    CREATE TABLE IF NOT EXISTS device_transfer_codes (
+                        device_id TEXT PRIMARY KEY,
+                        code_hash TEXT NOT NULL,
+                        created_by TEXT NOT NULL,
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        expires_at TIMESTAMPTZ NOT NULL
+                    );
+
                     CREATE TABLE IF NOT EXISTS locations (
                         id BIGSERIAL PRIMARY KEY,
                         device_id TEXT NOT NULL REFERENCES devices(id),

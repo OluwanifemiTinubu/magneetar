@@ -103,4 +103,15 @@
     <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="loading">Loading…</string>
     <string name="retry">Retry</string>
+    <string name="cd_back">Back</string>
+
+    <!-- Device transfer (move a phone to this account) -->
+    <string name="transfer_title">Move this phone to your account</string>
+    <string name="transfer_body">This phone is linked to another account. Sign in to that account on the dashboard, open the phone, tap Transfer device, and copy the 6-character code. The code works for 15 minutes.</string>
+    <string name="transfer_code_label">Transfer code</string>
+    <string name="transfer_code_hint">ABC123</string>
+    <string name="transfer_button">Move this phone</string>
+    <string name="transfer_link">This phone is linked to another account — tap to transfer it</string>
+    <string name="transfer_success">Phone moved to your account</string>
+    <string name="transfer_failed">Could not move the phone. Check the code and try again.</string>
 </resources>

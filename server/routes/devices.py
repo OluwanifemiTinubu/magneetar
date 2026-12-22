@@ -5,6 +5,7 @@ All endpoints for device communication (registration, location, media, commands,
 
 import base64
 import hashlib
+import hmac
 import json
 import re
 import sqlite3
@@ -47,6 +48,7 @@ from models import (
     CommandAck,
     DeviceClaimRequest,
     DeviceRegistration,
+    DeviceTransferRequest,
     DuressReport,
     HeartbeatPacket,
     LocationReport,
@@ -401,6 +403,82 @@ async def claim_device(
     log_audit("device_claimed", actor=user_id, details=f"Device: {device['id']}")
 
     return {"status": "ok", "device_id": device["id"], "owner_id": user_id}
+
+
+@router.post("/api/device/transfer")
+async def transfer_device(
+    req: DeviceTransferRequest,
+    db: sqlite3.Connection = Depends(get_db),
+    user_id: str = Depends(get_current_user),
+    x_device_key: Optional[str] = Header(None),
+):
+    """Move a device to the signed-in account with an owner-issued code.
+
+    Used when a phone is reinstalled under a new account, or when a
+    second-hand phone still points at the seller's account. The caller must
+    hold the phone (x-device-key) and be signed in (user token). The code
+    comes from the current owner's dashboard and expires after 15 minutes.
+    """
+    if user_id == "api_key_user":
+        raise HTTPException(status_code=401, detail="User authentication required")
+
+    if not _user_exists(db, user_id):
+        raise HTTPException(status_code=401, detail="Account no longer exists")
+
+    device = db.execute("SELECT id, owner_id, device_key_hash FROM devices WHERE id=?", (req.device_id,)).fetchone()
+    if device is None:
+        raise HTTPException(status_code=404, detail="Device not found")
+
+    # Possession proof: only the phone itself knows its device key. A stolen
+    # code alone must never move a phone to another account.
+    stored_key_hash = device["device_key_hash"]
+    if not x_device_key or not stored_key_hash:
+        raise HTTPException(status_code=403, detail="Device key required")
+    if not hmac.compare_digest(hash_device_key(x_device_key), stored_key_hash):
+        raise HTTPException(status_code=403, detail="Device key does not match this device")
+
+    row = db.execute(
+        "SELECT code_hash, expires_at FROM device_transfer_codes WHERE device_id=?",
+        (device["id"],),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=400, detail="No transfer code for this device — create one in the dashboard")
+
+    try:
+        expires_at = datetime.fromisoformat(row["expires_at"])
+    except (TypeError, ValueError):
+        expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < datetime.now(timezone.utc):
+        db.execute("DELETE FROM device_transfer_codes WHERE device_id=?", (device["id"],))
+        db.commit()
+        raise HTTPException(status_code=400, detail="Transfer code expired — create a new one")
+
+    expected = hashlib.sha256(f"{device['id']}:{req.code.strip().upper()}".encode()).hexdigest()
+    if not hmac.compare_digest(expected, row["code_hash"]):
+        raise HTTPException(status_code=400, detail="Wrong transfer code")
+
+    previous_owner = device["owner_id"]
+    if previous_owner == user_id:
+        db.execute("DELETE FROM device_transfer_codes WHERE device_id=?", (device["id"],))
+        db.commit()
+        return {"status": "ok", "device_id": device["id"], "owner_id": user_id, "moved": False}
+
+    if previous_owner and _user_exists(db, previous_owner):
+        _enforce_device_limit(db, user_id)
+
+    db.execute("UPDATE devices SET owner_id=? WHERE id=?", (user_id, device["id"]))
+    db.execute("DELETE FROM device_transfer_codes WHERE device_id=?", (device["id"],))
+    db.commit()
+    update_device_owner(device["id"], user_id)
+    log_audit(
+        "device_transferred",
+        actor=user_id,
+        details=f"Device: {device['id']} from {previous_owner or 'unowned'} to {user_id}",
+    )
+
+    return {"status": "ok", "device_id": device["id"], "owner_id": user_id, "moved": True}
 
 
 # ─── Location Reports ────────────────────────────────────────────────────────

@@ -388,6 +388,23 @@
                     android:textSize="12sp"
                     android:layout_marginStart="5dp"/>
             </LinearLayout>
+
+            <!-- Shown only when this phone is still owned by another account:
+                 the fix is a transfer code from that account's dashboard. -->
+            <TextView
+                android:id="@+id/tv_transfer_device"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_action_lock"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="12dp"
+                android:text="@string/transfer_link"
+                android:textColor="@color/accent_aubergine"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Quick Actions -->

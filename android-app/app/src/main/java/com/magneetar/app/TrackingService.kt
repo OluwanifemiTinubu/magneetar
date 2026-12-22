@@ -673,6 +673,10 @@ class TrackingService : Service() {
                 "/api/device/register", body, useApiKey = true, extraHeaders = extraHeaders
             )
             android.util.Log.i("TrackingService", "Registration attempt: code=$code, response=${response?.take(200)}")
+            // True when this attempt was refused because another account owns
+            // the phone. The plain fallback below then returns that other
+            // account as owner_id, so success alone must not clear the flag.
+            var linkConflictRejected = false
 
             // If account linking was rejected (e.g. device limit hit or
             // device already claimed by a different account), fall back to
@@ -704,6 +708,18 @@ class TrackingService : Service() {
                         response = plainBody
                     }
                 } else {
+                    // The server refused to link this phone to the signed-in
+                    // account because another (real) account already owns it
+                    // — typical after a reinstall under a new account, or on
+                    // a second-hand phone. Remember it so the home screen can
+                    // explain the state and offer the transfer code form
+                    // instead of silently showing "No device linked".
+                    if (code == 403 && linkedBody.contains("already linked to another account", ignoreCase = true)) {
+                        linkConflictRejected = true
+                        getSharedPreferences("mt", Context.MODE_PRIVATE)
+                            .edit().putBoolean("device_linked_elsewhere", true).apply()
+                        android.util.Log.w("TrackingService", "Device is linked to another account — transfer code needed")
+                    }
                     val (plainCode, plainBody) = postRaw("/api/device/register", body, useApiKey = true)
                     code = plainCode
                     response = plainBody
@@ -715,6 +731,13 @@ class TrackingService : Service() {
                 accessToken = json.optString("token").takeIf { it.isNotEmpty() }
                 refreshToken = json.optString("refresh_token").takeIf { it.isNotEmpty() }
                 isRegistered = accessToken != null
+                // Linked to the signed-in account again (e.g. transfer just
+                // completed): drop the conflict flag so the home screen shows
+                // the device. Skip when this run was refused for this phone.
+                if (!linkConflictRejected && !json.optString("owner_id").isNullOrEmpty()) {
+                    getSharedPreferences("mt", Context.MODE_PRIVATE)
+                        .edit().putBoolean("device_linked_elsewhere", false).apply()
+                }
 
                 if (isRegistered) {
                     SimChangeMonitor.baseline(this)
@@ -741,7 +764,7 @@ class TrackingService : Service() {
                     // transient token hiccup), fire a best-effort claim now.
                     // Idempotent; harmless when already linked.
                     val linked = json.optString("owner_id").isNotEmpty()
-                    if (!linked && userToken.isNotEmpty()) {
+                    if (!linked && !linkConflictRejected && userToken.isNotEmpty()) {
                         scope.launch { DeviceLinker.linkToAccount(this@TrackingService, SERVER, userToken) }
                     }
 

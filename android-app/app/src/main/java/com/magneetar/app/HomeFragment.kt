@@ -1,6 +1,7 @@
 package com.magneetar.app
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
@@ -36,6 +37,7 @@ class HomeFragment : Fragment() {
     private lateinit var tvLocation: TextView
     private lateinit var tvEmptyActivity: TextView
     private lateinit var tvViewAll: TextView
+    private lateinit var tvTransferDevice: TextView
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
@@ -77,6 +79,13 @@ class HomeFragment : Fragment() {
         tvLocation = view.findViewById(R.id.tv_location)
         tvEmptyActivity = view.findViewById(R.id.tv_empty_activity)
         tvViewAll = view.findViewById(R.id.tv_view_all_alerts)
+        tvTransferDevice = view.findViewById(R.id.tv_transfer_device)
+
+        // The server refused to link this phone to the signed-in account
+        // (another account owns it). The transfer code screen is the fix.
+        tvTransferDevice.setOnClickListener {
+            startActivity(Intent(requireContext(), TransferDeviceActivity::class.java))
+        }
 
         // Quick actions
         view.findViewById<View>(R.id.cmd_lock)?.setOnClickListener { sendCommand("lock") }
@@ -131,6 +140,7 @@ class HomeFragment : Fragment() {
 
         if (serverUrl.isEmpty() || userToken.isEmpty()) {
             tvDeviceName.text = "Not signed in"
+            tvTransferDevice.visibility = View.GONE
             return
         }
 
@@ -150,13 +160,22 @@ class HomeFragment : Fragment() {
                         val arr = json.optJSONArray("devices") ?: return@runOnUiThread
 
                         if (arr.length() == 0) {
-                            tvDeviceName.text = "No device linked"
-                            tvDeviceModel.text = "Install Magneetar on your device"
+                            val linkedElsewhere = prefs.getBoolean("device_linked_elsewhere", false)
+                            tvTransferDevice.visibility = if (linkedElsewhere) View.VISIBLE else View.GONE
+                            if (linkedElsewhere) {
+                                tvDeviceName.text = "Linked to another account"
+                                tvDeviceModel.text = "This phone is not on this account yet"
+                            } else {
+                                tvDeviceName.text = "No device linked"
+                                tvDeviceModel.text = "Install Magneetar on your device"
+                            }
                             tvDeviceCount.text = "0 devices"
                             tvDeviceStatusBadge.text = "OFFLINE"
                             tvDeviceStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_offline))
                             return@runOnUiThread
                         }
+
+                        tvTransferDevice.visibility = View.GONE
 
                         val device = arr.getJSONObject(0)
                         val name = device.optString("alias") ?: device.optString("model", "Device")

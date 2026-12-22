@@ -17,10 +17,12 @@ while keeping all device management in one focused module.
 Shared helpers (RBAC, constants, utility functions) live in dashboard_helpers.py.
 """
 
+import hashlib
 import hmac
 import json
+import secrets
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 from analytics import track
@@ -565,6 +567,47 @@ async def delete_device(
 
     log_audit("device_deleted", actor=auth, details=f"Device: {device_id} (permanent)")
     return {"status": "ok", "message": f"Device {device_id} permanently deleted"}
+
+
+@router.post("/api/dashboard/devices/{device_id}/transfer-code")
+async def create_device_transfer_code(
+    device_id: str,
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Create a short-lived code that moves this device to another account.
+
+    The current owner (or an admin) asks for the code here. The person who
+    holds the phone signs in with the new account, enters the code on the
+    phone, and the phone then belongs to that account. Codes expire after 15
+    minutes and are single-use, so a leaked code is of little value.
+    """
+    _assert_device_access(db, device_id, auth, min_role="owner")
+    user_id = _resolve_user_id(auth)
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User authentication required")
+
+    code = secrets.token_hex(3).upper()
+    code_hash = hashlib.sha256(f"{device_id}:{code}".encode()).hexdigest()
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=15)
+
+    db.execute(
+        "INSERT INTO device_transfer_codes (device_id, code_hash, created_by, expires_at) "
+        "VALUES (?,?,?,?) ON CONFLICT(device_id) DO UPDATE SET "
+        "code_hash=excluded.code_hash, created_by=excluded.created_by, "
+        "created_at=CURRENT_TIMESTAMP, expires_at=excluded.expires_at",
+        (device_id, code_hash, user_id, expires_at.isoformat()),
+    )
+    db.commit()
+    log_audit("device_transfer_code_created", actor=user_id, details=f"Device: {device_id}")
+
+    return {
+        "status": "ok",
+        "device_id": device_id,
+        "code": code,
+        "expires_at": expires_at.isoformat(),
+        "expires_in_minutes": 15,
+    }
 
 
 @router.post("/api/dashboard/devices/{device_id}/recover")
