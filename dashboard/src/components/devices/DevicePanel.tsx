@@ -867,7 +867,7 @@ export function DevicePanel() {
               </div>
               {transferCode && (
                 <div className="rounded border border-mag-border bg-mag-surface-2 px-4 py-3">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-mag-text-3">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-mag-text-3">
                     Transfer code
                   </div>
                   <div className="mt-1 text-2xl font-mono font-bold tracking-[0.3em] text-mag-text-1">
