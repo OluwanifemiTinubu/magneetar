@@ -118,3 +118,18 @@ os.environ["MT_MEDIA_DIR"] = os.path.join(_TMP_ROOT, "media")
 # ─────────────────────────────────────────────────────────────────────────────
 os.environ["MT_RATE_REGISTER_ATTEMPTS"] = "100000"
 os.environ["MT_RATE_REGISTER_WINDOW_MINUTES"] = "10"
+
+# Device allowance for the suite. The default community allowance is 1 device
+# per account (MT_MAX_DEVICES unset, as in CI). Many multi-device tests (P2P
+# pairing, duress beacon fan-out) need a second device, so pin the same
+# allowance a developer's server/.env uses before config.py is first imported.
+os.environ.setdefault("MT_MAX_DEVICES", "10")
+
+# PostgreSQL test runs (CI's test-postgres workflow sets MT_DATABASE_URL to an
+# empty database) never hit the app lifespan, so init_pg_store() is never
+# called and every query fails with "relation ... does not exist". Apply the
+# schema once here, before any test module runs.
+if os.environ.get("MT_DATABASE_URL"):
+    from storage import init_pg_store
+
+    init_pg_store()

@@ -17,6 +17,8 @@ extend-ignore = E203, W503, B008
 # the strings, which rendered in every email. Ignore the rule for that file.
 per-file-ignores =
     server/email_service.py: E501
+    email_service.py: E501
+    ./email_service.py: E501
 exclude =
     .git,
     venv,

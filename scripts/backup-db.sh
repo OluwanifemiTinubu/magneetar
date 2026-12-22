@@ -141,7 +141,7 @@ if [ -n "$RESTORE_MEDIA" ]; then
         exit 1
     fi
 
-    if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -q "$SERVER_CONTAINER"; then
+    if ! grep -q -- "$SERVER_CONTAINER" <<< "$(docker ps --format '{{.Names}}' 2>/dev/null)"; then
         echo -e "${RED}❌ $SERVER_CONTAINER container is not running${NC}"
         echo "   Start the stack first: docker compose up -d server"
         exit 1
@@ -184,7 +184,7 @@ if [ -n "$RESTORE_FILE" ]; then
         exit 1
     fi
 
-    if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -q "$SERVER_CONTAINER"; then
+    if ! grep -q -- "$SERVER_CONTAINER" <<< "$(docker ps --format '{{.Names}}' 2>/dev/null)"; then
         echo -e "${RED}❌ $SERVER_CONTAINER container is not running${NC}"
         echo "   Start the stack first: docker compose up -d server"
         exit 1
@@ -244,7 +244,7 @@ echo "╚═══════════════════════�
 echo ""
 
 # Check that the server container is running
-if ! docker ps --format '{{.Names}}' 2>/dev/null | grep -q "$SERVER_CONTAINER"; then
+if ! grep -q -- "$SERVER_CONTAINER" <<< "$(docker ps --format '{{.Names}}' 2>/dev/null)"; then
     echo -e "${RED}❌ $SERVER_CONTAINER container is not running${NC}"
     echo "   Start the stack first: docker compose up -d server"
     exit 1

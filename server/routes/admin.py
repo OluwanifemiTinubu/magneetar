@@ -141,7 +141,12 @@ async def get_system_health(_: str = Depends(_require_operator)):
             "SELECT COUNT(*) FROM alerts WHERE sent_at >= ?",
             ((datetime.now(timezone.utc) - timedelta(hours=1)).isoformat(),),
         ).fetchone()[0]
-        db_size = db.execute("SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()").fetchone()[0]
+        try:
+            row = db.execute("SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()").fetchone()
+            db_size = row[0] or 0
+        except Exception:
+            # Postgres has no PRAGMA; use the built-in database size function.
+            db_size = db.execute("SELECT pg_database_size(current_database())").fetchone()[0] or 0
 
     return {
         "errors_24h": errors_24h,
