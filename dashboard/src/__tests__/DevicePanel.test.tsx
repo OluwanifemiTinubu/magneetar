@@ -50,6 +50,8 @@ jest.mock('lucide-react', () => {
     UserPlus: stub('UserPlus'),
     UserMinus: stub('UserMinus'),
     ShieldCheck: stub('ShieldCheck'),
+    // Device transfer
+    ArrowRightLeft: stub('ArrowRightLeft'),
   };
 });
 
