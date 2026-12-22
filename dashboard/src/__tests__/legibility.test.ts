@@ -106,7 +106,9 @@ describe('Legibility floor', () => {
       lines.forEach((line, i) => {
         // Match the colour utility itself, with any variant prefix (placeholder:,
         // hover:, focus:, group-hover:, even inside a template literal).
-        for (const match of line.matchAll(/(?:[a-z-]+:)*text-[a-z0-9-]+\/\d+/g)) {
+        // The lookbehind stops a background utility that merely contains a
+        // text-colour token name (e.g. bg-mag-text-muted/40) from matching.
+        for (const match of line.matchAll(/(?<![a-z0-9-])(?:[a-z-]+:)*text-[a-z0-9-]+\/\d+/g)) {
           const token = match[0];
           if (ALPHA_TEXT_ALLOWLIST.includes(token)) continue;
           offenders.push(`${rel}:${i + 1} ${token} — "${line.trim().slice(0, 90)}"`);

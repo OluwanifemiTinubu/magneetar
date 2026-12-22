@@ -1959,7 +1959,7 @@ class TestApkChecksum:
         if checksum_resp.status_code == 404:
             # No APK staged: no ticket is mintable, and an anonymous (ticketless)
             # download is redirected (the gating itself), never served bytes.
-            assert client.get("/apk/download").status_code == 302
+            assert client.get("/apk/download", follow_redirects=False).status_code == 302
             assert self._mint_ticket() is None
             return
 
@@ -1982,7 +1982,7 @@ class TestApkChecksum:
         is already current and strand those testers on the old build; any
         reported version other than the release must be offered the update."""
         latest = client.get("/apk/version").json()
-        if "update_available" not in latest:
+        if "error" in latest:
             return  # no APK staged — nothing to be offered
 
         assert latest["update_available"] is False  # no version reported

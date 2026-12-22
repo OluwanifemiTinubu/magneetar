@@ -45,9 +45,14 @@ jobs:
           cd server
           pip install -r requirements.txt -r requirements-dev.txt
 
-      - name: Run backend tests against Postgres
+      # SQLite is the production data plane; the Postgres adapter is an
+      # experimental facade (docs/postgres-migration.md DECISION) and route SQL
+      # still uses SQLite dialect. CI therefore covers the Postgres contract
+      # that is actually promised: schema/column parity and the live PgStore
+      # facade scenario — not the whole route suite.
+      - name: Run Postgres facade and schema parity tests
         env:
-          MT_DATABASE_URL: postgresql://magneetar:magneetar@127.0.0.1:5432/magneetar_test
+          MT_TEST_PG_URL: postgresql://magneetar:magneetar@127.0.0.1:5432/magneetar_test
         run: |
           cd server
-          python -m pytest tests/ -v --tb=short
+          python -m pytest tests/test_postgres_adapter_parity.py tests/test_storage_facade.py -v --tb=short

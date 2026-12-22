@@ -54,9 +54,11 @@ class TestFcmCommandPush:
             mock_response.failure_count = 0
             mock_response.responses = []
 
-            with patch("firebase_admin.get_app", side_effect=ValueError), patch("firebase_admin.initialize_app"), patch(
-                "firebase_admin.messaging.MulticastMessage"
-            ), patch("firebase_admin.messaging.send_each", return_value=mock_response):
+            with patch("firebase_admin.get_app", side_effect=ValueError), patch(
+                "firebase_admin.credentials.Certificate"
+            ), patch("firebase_admin.initialize_app"), patch("firebase_admin.messaging.MulticastMessage"), patch(
+                "firebase_admin.messaging.send_each", return_value=mock_response
+            ):
                 result = await push_command_to_device("dev-1", "lock", 42, params="msg=help")
                 assert result is True
 
