@@ -151,6 +151,19 @@ def init_db(db_path: str = None):
             sms_commands_enabled BOOLEAN DEFAULT 0
         );
 
+        -- ─── Device Transfer Codes ─────────────────────────────────────────
+        -- One short-lived code per device, created by the current owner in the
+        -- dashboard. The new account enters it on the phone to move the phone
+        -- to its account (reinstall, new account, second-hand phone). Only the
+        -- hash is stored; a used or expired code grants nothing.
+        CREATE TABLE IF NOT EXISTS device_transfer_codes (
+            device_id TEXT PRIMARY KEY,
+            code_hash TEXT NOT NULL,
+            created_by TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            expires_at TIMESTAMP NOT NULL
+        );
+
         -- ─── Cell Location Cache (offline command relay) ───────────────────
         -- Maps a cell-tower fingerprint (MCC/MNC/TAC/CID list, as reported by
         -- an offline device) to approximate coordinates, resolved lazily by a

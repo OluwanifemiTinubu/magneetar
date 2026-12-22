@@ -34,6 +34,19 @@ class DeviceRegistration(BaseModel):
         return v
 
 
+class DeviceTransferRequest(BaseModel):
+    """Move a device to the signed-in account with an owner-issued code.
+
+    The person who holds the phone proves possession twice: the user JWT says
+    which account the phone should belong to, and the `x-device-key` header
+    proves the phone itself. The code (created by the current owner in the
+    dashboard) says the current owner agreed to the move.
+    """
+
+    device_id: str = Field(..., min_length=3, max_length=64)
+    code: str = Field(..., min_length=4, max_length=32)
+
+
 class DeviceClaimRequest(BaseModel):
     """Link an existing device to the authenticated user's account.
 

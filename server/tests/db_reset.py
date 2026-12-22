@@ -29,6 +29,7 @@ TABLE_DELETE_ORDER = (
     "commands",
     "data_export_requests",
     "device_shares",
+    "device_transfer_codes",
     "evidence_cases",
     "fcm_tokens",
     "geofences",

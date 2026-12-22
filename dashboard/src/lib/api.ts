@@ -546,6 +546,18 @@ class MagneetarAPI {
     });
   }
 
+  /**
+   * Create a short-lived code that moves this device to another account.
+   * The person holding the phone enters the code in the app, so a reinstall
+   * under a new account (or a second-hand phone) can change hands without
+   * support work. Expires after 15 minutes and works once.
+   */
+  async createTransferCode(
+    deviceId: string,
+  ): Promise<{ status: string; code: string; expires_at: string; expires_in_minutes: number }> {
+    return this.request(`/api/dashboard/devices/${deviceId}/transfer-code`, 'POST', {});
+  }
+
   async deleteDevice(
     deviceId: string,
     password: string,

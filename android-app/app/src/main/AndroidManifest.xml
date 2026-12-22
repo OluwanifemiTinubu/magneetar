@@ -189,6 +189,14 @@
             android:theme="@style/AppTheme"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- ─── Device transfer (move this phone to the signed-in account) ── -->
+        <activity
+            android:name=".TransferDeviceActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme"
+            android:label="@string/transfer_title"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- ─── Dashboard (Full in-app experience) ──────────────────────── -->
         <activity
             android:name=".DashboardActivity"
