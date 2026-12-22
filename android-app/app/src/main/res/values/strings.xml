@@ -84,6 +84,7 @@
 
     <!-- Content descriptions (accessibility) -->
     <string name="cd_device">Device</string>
+    <string name="cd_map">Map</string>
     <string name="cd_battery">Battery level</string>
     <string name="cd_location">Location</string>
     <string name="cd_lock">Lock device</string>

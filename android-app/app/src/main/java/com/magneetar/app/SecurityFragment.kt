@@ -25,6 +25,7 @@ import java.io.IOException
 class SecurityFragment : Fragment() {
 
     private lateinit var tvSecurityScore: TextView
+    private lateinit var progressSecurityScore: ScoreRingView
     private lateinit var tvDeviceAdminStatus: TextView
     private lateinit var tvImeiValue: TextView
     private lateinit var tvTrackingStatus: TextView
@@ -54,6 +55,7 @@ class SecurityFragment : Fragment() {
         dpm = requireContext().getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
 
         tvSecurityScore = view.findViewById(R.id.tvSecurityScore)
+        progressSecurityScore = view.findViewById(R.id.progressSecurityScore)
         tvDeviceAdminStatus = view.findViewById(R.id.tvDeviceAdminStatus)
         tvImeiValue = view.findViewById(R.id.tvImeiValue)
         tvTrackingStatus = view.findViewById(R.id.tvTrackingStatus)
@@ -264,5 +266,16 @@ class SecurityFragment : Fragment() {
         if (adminActive) score += 25
         if (pinSet) score += 20
         tvSecurityScore.text = "$score"
+        progressSecurityScore.setScore(score)
+        tvSecurityScore.setTextColor(
+            resources.getColor(
+                when {
+                    score >= 80 -> R.color.status_online
+                    score >= 50 -> R.color.alert_warning
+                    else -> R.color.alert_critical
+                },
+                null
+            )
+        )
     }
 }

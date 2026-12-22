@@ -242,7 +242,7 @@ class SosBeaconBroadcaster : Service() {
 
     private fun buildNotification(text: String) =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_m)
+            .setSmallIcon(R.drawable.ic_stat_magneetar)
             .setContentTitle("Magneetar Find Network")
             .setContentText(text)
             .setPriority(NotificationCompat.PRIORITY_LOW)

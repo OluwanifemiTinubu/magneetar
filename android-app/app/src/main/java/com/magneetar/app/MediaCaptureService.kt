@@ -154,8 +154,8 @@ class MediaCaptureService : Service() {
                 mgr.notify(
                     REARM_NOTIF_ID,
                     NotificationCompat.Builder(context, CHANNEL_ID_REARM)
-                        .setSmallIcon(android.R.drawable.ic_menu_compass)
-                        .setContentTitle("🛡 Magneetar — theft protection off")
+                        .setSmallIcon(R.drawable.ic_stat_magneetar)
+                        .setContentTitle("Magneetar — theft protection off")
                         .setContentText("Tap to re-arm remote photo & audio capture")
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setVisibility(NotificationCompat.VISIBILITY_SECRET)
@@ -324,9 +324,9 @@ class MediaCaptureService : Service() {
 
     private fun buildNotification(text: String) =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("🛡 Magneetar")
+            .setContentTitle("Magneetar")
             .setContentText(text)
-            .setSmallIcon(android.R.drawable.ic_menu_camera)
+            .setSmallIcon(R.drawable.ic_stat_magneetar)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setOngoing(true)
@@ -387,7 +387,7 @@ class MediaCaptureService : Service() {
                     .setContentTitle("Magneetar capture unavailable")
                     .setContentText(msg)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
-                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setSmallIcon(R.drawable.ic_stat_magneetar)
                     .setContentIntent(openAppSettingsPendingIntent())
                     .setAutoCancel(true)
                     .build()
@@ -797,7 +797,7 @@ class MediaCaptureService : Service() {
                     .setContentTitle("Magneetar capture failed")
                     .setContentText(msg)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
-                    .setSmallIcon(android.R.drawable.ic_menu_camera)
+                    .setSmallIcon(R.drawable.ic_stat_magneetar)
                     .setContentIntent(openAppSettingsPendingIntent())
                     .setAutoCancel(true)
                     .build()

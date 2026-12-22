@@ -5,7 +5,8 @@
      Structure per the design: top app bar (title + satellite toggle),
      fullscreen map with a device status card overlay top-left and zoom
      FABs right, mono stats strip (LAT/LNG/BATT/STATUS) above the nav.
-     Dual basemaps: OSM Mapnik street / Esri World Imagery satellite with
+     Dual basemaps: Esri World Dark Gray street map with reference labels (the
+     same dark basemap as the dashboard) / Esri World Imagery satellite with
      World_Transportation roads overlay. Colors from tokens only.
      ══════════════════════════════════════════════════════════════════════ -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -28,7 +29,7 @@
             android:layout_weight="1"
             android:text="Map"
             android:textColor="@color/text_primary"
-            android:textSize="20sp"
+            android:textSize="24sp"
             android:textStyle="bold"/>
 
         <TextView
@@ -152,6 +153,19 @@
                 android:clickable="true"
                 android:focusable="true"/>
         </LinearLayout>
+
+        <!-- Basemap attribution — required by the Esri and OSM tiles -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|start"
+            android:layout_margin="8dp"
+            android:background="#99000000"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2dp"
+            android:text="© Esri, HERE, Garmin, © OpenStreetMap"
+            android:textColor="@color/text_secondary"
+            android:textSize="9sp" />
 
         <ProgressBar
             android:id="@+id/progress_map"

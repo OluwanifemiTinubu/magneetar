@@ -89,7 +89,7 @@ object LostModeManager {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             // Monochrome white-M drawable — launcher mipmaps render as a
             // solid square blob in the status bar on many devices.
-            .setSmallIcon(R.drawable.ic_stat_m)
+            .setSmallIcon(R.drawable.ic_stat_magneetar)
             .setContentTitle("This device is in Lost Mode")
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))

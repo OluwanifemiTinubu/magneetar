@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device pin — same shape as the dashboard marker: dark pin body, white
+     disc, green centre dot. Replaces the flat blue cartoon pin. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="44dp"
+    android:height="52dp"
+    android:viewportWidth="44"
+    android:viewportHeight="52">
+
+    <!-- Ground shadow -->
+    <path
+        android:pathData="M22,49 m-10,0 a10,3 0,1 1,20 0 a10,3 0,1 1,-20 0"
+        android:fillColor="#33000000" />
+
+    <!-- Pin body -->
+    <path
+        android:pathData="M22,2C12.06,2 4,10.06 4,20c0,12 18,28 18,28s18,-16 18,-28C40,10.06 31.94,2 22,2Z"
+        android:fillColor="#1F2937"
+        android:strokeColor="#475569"
+        android:strokeWidth="1.5" />
+
+    <!-- White disc -->
+    <path
+        android:pathData="M22,20 m-10,0 a10,10 0,1 1,20 0 a10,10 0,1 1,-20 0"
+        android:fillColor="#F1F5F9" />
+
+    <!-- Live dot -->
+    <path
+        android:pathData="M22,20 m-4.5,0 a4.5,4.5 0,1 1,9 0 a4.5,4.5 0,1 1,-9 0"
+        android:fillColor="#10B981" />
+</vector>

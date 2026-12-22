@@ -24,7 +24,11 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Map tab — dual basemaps on osmdroid.
+ * Map tab — dark-first basemaps on osmdroid.
+ *
+ * The street map uses the SAME tiles as the dashboard: Esri World Dark Gray
+ * base plus the transparent World Dark Gray reference labels on top. That
+ * keeps the app map inside the dark shell instead of the bright OSM map.
  *
  * Satellite mode uses Esri World Imagery via the [OnlineTileSourceBase]
  * override below (Esri serves Y/X order — the reverse of the standard XYZ
@@ -35,11 +39,13 @@ import java.util.concurrent.TimeUnit
  * reference-labels layer is retired (all-transparent tiles), so maxZoom is
  * capped at 19: beyond native depth the map shows upsampled imagery without
  * ever requesting nonexistent tiles (the old "map not available" state).
+ * The dark base stops at z16, so the street map caps zoom there.
  */
 class MapFragment : Fragment() {
 
     private var osmMap: MapView? = null
     private var progressMap: ProgressBar? = null
+    private var labelsOverlay: TilesOverlay? = null
     private var satelliteOverlay: TilesOverlay? = null
     private var transportOverlay: TilesOverlay? = null
     private var btnSatellite: TextView? = null
@@ -57,15 +63,37 @@ class MapFragment : Fragment() {
         .readTimeout(10, TimeUnit.SECONDS)
         .build()
 
+    /** Esri tile sources take Z/Y/X order (the reverse of standard XYZ). */
+    private fun esriZyxSource(name: String, maxZoom: Int, extension: String, url: String) =
+        object : OnlineTileSourceBase(name, 0, maxZoom, 256, extension, arrayOf(url)) {
+            override fun getTileURLString(pMapTileIndex: Long): String =
+                baseUrl + MapTileIndex.getZoom(pMapTileIndex) + "/" +
+                    MapTileIndex.getY(pMapTileIndex) + "/" +
+                    MapTileIndex.getX(pMapTileIndex) + mImageFilenameEnding
+        }
+
     /** Esri World Imagery — Z/Y/X tile order, native detail to z19. */
-    private val esriWorldImagery = object : OnlineTileSourceBase(
-        "Esri World Imagery", 0, 19, 256, ".jpg",
-        arrayOf("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/")
-    ) {
-        override fun getTileURLString(pMapTileIndex: Long): String =
-            baseUrl + MapTileIndex.getZoom(pMapTileIndex) + "/" +
-                MapTileIndex.getY(pMapTileIndex) + "/" +
-                MapTileIndex.getX(pMapTileIndex) + mImageFilenameEnding
+    private val esriWorldImagery by lazy {
+        esriZyxSource(
+            "Esri World Imagery", 19, ".jpg",
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/"
+        )
+    }
+
+    /** Dark street basemap — the same layer the dashboard map uses. */
+    private val esriDarkGray by lazy {
+        esriZyxSource(
+            "Esri World Dark Gray", 16, ".png",
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/"
+        )
+    }
+
+    /** Street and place names for the dark base (transparent PNG overlay). */
+    private val esriDarkLabels by lazy {
+        esriZyxSource(
+            "Esri World Dark Gray Reference", 16, ".png",
+            "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/"
+        )
     }
 
     private val esriTransportation by lazy {
@@ -78,6 +106,11 @@ class MapFragment : Fragment() {
     // Esri's World_Boundaries_and_Places labels layer was probed dead
     // (all-transparent tiles even over dense cities) — not loaded, so no
     // place names in satellite mode. Imagery + roads only.
+
+    private companion object {
+        const val DARK_MAX_ZOOM = 16.0
+        const val SATELLITE_MAX_ZOOM = 19.0
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_map, container, false)
@@ -100,14 +133,21 @@ class MapFragment : Fragment() {
         Configuration.getInstance().userAgentValue = requireContext().packageName
 
         osmMap?.let { map ->
-            map.setTileSource(TileSourceFactory.MAPNIK)
+            // Dark-first street map, same basemap as the dashboard.
+            map.setTileSource(esriDarkGray)
+            // Missing tiles must stay dark; the osmdroid default is a light
+            // grey grid that flashes white inside the dark screen.
+            map.overlayManager?.tilesOverlay?.let { base ->
+                base.setLoadingBackgroundColor(
+                    ContextCompat.getColor(requireContext(), R.color.md_theme_surface)
+                )
+                base.setLoadingLineColor(android.graphics.Color.TRANSPARENT)
+            }
             map.setMultiTouchControls(true)
-            map.controller.setZoom(16.0)
+            map.controller.setZoom(DARK_MAX_ZOOM)
             map.controller.setCenter(GeoPoint(7.518, 4.528))
-            // Esri native depth is 18 (rural) / 19 (cities). Capping at 19
-            // means osmdroid upsamples the deepest available imagery instead
-            // of requesting placeholder tiles beyond the source's coverage.
-            map.maxZoomLevel = 19.0
+            // Dark base stops at z16 (native); imagery reaches z19.
+            map.maxZoomLevel = DARK_MAX_ZOOM
             map.minZoomLevel = 3.0
             map.invalidate()
         }
@@ -120,8 +160,17 @@ class MapFragment : Fragment() {
     private fun buildSatelliteOverlays() {
         val map = osmMap ?: return
 
-        // Satellite imagery sits in an overlay *above* Mapnik so a toggle is
-        // instant (no tile-source reload); we hide it by default.
+        // Labels sit above the dark base and are hidden in satellite mode.
+        labelsOverlay = TilesOverlay(
+            org.osmdroid.tileprovider.MapTileProviderBasic(requireContext(), esriDarkLabels),
+            context
+        ).apply {
+            setLoadingBackgroundColor(android.graphics.Color.TRANSPARENT)
+            map.overlays.add(this)
+        }
+
+        // Satellite imagery sits in an overlay *above* the dark base so a
+        // toggle is instant (no tile-source reload); hidden by default.
         satelliteOverlay = TilesOverlay(
             org.osmdroid.tileprovider.MapTileProviderBasic(requireContext(), esriWorldImagery),
             context
@@ -156,6 +205,15 @@ class MapFragment : Fragment() {
         satelliteOn = !satelliteOn
         satelliteOverlay?.setEnabled(satelliteOn)
         transportOverlay?.setEnabled(satelliteOn)
+        labelsOverlay?.setEnabled(!satelliteOn)
+        osmMap?.let { map ->
+            map.maxZoomLevel = if (satelliteOn) SATELLITE_MAX_ZOOM else DARK_MAX_ZOOM
+            // Clamp the current zoom so leaving satellite mode does not sit
+            // beyond the dark base's native depth.
+            if (map.zoomLevel > map.maxZoomLevel) {
+                map.controller.setZoom(map.maxZoomLevel)
+            }
+        }
         btnSatellite?.text = if (satelliteOn) "MAP" else "SAT"
         btnSatellite?.setTextColor(
             ContextCompat.getColor(
@@ -181,6 +239,7 @@ class MapFragment : Fragment() {
         super.onDestroyView()
         osmMap?.onDetach()
         osmMap = null
+        labelsOverlay = null
         satelliteOverlay = null
         transportOverlay = null
     }
@@ -250,7 +309,7 @@ class MapFragment : Fragment() {
                                 marker.position = GeoPoint(lat, lng)
                                 marker.title = name
                                 marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-                                marker.icon = ContextCompat.getDrawable(requireContext(), R.drawable.map_marker_blue)
+                                marker.icon = ContextCompat.getDrawable(requireContext(), R.drawable.map_marker_device)
                                 map.overlays.add(marker)
                                 map.controller.animateTo(GeoPoint(lat, lng))
                                 map.invalidate()

@@ -52,12 +52,12 @@
         <item name="textAppearanceOverline">@style/TextAppearance.Magneetar.Overline</item>
     </style>
 
-    <!-- Splash theme: shows Magneetar logo instantly on cold start -->
-    <style name="SplashTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <!-- Splash theme: shows Magneetar logo instantly on cold start.
+         It MUST inherit AppTheme: MainActivity also draws the onboarding
+         screen, and a plain Material parent fell back to the stock purple
+         (#6200EE) for every button and control. -->
+    <style name="SplashTheme" parent="AppTheme">
         <item name="android:windowBackground">@drawable/splash_background</item>
-        <item name="android:navigationBarColor">@color/md_theme_background</item>
-        <item name="android:statusBarColor">@color/md_theme_background</item>
-        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <!-- ═══════════════════════════════════════════════════════════════════

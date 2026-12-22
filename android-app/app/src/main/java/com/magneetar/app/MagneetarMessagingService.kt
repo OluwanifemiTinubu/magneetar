@@ -157,15 +157,6 @@ class MagneetarMessagingService : FirebaseMessagingService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Determine icon based on alert type
-        val icon = when (alertType) {
-            "theft_detected", "factory_reset" -> android.R.drawable.ic_dialog_alert
-            "sim_changed" -> android.R.drawable.ic_lock_lock
-            "battery_low" -> android.R.drawable.ic_lock_idle_low_battery
-            "device_offline" -> android.R.drawable.ic_menu_close_clear_cancel
-            else -> android.R.drawable.ic_menu_compass
-        }
-
         // Priority based on severity
         val priority = when (alertType) {
             "theft_detected", "factory_reset" -> NotificationCompat.PRIORITY_MAX
@@ -175,7 +166,7 @@ class MagneetarMessagingService : FirebaseMessagingService() {
 
         // Build notification
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(icon)
+            .setSmallIcon(R.drawable.ic_stat_magneetar)
             .setContentTitle(title)
             .setContentText(body)
             .setPriority(priority)

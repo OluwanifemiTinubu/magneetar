@@ -157,11 +157,12 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🗺️"
-                android:textSize="48sp" />
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:src="@drawable/ic_nav_map"
+                android:tint="@color/md_theme_onSurfaceVariant"
+                android:contentDescription="@string/cd_map"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -205,11 +206,12 @@
                 android:orientation="vertical"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🔒"
-                    android:textSize="20sp" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_tile_lock"
+                    android:tint="@color/md_theme_primary"
+                    android:contentDescription="@string/cd_lock"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -238,11 +240,12 @@
                 android:orientation="vertical"
                 android:padding="14dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="🔊"
-                    android:textSize="20sp" />
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_tile_alarm"
+                    android:tint="@color/alert_warning"
+                    android:contentDescription="@string/cd_alarm"/>
 
                 <TextView
                     android:layout_width="wrap_content"

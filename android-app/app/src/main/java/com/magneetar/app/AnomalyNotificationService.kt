@@ -51,10 +51,10 @@ class AnomalyNotificationService : FirebaseMessagingService() {
 
         when (type) {
             // Anomaly alerts
-            "late_departure" -> handleAnomalyAlert(data, "Late Departure", "⚠️")
-            "extended_absence" -> handleAnomalyAlert(data, "Extended Absence", "🕐")
-            "new_location" -> handleAnomalyAlert(data, "New Location", "📍")
-            "unusual_route" -> handleAnomalyAlert(data, "Unusual Route", "🛣️")
+            "late_departure" -> handleAnomalyAlert(data, "Late Departure")
+            "extended_absence" -> handleAnomalyAlert(data, "Extended Absence")
+            "new_location" -> handleAnomalyAlert(data, "New Location")
+            "unusual_route" -> handleAnomalyAlert(data, "Unusual Route")
 
             // Geofence alerts
             "geofence_enter" -> handleGeofenceAlert(data, "entered")
@@ -73,13 +73,13 @@ class AnomalyNotificationService : FirebaseMessagingService() {
         }
     }
 
-    private fun handleAnomalyAlert(data: Map<String, String>, title: String, emoji: String) {
+    private fun handleAnomalyAlert(data: Map<String, String>, title: String) {
         val deviceName = data["device_name"] ?: "Unknown Device"
         val description = data["description"] ?: "Anomaly detected"
         val severity = data["severity"] ?: "medium"
         val deviceId = data["device_id"] ?: ""
 
-        val notificationTitle = "$emoji $title — $deviceName"
+        val notificationTitle = "$title — $deviceName"
         val notificationBody = description
 
         val intent = Intent(this, MainActivity::class.java).apply {
@@ -110,7 +110,7 @@ class AnomalyNotificationService : FirebaseMessagingService() {
         val zoneName = data["zone_name"] ?: "Unknown Zone"
         val deviceId = data["device_id"] ?: ""
 
-        val notificationTitle = "📍 Geofence Alert"
+        val notificationTitle = "Geofence Alert"
         val notificationBody = "$deviceName $action \"$zoneName\""
 
         val intent = Intent(this, MainActivity::class.java).apply {
@@ -136,7 +136,7 @@ class AnomalyNotificationService : FirebaseMessagingService() {
         val location = data["location"] ?: "Unknown location"
         val deviceId = data["device_id"] ?: ""
 
-        val notificationTitle = "🚨 EMERGENCY SOS"
+        val notificationTitle = "EMERGENCY SOS"
         val notificationBody = "$userName needs help! Last seen: $location"
 
         val intent = Intent(this, MainActivity::class.java).apply {
@@ -162,7 +162,7 @@ class AnomalyNotificationService : FirebaseMessagingService() {
         val description = data["description"] ?: "Theft behavior detected"
         val deviceId = data["device_id"] ?: ""
 
-        val notificationTitle = "🔴 Theft Detected — $deviceName"
+        val notificationTitle = "Theft Detected — $deviceName"
         val notificationBody = description
 
         val intent = Intent(this, MainActivity::class.java).apply {
@@ -185,7 +185,7 @@ class AnomalyNotificationService : FirebaseMessagingService() {
     private fun handleShutdownAlert(data: Map<String, String>) {
         val message = data["message"] ?: "Server is shutting down"
 
-        val notificationTitle = "⚠️ Server Update"
+        val notificationTitle = "Server Update"
         val notificationBody = "$message. You may temporarily lose connection."
 
         showNotification(
@@ -224,7 +224,7 @@ class AnomalyNotificationService : FirebaseMessagingService() {
         }
 
         val notification = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(R.drawable.ic_stat_m)
+            .setSmallIcon(R.drawable.ic_stat_magneetar)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

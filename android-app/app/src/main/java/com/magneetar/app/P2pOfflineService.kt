@@ -476,9 +476,9 @@ class P2pOfflineService : Service() {
         return Notification.Builder(this, CHANNEL_ID)
             .setContentTitle("Offline device network")
             .setContentText("Paired devices can find this phone nearby")
-            .setSmallIcon(android.R.drawable.ic_menu_share)
+            .setSmallIcon(R.drawable.ic_stat_magneetar)
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopIntent)
+            .addAction(R.drawable.ic_stat_magneetar, "Stop", stopIntent)
             .build()
     }
 
