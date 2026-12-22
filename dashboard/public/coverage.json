@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-08-30T13:54:06.217749+00:00",
+  "timestamp": "2026-12-22T07:48:59.756683+00:00",
   "overall": {
-    "rate": 80.5,
+    "rate": 81.5,
     "total": 931,
     "covered": 931
   },
   "backend": {
-    "rate": 76.1,
+    "rate": 78.1,
     "total": 0,
     "covered": 0,
     "tests": 573,
@@ -31,13 +31,55 @@
       "covered": 0
     },
     {
-      "name": "routes",
+      "name": "domains",
       "rate": 0,
       "total": 0,
       "covered": 0
     },
     {
-      "name": "tests",
+      "name": "domains/business",
+      "rate": 0,
+      "total": 0,
+      "covered": 0
+    },
+    {
+      "name": "domains/command",
+      "rate": 0,
+      "total": 0,
+      "covered": 0
+    },
+    {
+      "name": "domains/device",
+      "rate": 0,
+      "total": 0,
+      "covered": 0
+    },
+    {
+      "name": "domains/evidence",
+      "rate": 0,
+      "total": 0,
+      "covered": 0
+    },
+    {
+      "name": "domains/geospatial",
+      "rate": 0,
+      "total": 0,
+      "covered": 0
+    },
+    {
+      "name": "domains/identity",
+      "rate": 0,
+      "total": 0,
+      "covered": 0
+    },
+    {
+      "name": "domains/notification",
+      "rate": 0,
+      "total": 0,
+      "covered": 0
+    },
+    {
+      "name": "...ins/observability",
       "rate": 0,
       "total": 0,
       "covered": 0
