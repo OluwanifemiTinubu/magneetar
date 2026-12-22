@@ -94,8 +94,18 @@ def redeem(token: str, code: str, device_key: str | None = DEVICE_KEY):
     )
 
 
+def live_db_path() -> str:
+    """The DB the running app uses.
+
+    conftest.py may point the shared database module at another file during a
+    full-suite run, so read the live attribute instead of the path this module
+    set at import time.
+    """
+    return database.DB_PATH
+
+
 def device_owner() -> str | None:
-    conn = sqlite3.connect(test_db_path)
+    conn = sqlite3.connect(live_db_path())
     conn.row_factory = sqlite3.Row
     try:
         row = conn.execute("SELECT owner_id FROM devices WHERE id=?", (DEVICE_ID,)).fetchone()
@@ -192,7 +202,7 @@ def test_expired_code_is_rejected():
     code = create_code(owner)
 
     past = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
-    conn = sqlite3.connect(test_db_path)
+    conn = sqlite3.connect(live_db_path())
     try:
         conn.execute("UPDATE device_transfer_codes SET expires_at=? WHERE device_id=?", (past, DEVICE_ID))
         conn.commit()
