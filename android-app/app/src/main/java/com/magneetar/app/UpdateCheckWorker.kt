@@ -166,7 +166,7 @@ class UpdateCheckWorker(
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setContentTitle("Magneetar update available")
             .setContentText("Version $version is ready — tap to update")
-            .setSmallIcon(android.R.drawable.ic_menu_info_details)
+            .setSmallIcon(R.drawable.ic_stat_magneetar)
             .setContentIntent(openPi)
             .addAction(0, "Update now", updatePi)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)

@@ -8,7 +8,6 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -28,7 +27,7 @@ class HomeFragment : Fragment() {
     private lateinit var tvScoreLabel: TextView
     private lateinit var tvScoreIssues: TextView
     private lateinit var tvScoreAlert: TextView
-    private lateinit var progressScore: ProgressBar
+    private lateinit var progressScore: ScoreRingView
     private lateinit var tvDeviceCount: TextView
     private lateinit var tvDeviceName: TextView
     private lateinit var tvDeviceModel: TextView
@@ -218,8 +217,10 @@ class HomeFragment : Fragment() {
         val lastLat = prefs.getFloat("last_lat", 0f)
         if (lastLat != 0f) score += 20 else issues++
 
-        progressScore.progress = score
+        progressScore.setScore(score)
         tvScoreValue.text = "$score"
+        tvScoreValue.setTextColor(ContextCompat.getColor(requireContext(),
+            if (score >= 80) R.color.status_online else if (score >= 50) R.color.alert_warning else R.color.alert_critical))
         tvScoreLabel.text = if (score >= 80) "PROTECTED" else if (score >= 50) "PARTIAL" else "AT RISK"
         tvScoreLabel.setTextColor(ContextCompat.getColor(requireContext(),
             if (score >= 80) R.color.status_online else if (score >= 50) R.color.alert_warning else R.color.alert_critical))
@@ -228,7 +229,7 @@ class HomeFragment : Fragment() {
             tvScoreIssues.text = "All systems operational"
             tvScoreAlert.visibility = View.GONE
         } else {
-            tvScoreIssues.text = "$issues issue${if (issues > 1) "s" else ""} require attention"
+            tvScoreIssues.text = "$issues issue${if (issues > 1) "s" else ""} ${if (issues > 1) "require" else "requires"} attention"
             tvScoreAlert.visibility = View.VISIBLE
             tvScoreAlert.text = "$issues Device Alert${if (issues > 1) "s" else ""}"
         }

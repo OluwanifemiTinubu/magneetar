@@ -36,10 +36,10 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Sentinel"
+                                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Magneetar"
                     android:textColor="@color/text_primary"
                     android:textSize="24sp"
                     android:textStyle="bold"/>
@@ -148,19 +148,15 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_card_dark">
 
-            <!-- Score ring -->
+            <!-- Score ring — a true circle (ScoreRingView), not a bar -->
             <FrameLayout
                 android:layout_width="100dp"
                 android:layout_height="100dp">
 
-                <ProgressBar
+                <com.magneetar.app.ScoreRingView
                     android:id="@+id/progress_score"
-                    style="@android:style/Widget.ProgressBar.Horizontal"
                     android:layout_width="100dp"
-                    android:layout_height="100dp"
-                    android:progressDrawable="@drawable/score_ring"
-                    android:max="100"
-                    android:progress="50"/>
+                    android:layout_height="100dp"/>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -172,8 +168,8 @@
                         android:id="@+id/tv_score_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="50"
-                        android:textColor="@color/accent_aubergine"
+                        android:text="—"
+                        android:textColor="@color/text_secondary"
                         android:textSize="28sp"
                         android:textStyle="bold"/>
 
@@ -181,8 +177,8 @@
                         android:id="@+id/tv_score_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="PROTECTED"
-                        android:textColor="@color/accent_aubergine"
+                        android:text="CHECKING"
+                        android:textColor="@color/text_secondary"
                         android:textSize="8sp"
                         android:letterSpacing="0.1"
                         android:textStyle="bold"/>
@@ -208,7 +204,7 @@
                     android:id="@+id/tv_score_issues"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="1 issue require attention"
+                    android:text="1 issue requires attention"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:layout_marginTop="4dp"/>
@@ -490,14 +486,14 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:src="@drawable/ic_tile_locate"
-                    android:tint="#A78BFA"
+                    android:tint="@color/md_theme_primaryBright"
                     android:contentDescription="@string/cd_locate"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Share Location"
-                    android:textColor="#A78BFA"
+                    android:textColor="@color/md_theme_primaryBright"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:layout_marginTop="8dp"/>

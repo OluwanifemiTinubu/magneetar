@@ -62,7 +62,11 @@ class DevicesFragment : Fragment() {
         val prefs = requireContext().getSharedPreferences("mt", 0)
         val serverUrl = prefs.getString("server_url", "") ?: ""
         val userToken = TokenVault.accessToken(requireContext())
-        if (serverUrl.isEmpty() || userToken.isEmpty()) return
+        if (serverUrl.isEmpty() || userToken.isEmpty()) {
+            tvEmpty.text = "Sign in to see your devices"
+            tvEmpty.visibility = View.VISIBLE
+            return
+        }
 
         val request = Request.Builder()
             .url("$serverUrl/api/dashboard/devices")
@@ -71,7 +75,15 @@ class DevicesFragment : Fragment() {
             .build()
 
         client.newCall(request).enqueue(object : Callback {
-            override fun onFailure(call: Call, e: IOException) {}
+            override fun onFailure(call: Call, e: IOException) {
+                // Never leave a blank tab: say why the list is empty.
+                activity?.runOnUiThread {
+                    if (layoutDeviceList.childCount == 0) {
+                        tvEmpty.text = "Could not load devices. Check your connection."
+                        tvEmpty.visibility = View.VISIBLE
+                    }
+                }
+            }
             override fun onResponse(call: Call, response: Response) {
                 val body = response.body?.string() ?: return
                 activity?.runOnUiThread {
@@ -135,6 +147,7 @@ class DevicesFragment : Fragment() {
         } else {
             statusBadge.text = "OFFLINE"
             statusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_offline))
+            statusBadge.setBackgroundResource(R.drawable.badge_offline)
         }
 
         val tvBattery = card.findViewById<TextView>(R.id.tv_battery)

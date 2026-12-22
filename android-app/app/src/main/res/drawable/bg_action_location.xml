@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Location action tile — brand accent, matching the other quick actions.
+     The old version used an off-brand blue fill and border. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#1A1A2E" />
+    <solid android:color="@color/action_location" />
     <corners android:radius="16dp" />
-    <stroke android:width="1dp" android:color="#1A818CF8" />
+    <stroke android:width="1dp" android:color="@color/action_locationBorder" />
 </shape>

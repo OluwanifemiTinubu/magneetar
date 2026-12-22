@@ -169,8 +169,8 @@ class ArmedAudioService : Service() {
                 mgr.notify(
                     REARM_NOTIF_ID,
                     NotificationCompat.Builder(context, CHANNEL_ID_REARM)
-                        .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                        .setContentTitle("🛡 Magneetar — audio watch off")
+                        .setSmallIcon(R.drawable.ic_stat_magneetar)
+                        .setContentTitle("Magneetar — audio watch off")
                         .setContentText("Tap to re-arm the audio evidence watch")
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setVisibility(NotificationCompat.VISIBILITY_SECRET)
@@ -462,9 +462,9 @@ class ArmedAudioService : Service() {
 
     private fun buildNotification(text: String) =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("🎙 Magneetar — audio watch")
+            .setContentTitle("Magneetar — audio watch")
             .setContentText(text)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setSmallIcon(R.drawable.ic_stat_magneetar)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setVisibility(NotificationCompat.VISIBILITY_SECRET)
             .setOngoing(true)

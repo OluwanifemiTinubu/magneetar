@@ -13,13 +13,19 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <TextView
+        <FrameLayout
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:background="@drawable/circle_avatar_purple"
-            android:gravity="center"
-            android:text="📱"
-            android:textSize="18sp"/>
+            android:background="@drawable/bg_device_avatar">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_tile_device"
+                android:tint="@color/text_secondary"
+                android:contentDescription="@string/cd_device"/>
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -69,16 +75,18 @@
         android:gravity="center_vertical"
         android:layout_marginTop="12dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🔋 "
-            android:textSize="13sp"/>
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:src="@drawable/ic_row_battery"
+            android:tint="@color/status_online"
+            android:contentDescription="@string/cd_battery"/>
 
         <TextView
             android:id="@+id/tv_battery"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
             android:text="100%"
             android:textColor="@color/status_online"
             android:textSize="13sp"/>
@@ -88,16 +96,18 @@
             android:layout_height="0dp"
             android:layout_weight="1"/>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="📍 "
-            android:textSize="13sp"/>
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:src="@drawable/ic_row_pin"
+            android:tint="@color/text_secondary"
+            android:contentDescription="@string/cd_location"/>
 
         <TextView
             android:id="@+id/tv_location"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
             android:text="No location"
             android:textColor="@color/text_secondary"
             android:textSize="12sp"/>
@@ -123,7 +133,9 @@
             android:text="Locate"
             android:textColor="@color/text_primary"
             android:textSize="13sp"
+            android:background="@drawable/btn_secondary"
             android:backgroundTint="@android:color/transparent"
+            android:stateListAnimator="@null"
             android:layout_marginEnd="4dp"/>
 
         <Button
@@ -134,7 +146,9 @@
             android:text="Lock"
             android:textColor="@color/text_primary"
             android:textSize="13sp"
+            android:background="@drawable/btn_secondary"
             android:backgroundTint="@android:color/transparent"
+            android:stateListAnimator="@null"
             android:layout_marginHorizontal="4dp"/>
 
         <Button
@@ -145,7 +159,9 @@
             android:text="Wipe"
             android:textColor="@color/alert_critical"
             android:textSize="13sp"
+            android:background="@drawable/btn_outline_red"
             android:backgroundTint="@android:color/transparent"
+            android:stateListAnimator="@null"
             android:layout_marginStart="4dp"/>
     </LinearLayout>
 </LinearLayout>

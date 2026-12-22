@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Offline status badge — neutral surface, grey text. The old code reused
+     the green badge_secured background when a device went offline. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#1A2334" />
+    <corners android:radius="6dp" />
+</shape>
