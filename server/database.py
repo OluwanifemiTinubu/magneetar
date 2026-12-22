@@ -1379,6 +1379,7 @@ def ensure_initialized() -> bool:
         "circles",  # Group device sharing
         "circle_members",
         "circle_devices",
+        "device_transfer_codes",  # Move a phone to another account
     }
     # ⚠️ Keep in sync with the CREATE TABLE devices columns in init_db() +
     # the guarded ALTER TABLE migrations below it. A stale list here makes
