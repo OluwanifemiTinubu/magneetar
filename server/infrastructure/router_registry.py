@@ -32,6 +32,11 @@ def register_all_routers(app: FastAPI) -> None:
 
     app.include_router(device_router)
 
+    # ── Device release requests (owner-approved move to another account) ────
+    from routes.release import router as release_router
+
+    app.include_router(release_router)
+
     # ── Web dashboard operations ──────────────────────────────────────────────
     from routes.dashboard import router as dashboard_router
 
