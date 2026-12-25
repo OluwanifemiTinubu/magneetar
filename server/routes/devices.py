@@ -1353,7 +1353,7 @@ async def post_heartbeat(
     # escalation to stolen.
     if hb.device_admin_active is False:
         db.execute(
-            "UPDATE devices SET waari_score = MAX(waari_score, 40) WHERE id=?",
+            "UPDATE devices SET waari_score = CASE WHEN waari_score > 40 " "THEN waari_score ELSE 40 END WHERE id=?",
             (device_id,),
         )
         db.commit()
@@ -1374,8 +1374,8 @@ async def post_heartbeat(
         hb_signal_score += waari.THEFT_SIGNALS["airplane_mode_on"]["weight"]
     if hb_signal_score:
         db.execute(
-            "UPDATE devices SET waari_score = MAX(waari_score, ?) WHERE id=?",
-            (hb_signal_score, device_id),
+            "UPDATE devices SET waari_score = CASE WHEN waari_score > ? " "THEN waari_score ELSE ? END WHERE id=?",
+            (hb_signal_score, hb_signal_score, device_id),
         )
         db.commit()
 

@@ -175,6 +175,18 @@ def translate_placeholders(sql: str) -> str:
     i, n = 0, 0
     while i < len(sql):
         ch = sql[i]
+        if ch == "-" and sql.startswith("--", i):
+            # Copy a line comment through untouched. An apostrophe inside it
+            # (e.g. "channel's") would otherwise open a fake string literal,
+            # swallow the rest of the query and leave every ? un-translated —
+            # Postgres then failed with "syntax error at end of input".
+            end = sql.find("\n", i)
+            if end == -1:
+                out.append(sql[i:])
+                break
+            out.append(sql[i:end])
+            i = end
+            continue
         if ch == "'":
             out.append(ch)
             i += 1

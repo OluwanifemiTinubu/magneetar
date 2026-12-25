@@ -326,14 +326,18 @@ async def delete_media(
     file_path = row["file_path"] if "file_path" in row.keys() else None
 
     if row["evidence_case_id"]:
+        photo_delta = 1 if row["type"] == "photo" else 0
+        audio_delta = 1 if row["type"] == "audio" else 0
         db.execute(
             """UPDATE evidence_cases
-               SET photo_count = MAX(0, photo_count - ?),
-                   audio_count = MAX(0, audio_count - ?)
+               SET photo_count = CASE WHEN photo_count > ? THEN photo_count - ? ELSE 0 END,
+                   audio_count = CASE WHEN audio_count > ? THEN audio_count - ? ELSE 0 END
                WHERE id=?""",
             (
-                1 if row["type"] == "photo" else 0,
-                1 if row["type"] == "audio" else 0,
+                photo_delta,
+                photo_delta,
+                audio_delta,
+                audio_delta,
                 row["evidence_case_id"],
             ),
         )
@@ -471,7 +475,7 @@ async def get_all_alerts(
                AND a.id IN (
                    SELECT MIN(b.id) FROM alerts b
                    GROUP BY b.device_id, b.alert_type,
-                            CAST(strftime('%s', replace(substr(b.sent_at, 1, 19), 'T', ' ')) AS INTEGER) / 10
+                            substr(b.sent_at, 1, 16)
                )
                ORDER BY a.sent_at DESC
                LIMIT ?""",
@@ -485,7 +489,7 @@ async def get_all_alerts(
                WHERE a.id IN (
                    SELECT MIN(b.id) FROM alerts b
                    GROUP BY b.device_id, b.alert_type,
-                            CAST(strftime('%s', replace(substr(b.sent_at, 1, 19), 'T', ' ')) AS INTEGER) / 10
+                            substr(b.sent_at, 1, 16)
                )
                ORDER BY a.sent_at DESC
                LIMIT ?""",
@@ -509,7 +513,7 @@ async def get_alerts(
         "SELECT * FROM alerts WHERE device_id=? "
         "AND id IN (SELECT MIN(b.id) FROM alerts b WHERE b.device_id=? "
         "           GROUP BY b.alert_type, "
-        "                    CAST(strftime('%s', replace(substr(b.sent_at, 1, 19), 'T', ' ')) AS INTEGER) / 10) "
+        "                    substr(b.sent_at, 1, 16)) "
         "ORDER BY sent_at DESC LIMIT 50",
         (device_id, device_id),
     ).fetchall()

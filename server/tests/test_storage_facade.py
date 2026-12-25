@@ -543,3 +543,23 @@ class TestPgStore:
         finally:
             if os.path.exists(path):
                 os.unlink(path)
+
+
+def test_placeholder_translation_ignores_sql_line_comments():
+    """An apostrophe inside a -- comment must not hide later placeholders.
+
+    A comment like "channel's own body" used to open a fake string literal,
+    swallow the rest of the query, and leave ``?`` un-translated, which made
+    Postgres answer "syntax error at end of input".
+    """
+    from storage import translate_placeholders
+
+    sql = (
+        "SELECT a.id FROM alerts a\n"
+        "-- each channel's own message body\n"
+        "WHERE a.device_id = ? AND a.id = ? LIMIT ?"
+    )
+    out = translate_placeholders(sql)
+    assert out.endswith("LIMIT $3")
+    assert "a.device_id = $1 AND a.id = $2" in out
+    assert "-- each channel's own message body" in out
