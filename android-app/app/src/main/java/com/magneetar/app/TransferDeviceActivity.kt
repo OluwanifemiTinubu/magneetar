@@ -29,7 +29,19 @@ class TransferDeviceActivity : AppCompatActivity() {
 
     private lateinit var etCode: EditText
     private lateinit var btnTransfer: Button
+    private lateinit var btnRequestRelease: Button
     private lateinit var tvStatus: TextView
+
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var polling = false
+
+    private val pollForAnswer = object : Runnable {
+        override fun run() {
+            if (!polling) return
+            checkReleaseStatus()
+            handler.postDelayed(this, 15_000L)
+        }
+    }
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -46,8 +58,174 @@ class TransferDeviceActivity : AppCompatActivity() {
         btnTransfer = findViewById(R.id.btn_transfer)
         tvStatus = findViewById(R.id.tv_transfer_status)
 
+        btnRequestRelease = findViewById(R.id.btn_request_release)
+
         findViewById<View>(R.id.btn_back).setOnClickListener { finish() }
         btnTransfer.setOnClickListener { submit() }
+        btnRequestRelease.setOnClickListener { requestRelease() }
+    }
+
+    override fun onDestroy() {
+        polling = false
+        handler.removeCallbacks(pollForAnswer)
+        super.onDestroy()
+    }
+
+    /**
+     * Ask the owner to release this phone instead of typing a code.
+     *
+     * The server emails the owner a one-tap Approve link and releases the
+     * phone by itself after 72 hours if nobody answers. This screen then
+     * polls the status so the phone adopts the new account without the user
+     * doing anything else.
+     */
+    private fun requestRelease() {
+        val prefs = getSharedPreferences("mt", MODE_PRIVATE)
+        val serverUrl = prefs.getString("server_url", "") ?: ""
+        val deviceId = prefs.getString("device_id", "") ?: ""
+        val deviceKey = prefs.getString("device_key", "") ?: ""
+        val userToken = TokenVault.accessToken(this)
+
+        if (serverUrl.isEmpty() || userToken.isEmpty()) {
+            showStatus(getString(R.string.signin_subtitle))
+            return
+        }
+        if (deviceId.isEmpty() || deviceKey.isEmpty()) {
+            showStatus(getString(R.string.transfer_device_not_ready))
+            return
+        }
+
+        btnRequestRelease.isEnabled = false
+        showStatus(getString(R.string.release_sending))
+
+        val body = JSONObject().put("device_id", deviceId).toString()
+        val request = Request.Builder()
+            .url("$serverUrl/api/device/release-request")
+            .addHeader("Authorization", "Bearer $userToken")
+            .addHeader("x-device-key", deviceKey)
+            .post(body.toRequestBody(JSON))
+            .build()
+
+        client.newCall(request).enqueue(object : okhttp3.Callback {
+            override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                runOnUiThread {
+                    btnRequestRelease.isEnabled = true
+                    showStatus(getString(R.string.release_error))
+                }
+            }
+
+            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                val text = response.body?.string() ?: ""
+                runOnUiThread {
+                    if (!response.isSuccessful) {
+                        btnRequestRelease.isEnabled = true
+                        val detail = try {
+                            JSONObject(text).optString("detail")
+                        } catch (_: Exception) {
+                            ""
+                        }
+                        showStatus(detail.ifEmpty { getString(R.string.release_error) })
+                        return@runOnUiThread
+                    }
+
+                    val json = try {
+                        JSONObject(text)
+                    } catch (_: Exception) {
+                        JSONObject()
+                    }
+                    when (json.optString("status")) {
+                        "unowned" -> {
+                            btnRequestRelease.isEnabled = true
+                            showStatus(getString(R.string.release_unowned))
+                        }
+                        "pending" -> {
+                            val masked = json.optString("owner_email")
+                            showStatus(
+                                if (masked.isNotEmpty() && masked != "•••") {
+                                    getString(R.string.release_waiting, masked)
+                                } else {
+                                    getString(R.string.release_no_email)
+                                }
+                            )
+                            startPolling()
+                        }
+                        else -> {
+                            btnRequestRelease.isEnabled = true
+                            startPolling()
+                        }
+                    }
+                }
+            }
+        })
+    }
+
+    private fun startPolling() {
+        if (polling) return
+        polling = true
+        handler.postDelayed(pollForAnswer, 5_000L)
+    }
+
+    private fun checkReleaseStatus() {
+        val prefs = getSharedPreferences("mt", MODE_PRIVATE)
+        val serverUrl = prefs.getString("server_url", "") ?: ""
+        val deviceId = prefs.getString("device_id", "") ?: ""
+        val deviceKey = prefs.getString("device_key", "") ?: ""
+        if (serverUrl.isEmpty() || deviceId.isEmpty()) return
+
+        val request = Request.Builder()
+            .url("$serverUrl/api/device/release-status?device_id=$deviceId")
+            .addHeader("x-device-key", deviceKey)
+            .get()
+            .build()
+
+        client.newCall(request).enqueue(object : okhttp3.Callback {
+            override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                // Offline: keep polling, the answer stays valid for 72 hours.
+            }
+
+            override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                val text = response.body?.string() ?: ""
+                if (!response.isSuccessful) return
+                val status = try {
+                    JSONObject(text).optString("status")
+                } catch (_: Exception) {
+                    return
+                }
+                runOnUiThread {
+                    when (status) {
+                        "released_owner", "released_auto" -> finishRelease()
+                        "denied" -> {
+                            polling = false
+                            handler.removeCallbacks(pollForAnswer)
+                            btnRequestRelease.isEnabled = true
+                            showStatus(getString(R.string.release_denied))
+                        }
+                    }
+                }
+            }
+        })
+    }
+
+    private fun finishRelease() {
+        polling = false
+        handler.removeCallbacks(pollForAnswer)
+        val prefs = getSharedPreferences("mt", MODE_PRIVATE)
+        prefs.edit().putBoolean("device_linked_elsewhere", false).apply()
+        ContextCompat.startForegroundService(
+            this@TransferDeviceActivity,
+            Intent(this@TransferDeviceActivity, TrackingService::class.java)
+        )
+        tvStatus.setTextColor(ContextCompat.getColor(this@TransferDeviceActivity, R.color.status_online))
+        tvStatus.text = getString(R.string.transfer_success)
+        tvStatus.visibility = View.VISIBLE
+        handler.postDelayed({
+            startActivity(
+                Intent(this@TransferDeviceActivity, DashboardActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+            )
+            finish()
+        }, 1200)
     }
 
     private fun submit() {

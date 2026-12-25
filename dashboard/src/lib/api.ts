@@ -558,6 +558,28 @@ class MagneetarAPI {
     return this.request(`/api/dashboard/devices/${deviceId}/transfer-code`, 'POST', {});
   }
 
+  /**
+   * The phone's open release request, if any. A phone still linked to an old
+   * account asks its owner to release it; the owner answers here or from the
+   * emailed link, and the phone releases itself after 72 hours of silence.
+   */
+  async getReleaseRequest(deviceId: string): Promise<{
+    status: string;
+    requester_email?: string | null;
+    expires_at?: string;
+  }> {
+    return this.request(`/api/dashboard/devices/${deviceId}/release-request`);
+  }
+
+  async decideReleaseRequest(
+    deviceId: string,
+    action: 'approve' | 'deny',
+  ): Promise<{ status: string }> {
+    return this.request(`/api/dashboard/devices/${deviceId}/release-request`, 'POST', {
+      action,
+    });
+  }
+
   async deleteDevice(
     deviceId: string,
     password: string,

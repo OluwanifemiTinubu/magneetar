@@ -114,4 +114,16 @@
     <string name="transfer_link">Linked to another account — tap to transfer</string>
     <string name="transfer_success">Phone moved to your account</string>
     <string name="transfer_failed">Could not move the phone. Check the code and try again.</string>
+    <string name="transfer_device_not_ready">This phone is not registered yet. Keep the app open for a moment and try again.</string>
+
+    <!-- Device release request (no code needed) -->
+    <string name="release_title">No code? Ask the owner</string>
+    <string name="release_body">We email the current owner. They approve with one tap. If nobody answers, this phone releases itself in 72 hours.</string>
+    <string name="release_button">Ask the owner to release this phone</string>
+    <string name="release_sending">Sending the request…</string>
+    <string name="release_waiting">Request sent to %1$s. We check for an answer every few seconds.</string>
+    <string name="release_no_email">Request sent. We check for an answer every few seconds.</string>
+    <string name="release_denied">The owner kept this phone on their account. Get a transfer code from them instead.</string>
+    <string name="release_unowned">This phone has no owner. Keep the app open for a moment.</string>
+    <string name="release_error">Could not send the request. Check your network and try again.</string>
 </resources>

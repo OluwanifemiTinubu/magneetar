@@ -32,7 +32,7 @@ from database import delete_device_cascade, get_db, log_audit
 from encryption import decrypt_location, decrypt_location_row
 from fastapi import APIRouter, Depends, HTTPException
 from logging_config import get_logger
-from models import DeviceClaimByPairingRequest, ShareRequest
+from models import DeviceClaimByPairingRequest, DeviceReleaseDecision, ShareRequest
 from routes.dashboard_helpers import (
     LIVE_FIX_ORDER_SQL,
     _assert_device_access,
@@ -608,6 +608,74 @@ async def create_device_transfer_code(
         "expires_at": expires_at.isoformat(),
         "expires_in_minutes": 15,
     }
+
+
+@router.get("/api/dashboard/devices/{device_id}/release-request")
+async def get_device_release_request(
+    device_id: str,
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """The open release request for this phone, if any.
+
+    A phone that is still linked to an old account can ask to move. The owner
+    sees the request here and can approve it without the emailed link (email
+    delivery depends on the instance's mail provider).
+    """
+    _assert_device_access(db, device_id, auth, min_role="owner")
+    row = db.execute(
+        "SELECT status, created_at, expires_at, requester_user_id " "FROM device_release_requests WHERE device_id=?",
+        (device_id,),
+    ).fetchone()
+    if row is None:
+        return {"status": "none", "device_id": device_id}
+    requester = None
+    if row["requester_user_id"]:
+        user_row = db.execute("SELECT email FROM users WHERE id=?", (row["requester_user_id"],)).fetchone()
+        requester = user_row["email"] if user_row else None
+    return {
+        "status": row["status"],
+        "device_id": device_id,
+        "expires_at": str(row["expires_at"]),
+        "requester_email": requester,
+    }
+
+
+@router.post("/api/dashboard/devices/{device_id}/release-request")
+async def decide_device_release_request(
+    device_id: str,
+    decision: DeviceReleaseDecision,
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Owner approves or denies the phone's release request from the dashboard."""
+    _assert_device_access(db, device_id, auth, min_role="owner")
+    user_id = _resolve_user_id(auth)
+    row = db.execute(
+        "SELECT requester_user_id, status FROM device_release_requests WHERE device_id=?",
+        (device_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="No release request for this device")
+    if row["status"] != "pending":
+        raise HTTPException(status_code=400, detail=f"Request already {row['status']}")
+
+    # Local import keeps the module graph acyclic (routes.release imports from
+    # routes.devices, and dashboard_devices is imported by routes.dashboard).
+    from routes.release import _release_device
+
+    if decision.action == "approve":
+        _release_device(db, device_id, row["requester_user_id"], "released_owner")
+        log_audit("device_release_approved", actor=user_id or "owner", details=f"Device: {device_id}")
+        return {"status": "released_owner", "device_id": device_id}
+
+    db.execute(
+        "UPDATE device_release_requests SET status='denied', decided_at=CURRENT_TIMESTAMP " "WHERE device_id=?",
+        (device_id,),
+    )
+    db.commit()
+    log_audit("device_release_denied", actor=user_id or "owner", details=f"Device: {device_id}")
+    return {"status": "denied", "device_id": device_id}
 
 
 @router.post("/api/dashboard/devices/{device_id}/recover")

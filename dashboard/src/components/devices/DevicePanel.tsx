@@ -105,6 +105,13 @@ export function DevicePanel() {
   const [transferCode, setTransferCode] = useState('');
   const [transferSaving, setTransferSaving] = useState(false);
   const [transferError, setTransferError] = useState('');
+  const [releaseRequest, setReleaseRequest] = useState<{
+    status: string;
+    requester_email?: string | null;
+  } | null>(null);
+  const [releaseSaving, setReleaseSaving] = useState(false);
+  const [releaseError, setReleaseError] = useState('');
+  const [releaseDone, setReleaseDone] = useState('');
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [nameSaving, setNameSaving] = useState(false);
@@ -239,6 +246,36 @@ export function DevicePanel() {
       setTransferError(e.message || 'Failed to create transfer code');
     } finally {
       setTransferSaving(false);
+    }
+  };
+
+  const loadReleaseRequest = async () => {
+    if (!device) return;
+    setReleaseError('');
+    try {
+      const res = await getAPI().getReleaseRequest(device.id);
+      setReleaseRequest(res.status === 'none' ? null : res);
+    } catch {
+      setReleaseRequest(null);
+    }
+  };
+
+  const answerReleaseRequest = async (action: 'approve' | 'deny') => {
+    if (!device || releaseSaving) return;
+    setReleaseSaving(true);
+    setReleaseError('');
+    try {
+      await getAPI().decideReleaseRequest(device.id, action);
+      setReleaseDone(
+        action === 'approve'
+          ? 'Released — this phone now belongs to the account that asked.'
+          : 'Denied — the phone stays on your account.',
+      );
+      setReleaseRequest(null);
+    } catch (e: any) {
+      setReleaseError(e?.message || 'Could not answer the request');
+    } finally {
+      setReleaseSaving(false);
     }
   };
 
@@ -828,6 +865,8 @@ export function DevicePanel() {
                 setShowTransfer(true);
                 setTransferCode('');
                 setTransferError('');
+                setReleaseDone('');
+                void loadReleaseRequest();
               }}
               startIcon={<ArrowRightLeft size={14} />}
             >
@@ -840,6 +879,41 @@ export function DevicePanel() {
                 then open Magneetar on the phone, tap “Move this phone”, and enter the code. The
                 code works once and expires after 15 minutes.
               </div>
+              {releaseRequest?.status === 'pending' && (
+                <div className="rounded border border-mag-border bg-mag-surface-2 px-4 py-3 space-y-2">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-mag-text-3">
+                    Release request
+                  </div>
+                  <div className="text-xs font-mono text-mag-text-2">
+                    {releaseRequest.requester_email || 'Someone'}
+                    {' asked to move this phone to their account. Release it only if that is you.'}
+                  </div>
+                  <div className="flex gap-2">
+                    <MagButton
+                      variant="primary"
+                      size="sm"
+                      onClick={() => answerReleaseRequest('approve')}
+                      disabled={releaseSaving}
+                    >
+                      {releaseSaving ? 'WORKING...' : 'Release Phone'}
+                    </MagButton>
+                    <MagButton
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => answerReleaseRequest('deny')}
+                      disabled={releaseSaving}
+                    >
+                      Keep on My Account
+                    </MagButton>
+                  </div>
+                </div>
+              )}
+              {releaseDone && (
+                <div className="text-[11px] font-mono text-emerald-400">{releaseDone}</div>
+              )}
+              {releaseError && (
+                <div className="text-[11px] font-mono text-red-400">{releaseError}</div>
+              )}
               <div className="flex gap-2">
                 <MagButton
                   variant="primary"

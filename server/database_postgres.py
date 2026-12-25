@@ -121,6 +121,18 @@ class PostgresDatabase:
                         expires_at TIMESTAMPTZ NOT NULL
                     );
 
+                    CREATE TABLE IF NOT EXISTS device_release_requests (
+                        id TEXT PRIMARY KEY,
+                        device_id TEXT NOT NULL UNIQUE,
+                        owner_id TEXT,
+                        requester_user_id TEXT,
+                        token_hash TEXT NOT NULL,
+                        status TEXT NOT NULL DEFAULT 'pending',
+                        created_at TIMESTAMPTZ DEFAULT NOW(),
+                        expires_at TIMESTAMPTZ NOT NULL,
+                        decided_at TIMESTAMPTZ
+                    );
+
                     CREATE TABLE IF NOT EXISTS locations (
                         id BIGSERIAL PRIMARY KEY,
                         device_id TEXT NOT NULL REFERENCES devices(id),

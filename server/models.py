@@ -34,6 +34,23 @@ class DeviceRegistration(BaseModel):
         return v
 
 
+class DeviceReleaseRequest(BaseModel):
+    """Ask the current owner to release a phone to the holder's account.
+
+    The phone proves possession with `x-device-key`; the signed-in account is
+    the target. The owner answers from an emailed link, and the request
+    releases the phone by itself after the deadline if nobody answers.
+    """
+
+    device_id: str = Field(..., min_length=3, max_length=64)
+
+
+class DeviceReleaseDecision(BaseModel):
+    """Owner's answer to a release request: 'approve' or 'deny'."""
+
+    action: str = Field(..., pattern="^(approve|deny)$")
+
+
 class DeviceTransferRequest(BaseModel):
     """Move a device to the signed-in account with an owner-issued code.
 

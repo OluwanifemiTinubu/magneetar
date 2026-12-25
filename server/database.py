@@ -164,6 +164,22 @@ def init_db(db_path: str = None):
             expires_at TIMESTAMP NOT NULL
         );
 
+        -- ─── Device release requests ("this phone belongs to me now") ──────
+        -- The holder of a phone asks its owner to release it. The owner gets
+        -- an emailed link; if they do not answer within the window, the
+        -- device releases itself so a dead account cannot brick a phone.
+        CREATE TABLE IF NOT EXISTS device_release_requests (
+            id TEXT PRIMARY KEY,
+            device_id TEXT NOT NULL UNIQUE,
+            owner_id TEXT,
+            requester_user_id TEXT,
+            token_hash TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            expires_at TIMESTAMP NOT NULL,
+            decided_at TIMESTAMP
+        );
+
         -- ─── Cell Location Cache (offline command relay) ───────────────────
         -- Maps a cell-tower fingerprint (MCC/MNC/TAC/CID list, as reported by
         -- an offline device) to approximate coordinates, resolved lazily by a
@@ -1380,6 +1396,7 @@ def ensure_initialized() -> bool:
         "circle_members",
         "circle_devices",
         "device_transfer_codes",  # Move a phone to another account
+        "device_release_requests",  # Owner-approved / timed release
     }
     # ⚠️ Keep in sync with the CREATE TABLE devices columns in init_db() +
     # the guarded ALTER TABLE migrations below it. A stale list here makes
