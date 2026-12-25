@@ -51,17 +51,22 @@
                     android:gravity="center_vertical"
                     android:layout_marginTop="4dp">
 
+                    <!-- Hidden until the server says whether the phone is
+                         reporting. A green dot on launch would claim a status
+                         the app has not checked yet. -->
                     <View
+                        android:id="@+id/dot_system_status"
                         android:layout_width="8dp"
                         android:layout_height="8dp"
-                        android:background="@drawable/dot_green"/>
+                        android:background="@drawable/dot_green"
+                        android:visibility="gone"/>
 
                     <TextView
                         android:id="@+id/tv_system_status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="SYS ACTIVE"
-                        android:textColor="@color/status_online"
+                        android:text="CHECKING"
+                        android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:letterSpacing="0.05"
                         android:layout_marginStart="6dp"/>
@@ -204,7 +209,7 @@
                     android:id="@+id/tv_score_issues"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="1 issue requires attention"
+                    android:text="Checking the phone state…"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     android:layout_marginTop="4dp"/>
@@ -216,17 +221,19 @@
                     android:layout_marginTop="8dp">
 
                     <TextView
+                        android:id="@+id/tv_score_tracking"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="● Tracking Active"
-                        android:textColor="@color/status_online"
+                        android:text="● Checking tracking"
+                        android:textColor="@color/text_secondary"
                         android:textSize="12sp"/>
 
                     <TextView
+                        android:id="@+id/tv_score_imei"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="● IMEI Registered"
-                        android:textColor="@color/status_online"
+                        android:text="● Checking IMEI"
+                        android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp"/>
 
@@ -265,7 +272,7 @@
                 android:id="@+id/tv_device_count"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="1 device"
+                android:text="— devices"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp"/>
         </LinearLayout>
@@ -310,7 +317,7 @@
                         android:id="@+id/tv_device_name"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Samsung SM-A037F"
+                        android:text="—"
                         android:textColor="@color/text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold"/>
@@ -319,7 +326,7 @@
                         android:id="@+id/tv_device_model"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Samsung · Android 13"
+                        android:text="Loading…"
                         android:textColor="@color/text_secondary"
                         android:textSize="12sp"
                         android:layout_marginTop="2dp"/>
@@ -329,8 +336,8 @@
                     android:id="@+id/tv_device_status_badge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="SECURED"
-                    android:textColor="@color/status_online"
+                    android:text="—"
+                    android:textColor="@color/text_secondary"
                     android:textSize="11sp"
                     android:textStyle="bold"
                     android:letterSpacing="0.05"
@@ -362,7 +369,7 @@
                     android:id="@+id/tv_battery"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="100%"
+                    android:text="—"
                     android:textColor="@color/status_online"
                     android:textSize="13sp"
                     android:layout_marginStart="5dp"/>
@@ -383,7 +390,7 @@
                     android:id="@+id/tv_location"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Awaiting location fix"
+                    android:text="—"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     android:layout_marginStart="5dp"/>

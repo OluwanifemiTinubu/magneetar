@@ -28,6 +28,9 @@ class HomeFragment : Fragment() {
     private lateinit var tvScoreLabel: TextView
     private lateinit var tvScoreIssues: TextView
     private lateinit var tvScoreAlert: TextView
+    private lateinit var tvScoreTracking: TextView
+    private lateinit var tvScoreImei: TextView
+    private lateinit var dotSystemStatus: View
     private lateinit var progressScore: ScoreRingView
     private lateinit var tvDeviceCount: TextView
     private lateinit var tvDeviceName: TextView
@@ -70,6 +73,9 @@ class HomeFragment : Fragment() {
         tvScoreLabel = view.findViewById(R.id.tv_score_label)
         tvScoreIssues = view.findViewById(R.id.tv_score_issues)
         tvScoreAlert = view.findViewById(R.id.tv_score_alert)
+        tvScoreTracking = view.findViewById(R.id.tv_score_tracking)
+        tvScoreImei = view.findViewById(R.id.tv_score_imei)
+        dotSystemStatus = view.findViewById(R.id.dot_system_status)
         progressScore = view.findViewById(R.id.progress_score)
         tvDeviceCount = view.findViewById(R.id.tv_device_count)
         tvDeviceName = view.findViewById(R.id.tv_device_name)
@@ -139,7 +145,22 @@ class HomeFragment : Fragment() {
         val userToken = TokenVault.accessToken(requireContext())
 
         if (serverUrl.isEmpty() || userToken.isEmpty()) {
+            // Nothing is known yet, so show nothing as fact.
+            tvSystemStatus.text = "NOT SIGNED IN"
+            tvSystemStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+            dotSystemStatus.visibility = View.GONE
             tvDeviceName.text = "Not signed in"
+            tvDeviceModel.text = "Sign in to see your phones"
+            tvDeviceCount.text = "— devices"
+            tvDeviceStatusBadge.text = "—"
+            tvDeviceStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+            tvBattery.text = "—"
+            tvLocation.text = "—"
+            tvDeviceStatusBadge.visibility = View.GONE
+            tvScoreIssues.text = "Nothing to score yet"
+            setQuickActionsEnabled(false)
+            setCheckRow(tvScoreTracking, "● Tracking unknown", null)
+            setCheckRow(tvScoreImei, "● IMEI unknown", null)
             tvTransferDevice.visibility = View.GONE
             return
         }
@@ -160,6 +181,18 @@ class HomeFragment : Fragment() {
                         val arr = json.optJSONArray("devices") ?: return@runOnUiThread
 
                         if (arr.length() == 0) {
+                            tvSystemStatus.text = "NO DEVICE"
+                            tvSystemStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+                            dotSystemStatus.visibility = View.GONE
+                            tvBattery.text = "—"
+                            tvLocation.text = "—"
+                            tvDeviceStatusBadge.visibility = View.GONE
+                            tvScoreIssues.text = "No phone linked, so nothing to score"
+                            tvScoreValue.text = "—"
+                            tvScoreLabel.text = "NO DEVICE"
+                            setQuickActionsEnabled(false)
+                            setCheckRow(tvScoreTracking, "● No phone to track", false)
+                            setCheckRow(tvScoreImei, "● IMEI unknown", null)
                             val linkedElsewhere = prefs.getBoolean("device_linked_elsewhere", false)
                             tvTransferDevice.visibility = if (linkedElsewhere) View.VISIBLE else View.GONE
                             if (linkedElsewhere) {
@@ -177,8 +210,15 @@ class HomeFragment : Fragment() {
 
                         tvTransferDevice.visibility = View.GONE
 
+                        tvDeviceStatusBadge.visibility = View.VISIBLE
+                        setQuickActionsEnabled(true)
                         val device = arr.getJSONObject(0)
-                        val name = device.optString("alias") ?: device.optString("model", "Device")
+                        // optString returns the text "null" for a JSON null,
+                        // so an unnamed phone used to show "null" as its name.
+                        val name = device.optString("alias")
+                            .takeIf { it.isNotBlank() && it != "null" }
+                            ?: device.optString("model").takeIf { it.isNotBlank() && it != "null" }
+                            ?: "This phone"
                         val model = device.optString("model", "")
                         val isOnline = device.optBoolean("is_online", false)
                         val battery = device.optInt("battery_percent", -1)
@@ -200,6 +240,9 @@ class HomeFragment : Fragment() {
                             tvDeviceStatusBadge.text = "OFFLINE"
                             tvDeviceStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_offline))
                         }
+                        dotSystemStatus.setBackgroundResource(if (isOnline) R.drawable.dot_green else R.drawable.dot_red)
+                        dotSystemStatus.visibility = View.VISIBLE
+                        setCheckRow(tvScoreTracking, if (isOnline) "● Tracking active" else "● Tracking offline", isOnline)
 
                         tvBattery.text = if (battery >= 0) "$battery%" else "—"
 
@@ -225,16 +268,59 @@ class HomeFragment : Fragment() {
         })
     }
 
+    /**
+     * Quick actions act on a linked phone. With no phone they can only fail,
+     * so dim them and say why instead of pretending the tap did something.
+     */
+    private fun setQuickActionsEnabled(enabled: Boolean) {
+        val view = view ?: return
+        for (id in intArrayOf(R.id.cmd_lock, R.id.cmd_alarm, R.id.cmd_locate, R.id.cmd_sos)) {
+            view.findViewById<View>(id)?.apply {
+                alpha = if (enabled) 1f else 0.35f
+                isClickable = enabled
+                isFocusable = enabled
+            }
+        }
+    }
+
+    /**
+     * One check row: green when true, grey when unknown, warning when false.
+     * `null` means the app has no real answer yet, so it must not claim one.
+     */
+    private fun setCheckRow(tv: TextView, text: String, ok: Boolean?) {
+        tv.text = text
+        val color = when (ok) {
+            true -> R.color.status_online
+            false -> R.color.alert_warning
+            null -> R.color.text_secondary
+        }
+        tv.setTextColor(ContextCompat.getColor(requireContext(), color))
+    }
+
     private fun updateSecurityScore(isOnline: Boolean, battery: Int) {
         var score = 0
-        var issues = 0
+        // Name each finding: "3 Device Alerts" claimed alerts the server never
+        // sent, and a bare count says nothing about what is wrong.
+        val findings = mutableListOf<String>()
 
-        score += 30 // IMEI registered
-        if (isOnline) score += 30 else issues++
-        if (battery > 20) score += 20 else if (battery > 0) score += 10 else issues++
+        // IMEI: Android 10+ hides it from normal apps, so ask the phone, not a
+        // constant. An empty value is a real finding (no IMEI on the server).
         val prefs = requireContext().getSharedPreferences("mt", 0)
+        val hasImei = (prefs.getString("device_imei", "") ?: "").isNotEmpty()
+        var issues = 0
+        if (hasImei) {
+            score += 30
+            setCheckRow(tvScoreImei, "● IMEI read", true)
+        } else {
+            // IMEI already has its own row, so it is counted but not repeated
+            // in the summary line below it.
+            issues++
+            setCheckRow(tvScoreImei, "● IMEI not available", false)
+        }
+        if (isOnline) score += 30 else { issues++; findings += "phone offline" }
+        if (battery > 20) score += 20 else if (battery > 0) score += 10 else { issues++; findings += "battery low" }
         val lastLat = prefs.getFloat("last_lat", 0f)
-        if (lastLat != 0f) score += 20 else issues++
+        if (lastLat != 0f) score += 20 else { issues++; findings += "no location fix" }
 
         progressScore.setScore(score)
         tvScoreValue.text = "$score"
@@ -249,8 +335,12 @@ class HomeFragment : Fragment() {
             tvScoreAlert.visibility = View.GONE
         } else {
             tvScoreIssues.text = "$issues issue${if (issues > 1) "s" else ""} ${if (issues > 1) "require" else "requires"} attention"
-            tvScoreAlert.visibility = View.VISIBLE
-            tvScoreAlert.text = "$issues Device Alert${if (issues > 1) "s" else ""}"
+            if (findings.isEmpty()) {
+                tvScoreAlert.visibility = View.GONE
+            } else {
+                tvScoreAlert.visibility = View.VISIBLE
+                tvScoreAlert.text = "● " + findings.joinToString(" · ")
+            }
         }
     }
 

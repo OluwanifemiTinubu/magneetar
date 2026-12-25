@@ -111,7 +111,7 @@
     <string name="transfer_code_label">Transfer code</string>
     <string name="transfer_code_hint">ABC123</string>
     <string name="transfer_button">Move this phone</string>
-    <string name="transfer_link">This phone is linked to another account — tap to transfer it</string>
+    <string name="transfer_link">Linked to another account — tap to transfer</string>
     <string name="transfer_success">Phone moved to your account</string>
     <string name="transfer_failed">Could not move the phone. Check the code and try again.</string>
 </resources>

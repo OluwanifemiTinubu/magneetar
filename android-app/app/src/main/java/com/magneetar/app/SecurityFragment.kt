@@ -252,8 +252,14 @@ class SecurityFragment : Fragment() {
         val hasPin = requireContext().getSharedPreferences("mt_security", 0).getString("pin_hash", null) != null
         tvTrackingStatus.text = if (isTracking) "Active" else "Inactive"
         tvTrackingStatus.setTextColor(resources.getColor(if (isTracking) R.color.status_green else R.color.status_yellow, null))
-        tvEncryptionStatus.text = "AES-256 Enabled"
-        tvEncryptionStatus.setTextColor(resources.getColor(R.color.status_green, null))
+        // Say what is actually encrypted: the session token lives in the
+        // Android Keystore (AES-GCM). App prefs and media are not encrypted
+        // on the phone, so "AES-256 Enabled" claimed more than the app does.
+        val hasSession = TokenVault.accessToken(requireContext()).isNotEmpty()
+        tvEncryptionStatus.text = if (hasSession) "Keystore (session token)" else "No session token"
+        tvEncryptionStatus.setTextColor(
+            resources.getColor(if (hasSession) R.color.status_green else R.color.status_yellow, null)
+        )
         tvAuthStatus.text = if (hasPin) "Biometric + PIN" else "Basic"
         tvAuthStatus.setTextColor(resources.getColor(if (hasPin) R.color.status_green else R.color.status_yellow, null))
 
