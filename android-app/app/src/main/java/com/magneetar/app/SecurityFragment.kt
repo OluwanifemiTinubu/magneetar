@@ -260,17 +260,29 @@ class SecurityFragment : Fragment() {
         tvEncryptionStatus.setTextColor(
             resources.getColor(if (hasSession) R.color.status_green else R.color.status_yellow, null)
         )
-        tvAuthStatus.text = if (hasPin) "Biometric + PIN" else "Basic"
+        // Only an app PIN is checked here — biometrics are not enrolled by
+        // Magneetar itself, so the old "Biometric + PIN" label claimed more.
+        tvAuthStatus.text = if (hasPin) "App PIN set" else "No app PIN"
         tvAuthStatus.setTextColor(resources.getColor(if (hasPin) R.color.status_green else R.color.status_yellow, null))
 
-        updateSecurityScore(isTracking, dpm.isAdminActive(adminReceiver), hasPin)
+        updateSecurityScore(isTracking, dpm.isAdminActive(adminReceiver))
     }
 
-    private fun updateSecurityScore(tracking: Boolean, adminActive: Boolean, pinSet: Boolean) {
-        var score = 30
-        if (tracking) score += 25
-        if (adminActive) score += 25
-        if (pinSet) score += 20
+    /**
+     * Same four checks and the same weights as the Home screen (SecurityScore),
+     * so both screens show one number for the same phone. The old version had
+     * its own formula and opened at a fixed 30, which disagreed with Home.
+     */
+    private fun updateSecurityScore(tracking: Boolean, adminActive: Boolean) {
+        val prefs = requireContext().getSharedPreferences("mt", Context.MODE_PRIVATE)
+        val score = SecurityScore.of(
+            SecurityScore.Inputs(
+                tracking = tracking,
+                adminActive = adminActive,
+                hasLocation = prefs.getFloat("last_lat", 0f) != 0f,
+                batteryOk = prefs.getInt("last_battery", -1) > 20,
+            )
+        )
         tvSecurityScore.text = "$score"
         progressSecurityScore.setScore(score)
         tvSecurityScore.setTextColor(

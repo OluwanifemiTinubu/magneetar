@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -96,7 +97,9 @@ class HomeFragment : Fragment() {
         // Quick actions
         view.findViewById<View>(R.id.cmd_lock)?.setOnClickListener { sendCommand("lock") }
         view.findViewById<View>(R.id.cmd_alarm)?.setOnClickListener { sendCommand("alarm") }
-        view.findViewById<View>(R.id.cmd_locate)?.setOnClickListener { sendCommand("locate") }
+        // "locate" is not a server command; the validator accepts
+        // "location_burst", so the old tile was rejected every time.
+        view.findViewById<View>(R.id.cmd_locate)?.setOnClickListener { sendCommand("location_burst") }
         view.findViewById<View>(R.id.cmd_sos)?.setOnClickListener { confirmSOS() }
 
         tvViewAll.setOnClickListener {
@@ -254,12 +257,16 @@ class HomeFragment : Fragment() {
 
                         updateSecurityScore(isOnline, battery)
 
-                        // Save for police report
+                        // Save for the police report, for the quick actions
+                        // (they need the device id) and for the score shown on
+                        // the Security screen.
                         prefs.edit()
                             .putFloat("last_lat", lat.toFloat())
                             .putFloat("last_lng", lng.toFloat())
                             .putString("device_model", model)
                             .putString("device_name", name)
+                            .putString("selected_device_id", device.optString("id"))
+                            .putInt("last_battery", battery)
                             .apply()
 
                     } catch (_: Exception) {}
@@ -298,49 +305,54 @@ class HomeFragment : Fragment() {
     }
 
     private fun updateSecurityScore(isOnline: Boolean, battery: Int) {
-        var score = 0
-        // Name each finding: "3 Device Alerts" claimed alerts the server never
-        // sent, and a bare count says nothing about what is wrong.
-        val findings = mutableListOf<String>()
-
-        // IMEI: Android 10+ hides it from normal apps, so ask the phone, not a
-        // constant. An empty value is a real finding (no IMEI on the server).
         val prefs = requireContext().getSharedPreferences("mt", 0)
-        val hasImei = (prefs.getString("device_imei", "") ?: "").isNotEmpty()
-        var issues = 0
-        if (hasImei) {
-            score += 30
-            setCheckRow(tvScoreImei, "● IMEI read", true)
-        } else {
-            // IMEI already has its own row, so it is counted but not repeated
-            // in the summary line below it.
-            issues++
-            setCheckRow(tvScoreImei, "● IMEI not available", false)
-        }
-        if (isOnline) score += 30 else { issues++; findings += "phone offline" }
-        if (battery > 20) score += 20 else if (battery > 0) score += 10 else { issues++; findings += "battery low" }
         val lastLat = prefs.getFloat("last_lat", 0f)
-        if (lastLat != 0f) score += 20 else { issues++; findings += "no location fix" }
+        val adminActive = PermissionHelper.isDeviceAdmin(requireContext())
+        val hasLocation = lastLat != 0f
+        val batteryOk = battery > 20
+
+        // One scorer for Home and Security (see SecurityScore) so the two
+        // screens can never disagree about the same phone.
+        val score = SecurityScore.of(
+            SecurityScore.Inputs(
+                tracking = isOnline,
+                adminActive = adminActive,
+                hasLocation = hasLocation,
+                batteryOk = batteryOk,
+            )
+        )
 
         progressScore.setScore(score)
         tvScoreValue.text = "$score"
-        tvScoreValue.setTextColor(ContextCompat.getColor(requireContext(),
-            if (score >= 80) R.color.status_online else if (score >= 50) R.color.alert_warning else R.color.alert_critical))
-        tvScoreLabel.text = if (score >= 80) "PROTECTED" else if (score >= 50) "PARTIAL" else "AT RISK"
-        tvScoreLabel.setTextColor(ContextCompat.getColor(requireContext(),
-            if (score >= 80) R.color.status_online else if (score >= 50) R.color.alert_warning else R.color.alert_critical))
+        val scoreColor = when {
+            score >= 80 -> R.color.status_online
+            score >= 50 -> R.color.alert_warning
+            else -> R.color.alert_critical
+        }
+        tvScoreValue.setTextColor(ContextCompat.getColor(requireContext(), scoreColor))
+        tvScoreLabel.text = SecurityScore.label(score)
+        tvScoreLabel.setTextColor(ContextCompat.getColor(requireContext(), scoreColor))
 
-        if (issues == 0) {
-            tvScoreIssues.text = "All systems operational"
+        // IMEI is a fact, not a fault: Android 10+ hides it from normal apps.
+        setCheckRow(
+            tvScoreImei,
+            if ((prefs.getString("device_imei", "") ?: "").isNotEmpty()) "● IMEI read" else "● IMEI hidden by Android",
+            null
+        )
+
+        val findings = mutableListOf<String>()
+        if (!isOnline) findings += "phone offline"
+        if (!adminActive) findings += "Device Admin off"
+        if (!hasLocation) findings += "no location fix"
+        if (battery in 1..20) findings += "battery low"
+
+        if (findings.isEmpty()) {
+            tvScoreIssues.text = "All four checks pass"
             tvScoreAlert.visibility = View.GONE
         } else {
-            tvScoreIssues.text = "$issues issue${if (issues > 1) "s" else ""} ${if (issues > 1) "require" else "requires"} attention"
-            if (findings.isEmpty()) {
-                tvScoreAlert.visibility = View.GONE
-            } else {
-                tvScoreAlert.visibility = View.VISIBLE
-                tvScoreAlert.text = "● " + findings.joinToString(" · ")
-            }
+            tvScoreIssues.text = "${findings.size} of 4 checks fail"
+            tvScoreAlert.visibility = View.VISIBLE
+            tvScoreAlert.text = "● " + findings.joinToString(" · ")
         }
     }
 
@@ -379,9 +391,16 @@ class HomeFragment : Fragment() {
         val prefs = requireContext().getSharedPreferences("mt", 0)
         val serverUrl = prefs.getString("server_url", "") ?: ""
         val userToken = TokenVault.accessToken(requireContext())
-        val deviceId = prefs.getString("selected_device_id", "") ?: ""
+        // Fall back to this phone's own id: the list reply may not have set
+        // the selection yet on a cold start.
+        val deviceId = prefs.getString("selected_device_id", "")
+            ?.takeIf { it.isNotEmpty() }
+            ?: prefs.getString("device_id", "") ?: ""
 
-        if (serverUrl.isEmpty() || userToken.isEmpty() || deviceId.isEmpty()) return
+        if (serverUrl.isEmpty() || userToken.isEmpty() || deviceId.isEmpty()) {
+            Toast.makeText(requireContext(), "Sign in and link a phone first", Toast.LENGTH_SHORT).show()
+            return
+        }
 
         val body = JSONObject().apply {
             put("device_id", deviceId)
@@ -397,11 +416,21 @@ class HomeFragment : Fragment() {
         client.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {}
             override fun onResponse(call: Call, response: Response) {
+                val text = response.body?.string() ?: ""
                 activity?.runOnUiThread {
-                    val msg = if (response.isSuccessful) "✓ $command sent" else "✗ Failed"
-                    tvEmptyActivity.text = msg
-                    tvEmptyActivity.visibility = View.VISIBLE
-                    tvEmptyActivity.postDelayed({ tvEmptyActivity.visibility = View.GONE }, 3000)
+                    // Never report success for a rejected command: show the
+                    // server's reason instead.
+                    val msg = if (response.isSuccessful) {
+                        "$command sent to the phone"
+                    } else {
+                        val detail = try {
+                            JSONObject(text).optString("detail")
+                        } catch (_: Exception) {
+                            ""
+                        }
+                        "$command failed" + if (detail.isEmpty()) "" else ": $detail"
+                    }
+                    Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
                 }
             }
         })
