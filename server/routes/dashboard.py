@@ -475,7 +475,7 @@ async def get_all_alerts(
                AND a.id IN (
                    SELECT MIN(b.id) FROM alerts b
                    GROUP BY b.device_id, b.alert_type,
-                            substr(b.sent_at, 1, 16)
+                            substr(CAST(b.sent_at AS TEXT), 1, 16)
                )
                ORDER BY a.sent_at DESC
                LIMIT ?""",
@@ -489,7 +489,7 @@ async def get_all_alerts(
                WHERE a.id IN (
                    SELECT MIN(b.id) FROM alerts b
                    GROUP BY b.device_id, b.alert_type,
-                            substr(b.sent_at, 1, 16)
+                            substr(CAST(b.sent_at AS TEXT), 1, 16)
                )
                ORDER BY a.sent_at DESC
                LIMIT ?""",
@@ -513,7 +513,7 @@ async def get_alerts(
         "SELECT * FROM alerts WHERE device_id=? "
         "AND id IN (SELECT MIN(b.id) FROM alerts b WHERE b.device_id=? "
         "           GROUP BY b.alert_type, "
-        "                    substr(b.sent_at, 1, 16)) "
+        "                    substr(CAST(b.sent_at AS TEXT), 1, 16)) "
         "ORDER BY sent_at DESC LIMIT 50",
         (device_id, device_id),
     ).fetchall()
