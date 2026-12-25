@@ -405,7 +405,16 @@ def _rewrite_insert_returning(sql: str) -> Tuple[str, bool]:
     and any statement that already returns rows. Returns (rewritten_sql, is_plain)."""
     stripped = sql.strip()
     upper = stripped.upper()
-    if upper.startswith("INSERT INTO") and " RETURNING " not in upper and " SELECT " not in upper:
+    # UPSERTs (INSERT ... ON CONFLICT) are not plain row inserts and their
+    # table may have no "id" column at all (e.g. device_transfer_codes, keyed
+    # by device_id). Appending RETURNING id made Postgres reject them with
+    # 'column "id" does not exist'.
+    if (
+        upper.startswith("INSERT INTO")
+        and " RETURNING " not in upper
+        and " SELECT " not in upper
+        and " ON CONFLICT" not in upper
+    ):
         return stripped.rstrip().rstrip(";") + " RETURNING id", True
     return sql, False
 
