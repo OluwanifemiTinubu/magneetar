@@ -96,11 +96,17 @@ class LostModeActivity : Activity() {
         })
 
         pairingInput = EditText(this).apply {
-            hint = "Pairing code (8 characters)"
+            hint = "8-character code"
+            textSize = 18f
+            letterSpacing = 0.15f
             setTextColor(Color.WHITE)
             setHintTextColor(Color.parseColor("#5A5A6E"))
             gravity = Gravity.CENTER
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+            // The code is exactly 8 characters. Without this the field took
+            // any length, so a wrong entry looked valid and failed on tap.
+            filters = arrayOf(android.text.InputFilter.LengthFilter(8))
         }
 
         root.addView(pairingInput)
@@ -113,11 +119,25 @@ class LostModeActivity : Activity() {
             setPadding(0, 8, 0, 0)
         }
 
-        root.addView(Button(this).apply {
+        val exitButton = Button(this).apply {
             text = "Exit Lost Mode"
+            isEnabled = false
+            alpha = 0.5f
             setOnClickListener { attemptExit() }
-        })
+        }
+        root.addView(exitButton)
         root.addView(pairingError)
+
+        // Enable the exit only for a full 8-character code.
+        pairingInput.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val complete = (s?.trim()?.length ?: 0) == 8
+                exitButton.isEnabled = complete
+                exitButton.alpha = if (complete) 1f else 0.5f
+            }
+        })
 
         setContentView(root)
     }
