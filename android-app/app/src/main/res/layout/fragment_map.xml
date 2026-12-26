@@ -4,7 +4,7 @@
 
      Structure per the design: top app bar (title + satellite toggle),
      fullscreen map with a device status card overlay top-left and zoom
-     FABs right, mono stats strip (LAT/LNG/BATT/STATUS) above the nav.
+     FABs right, mono stats strip (BATT/STATUS) above the nav.
      Dual basemaps: Esri World Dark Gray street map with reference labels (the
      same dark basemap as the dashboard) / Esri World Imagery satellite with
      World_Transportation roads overlay. Colors from tokens only.
@@ -185,56 +185,6 @@
         android:paddingHorizontal="16dp"
         android:paddingVertical="10dp"
         android:background="@color/md_theme_surface">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="LAT"
-                android:textColor="@color/text_secondary"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"/>
-
-            <TextView
-                android:id="@+id/tv_stat_lat"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="—"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:fontFamily="monospace"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="LNG"
-                android:textColor="@color/text_secondary"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"/>
-
-            <TextView
-                android:id="@+id/tv_stat_lng"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="—"
-                android:textColor="@color/text_primary"
-                android:textSize="12sp"
-                android:fontFamily="monospace"/>
-        </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
