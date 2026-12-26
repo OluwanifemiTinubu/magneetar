@@ -17,7 +17,7 @@
 
     <!-- Text -->
     <color name="md_theme_onSurface">#F1F5F9</color>
-    <color name="md_theme_onSurfaceVariant">#64748B</color>
+    <color name="md_theme_onSurfaceVariant">#D9C7D3</color>
     <color name="md_theme_onBackground">#F1F5F9</color>
 
     <!-- Primary — Aubergine magenta accent (the ONE brand color) -->
@@ -80,7 +80,7 @@
     <!-- Aliases for permission and general UI -->
     <color name="background">#300A24</color>
     <color name="text_primary">#F1F5F9</color>
-    <color name="text_secondary">#C4A3B8</color>
+    <color name="text_secondary">#D9C7D3</color>
     <color name="accent_aubergine">#A8327F</color>
 
     <!-- Additional aliases -->
