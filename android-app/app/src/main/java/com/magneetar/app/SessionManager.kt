@@ -48,6 +48,23 @@ object SessionManager {
     }
 
     /**
+     * Decide whether the lock screen must show right now (bank-app rule).
+     *
+     * [locked] is the persisted "this app is locked" mark. It is set when the
+     * app leaves the front and on every cold start, so a process that Android
+     * killed — or a phone handed to someone else — always asks again for the
+     * fingerprint or PIN. The background grace alone is not enough: a killed
+     * process has no background timestamp, which is why the app used to open
+     * straight into the dashboard.
+     */
+    fun shouldLockNow(
+        locked: Boolean,
+        backgroundAt: Long,
+        now: Long,
+        graceMs: Long = BACKGROUND_GRACE_MS,
+    ): Boolean = locked || shouldLockOnReturn(backgroundAt, now, graceMs)
+
+    /**
      * Check if the session has timed out due to inactivity.
      *
      * @param lastInteraction Timestamp of last user interaction (millis)

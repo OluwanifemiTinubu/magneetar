@@ -7,6 +7,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
@@ -57,6 +58,13 @@ class AppLockActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+
+        // Back must not skip the lock (and must not leave the app either).
+        // The deprecated onBackPressed override is not always called on
+        // Android 13+, so the dispatcher callback is the reliable path.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { /* stay locked */ }
+        })
 
         setContentView(R.layout.activity_app_lock)
         tvHint = findViewById(R.id.tv_lock_hint)
@@ -116,9 +124,9 @@ class AppLockActivity : AppCompatActivity() {
 
     private fun unlock() {
         authenticated = true
-        // Clear the "went to background" mark, otherwise the dashboard would
-        // open the lock screen again straight away.
-        SecurityManager.clearBackgroundTimestamp(this)
+        // Clear the lock mark, otherwise the dashboard would open the lock
+        // screen again straight away.
+        SecurityManager.unlockApp(this)
         TokenVault.recordInteraction(this)
         TokenVault.markBioAuthenticated(this)
         finish()
@@ -142,7 +150,7 @@ class AppLockActivity : AppCompatActivity() {
             .remove("session_start_time")
             .remove("session_bio_authenticated")
             .apply()
-        SecurityManager.clearBackgroundTimestamp(this)
+        SecurityManager.markLocked(this)
 
         startActivity(Intent(this, SignInActivity::class.java).apply {
             putExtra("email", email)
@@ -151,9 +159,4 @@ class AppLockActivity : AppCompatActivity() {
         finish()
     }
 
-    /** Back must not skip the lock. */
-    @Deprecated("Blocked on purpose: the lock screen has no exit without unlocking.")
-    override fun onBackPressed() {
-        // Do nothing.
-    }
 }

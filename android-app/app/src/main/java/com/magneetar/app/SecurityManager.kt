@@ -89,36 +89,48 @@ object SecurityManager {
     /** Lock timeout: 1 second after going to background (PalmPay-style) */
     const val BACKGROUND_LOCK_TIMEOUT_MS = SessionManager.BACKGROUND_GRACE_MS
 
-    private var backgroundTimestamp: Long = 0L
+    /** Pref key: the app is locked until the owner proves it is them. */
+    private const val KEY_LOCKED = "app_locked"
 
     /**
-     * Call when app goes to background.
+     * Mark the app as locked. Called on every cold start and whenever the
+     * dashboard leaves the front, so the next look at the app needs the
+     * phone's fingerprint/PIN (like a bank app).
      */
-    fun onAppBackgrounded(context: Context) {
-        backgroundTimestamp = System.currentTimeMillis()
+    fun markLocked(context: Context) {
         context.getSharedPreferences("mt_security", Context.MODE_PRIVATE)
-            .edit().putLong("background_at", backgroundTimestamp).apply()
+            .edit()
+            .putBoolean(KEY_LOCKED, true)
+            .putLong("background_at", System.currentTimeMillis())
+            .apply()
     }
 
-    /**
-     * Clear background timestamp — called on fresh sign-in to prevent
-     * stale timestamps from previous sessions triggering auto-lock.
-     */
-    fun clearBackgroundTimestamp(context: Context) {
-        backgroundTimestamp = 0L
+    /** True while the app is waiting for the fingerprint/PIN. Default: locked. */
+    fun isLocked(context: Context): Boolean =
         context.getSharedPreferences("mt_security", Context.MODE_PRIVATE)
-            .edit().remove("background_at").apply()
+            .getBoolean(KEY_LOCKED, true)
+
+    /**
+     * Clear the lock after a successful unlock or a fresh sign-in — the user
+     * has just proved who they are.
+     */
+    fun unlockApp(context: Context) {
+        context.getSharedPreferences("mt_security", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_LOCKED, false)
+            .remove("background_at")
+            .apply()
     }
 
     /**
      * Call when app comes to foreground.
-     * Returns true if the app should lock (background > timeout).
+     * Returns true if the app should lock (locked mark, or background > timeout).
      */
     fun shouldLockOnResume(context: Context): Boolean {
-        val bgAt = context.getSharedPreferences("mt_security", Context.MODE_PRIVATE)
-            .getLong("background_at", 0)
-        return SessionManager.shouldLockOnReturn(
-            bgAt,
+        val prefs = context.getSharedPreferences("mt_security", Context.MODE_PRIVATE)
+        return SessionManager.shouldLockNow(
+            prefs.getBoolean(KEY_LOCKED, true),
+            prefs.getLong("background_at", 0),
             System.currentTimeMillis(),
             BACKGROUND_LOCK_TIMEOUT_MS,
         )

@@ -55,6 +55,10 @@ class MainActivity : AppCompatActivity() {
                 val hasCore =
                     PermissionHelper.hasLocation(this) && PermissionHelper.hasNotifications(this)
                 if (hasCore || skippedPermissions) {
+                    // Cold start counts as a lock: the app asks for the
+                    // fingerprint/PIN before it shows anything, like a bank
+                    // app, even when Android killed the process.
+                    SecurityManager.markLocked(this)
                     navigateToDashboard()
                 } else {
                     navigateToPermissions()

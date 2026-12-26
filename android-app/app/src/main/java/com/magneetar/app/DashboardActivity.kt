@@ -81,6 +81,9 @@ class DashboardActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // Bank-app rule: the device list, map and alerts are never in the
+        // recents thumbnail and never in a screen recording.
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
         // Runtime grants do not survive a reinstall or "clear data", and a
         // revoked LOCATION permission only shows up as silent tracker errors.
@@ -120,6 +123,10 @@ class DashboardActivity : AppCompatActivity() {
 
         bottomNav = findViewById(R.id.bottom_nav)
 
+        // Start locked. Nothing sensitive is drawn until the fingerprint/PIN
+        // check in onStart passes.
+        if (SecurityManager.isLocked(this)) hideSensitiveContent()
+
         // Fragment references
         val homeFragment = HomeFragment()
         val mapFragment = MapFragment()
@@ -155,10 +162,6 @@ class DashboardActivity : AppCompatActivity() {
         // Load device ID for commands
         loadDeviceId()
 
-        // Clear any stale background timestamp from a previous session
-        // (prevents PalmPay auto-lock from triggering on first resume)
-        SecurityManager.clearBackgroundTimestamp(this)
-
         // Start session tracking
         TokenVault.recordInteraction(this)
         sessionHandler.postDelayed(sessionCheckRunnable, 30_000L)
@@ -167,16 +170,19 @@ class DashboardActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         lockScreenVisible = false
-        // Back from the home screen, another app or screen-off: ask for the
-        // phone's fingerprint/PIN again (see AppLockActivity). Skipped when a
-        // redirect is in flight (isFinishing) or during a rotation.
+        // Every entry — cold start, back from the home screen, another app or
+        // screen-off — asks for the phone's fingerprint/PIN again (see
+        // AppLockActivity). Skipped when a redirect is in flight (isFinishing)
+        // or during a rotation.
         if (!isFinishing && !isChangingConfigurations && SecurityManager.shouldLockOnResume(this)) {
+            hideSensitiveContent()
             showLockScreen()
         }
     }
 
     override fun onResume() {
         super.onResume()
+        if (!SecurityManager.isLocked(this)) showSensitiveContent()
         TokenVault.recordInteraction(this)
         checkSession()
     }
@@ -187,11 +193,11 @@ class DashboardActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Mark the moment the app left the front. onStart turns this into a
-        // lock screen. A finishing activity (sign-out, permission redirect)
-        // is not a background trip, so it is skipped.
+        // Leaving the app locks it: the next look needs the fingerprint/PIN
+        // again. A finishing activity (sign-out, permission redirect) is not
+        // a background trip, so it is skipped.
         if (!isFinishing && !isChangingConfigurations) {
-            SecurityManager.onAppBackgrounded(this)
+            SecurityManager.markLocked(this)
         }
     }
 
@@ -279,7 +285,20 @@ class DashboardActivity : AppCompatActivity() {
     private fun showLockScreen() {
         if (lockScreenVisible) return
         lockScreenVisible = true
+        SecurityManager.markLocked(this)
         startActivity(Intent(this, AppLockActivity::class.java))
+    }
+
+    /** Hide the dashboard content while the lock screen is up. */
+    private fun hideSensitiveContent() = setSensitiveContentVisible(false)
+
+    private fun showSensitiveContent() = setSensitiveContentVisible(true)
+
+    private fun setSensitiveContentVisible(visible: Boolean) {
+        // The whole content view, not just the fragments: a header or a tab
+        // could otherwise show for a frame before the lock screen appears.
+        val state = if (visible) android.view.View.VISIBLE else android.view.View.INVISIBLE
+        findViewById<android.view.View>(android.R.id.content)?.visibility = state
     }
 
     private fun forceSignOut(message: String) {
