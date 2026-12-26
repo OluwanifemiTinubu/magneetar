@@ -286,11 +286,11 @@ export function openWazeDirections(destLat: number, destLng: number): void {
 // execute were removed from CommandType — keep both in sync.
 export function getCommandLabel(command: string): string {
   const labels: Record<string, string> = {
-    ping: 'PING',
-    capture_photo: 'PHOTO',
-    capture_photo_front: 'FRONT',
-    capture_audio: 'AUDIO',
-    location_burst: 'BURST',
+    ping: 'Check in',
+    capture_photo: 'Photo',
+    capture_photo_front: 'Front photo',
+    capture_audio: 'Audio',
+    location_burst: 'Refresh location',
     lock: 'LOCK',
     wipe: 'WIPE',
     alarm: 'SIREN',

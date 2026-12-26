@@ -15,7 +15,7 @@ const HERO_STATS: { value: number; label: string; prefix?: string; suffix?: stri
 
 export function Hero({ authed }: { authed: boolean }) {
   return (
-    <AuroraBackground className="relative pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden bg-gray-950">
+    <AuroraBackground className="relative pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden bg-mag-bg">
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
         {/* Top glow accent */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-mag-primary/[0.06] rounded-full blur-[120px] pointer-events-none" />

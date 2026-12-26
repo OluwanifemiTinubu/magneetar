@@ -109,7 +109,7 @@ export const HERO_COPY = {
   control: {
     headline: 'Protect what you own.\nStay close to who matters.',
     subheadline:
-      'In Nigeria, only 11.7% of stolen phones are ever recovered. Magneetar is built to change that number — real-time tracking, forensic-grade evidence, and a community that helps you recover.',
+      'In Nigeria, only 11.7% of stolen phones are ever recovered. Magneetar is built to change that number — real-time tracking, evidence you can take to the police, and a community that helps you recover.',
   },
   emotional: {
     headline: "Your phone isn't just a phone.\nIt's your connection to everyone.",

@@ -35,7 +35,7 @@ const TRUST_SIGNALS = [
 
 export function Testimonials() {
   return (
-    <section className="py-28 sm:py-36 bg-gray-950 relative overflow-hidden">
+    <section className="py-28 sm:py-36 bg-mag-bg relative overflow-hidden">
       {/* Subtle glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-emerald-500/[0.015] rounded-full blur-[100px] pointer-events-none" />
 

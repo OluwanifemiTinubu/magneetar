@@ -462,6 +462,12 @@ export function DevicePanel() {
             </span>
           </MagRow>
           <MagRow align="between">
+            <span className="text-xs font-mono text-mag-text-2 font-bold">Battery</span>
+            <span className="text-xs font-mono text-mag-text-3 font-bold">
+              {device.battery_percent != null ? `${device.battery_percent}%` : '—'}
+            </span>
+          </MagRow>
+          <MagRow align="between">
             <span className="text-xs font-mono text-mag-text-2 font-bold">Capture</span>
             {device.capture_armed == null ? (
               <span className="text-xs font-mono text-mag-text-4 font-bold">Unknown</span>

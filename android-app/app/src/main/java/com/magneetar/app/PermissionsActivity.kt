@@ -70,7 +70,8 @@ class PermissionsActivity : AppCompatActivity() {
         val iconRes: Int,
         val isGranted: () -> Boolean,
         val request: () -> Unit,
-        val isCritical: Boolean = true
+        val isCritical: Boolean = true,
+        val permission: String? = null
     )
 
     // ── Launchers ──────────────────────────────────────────────────────
@@ -177,6 +178,7 @@ class PermissionsActivity : AppCompatActivity() {
             why = "Without location, Magneetar cannot track or recover your device.",
             iconRes = android.R.drawable.ic_menu_mylocation,
             isGranted = { PermissionHelper.hasLocation(this) },
+            permission = Manifest.permission.ACCESS_FINE_LOCATION,
             request = {
                 if (shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
                     showRationaleDialog(
@@ -211,6 +213,7 @@ class PermissionsActivity : AppCompatActivity() {
                 why = "Without notifications, you won't know when your device needs attention.",
                 iconRes = android.R.drawable.ic_popup_reminder,
                 isGranted = { PermissionHelper.hasNotifications(this) },
+                permission = Manifest.permission.POST_NOTIFICATIONS,
                 request = {
                     if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
                         showRationaleDialog(
@@ -295,6 +298,7 @@ class PermissionsActivity : AppCompatActivity() {
             why = "Optional — but helps gather evidence if your phone is stolen.",
             iconRes = android.R.drawable.ic_menu_camera,
             isGranted = { PermissionHelper.hasCamera(this) },
+            permission = Manifest.permission.CAMERA,
             request = {
                 if (shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
                     showRationaleDialog(
@@ -320,6 +324,7 @@ class PermissionsActivity : AppCompatActivity() {
             why = "Optional — but provides additional evidence for recovery.",
             iconRes = android.R.drawable.ic_btn_speak_now,
             isGranted = { PermissionHelper.hasMic(this) },
+            permission = Manifest.permission.RECORD_AUDIO,
             request = {
                 if (shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
                     showRationaleDialog(
@@ -335,6 +340,11 @@ class PermissionsActivity : AppCompatActivity() {
             isCritical = false
         ))
 
+        // Keep only outstanding steps so numbering stays stable (no jumps
+        // when granted steps are skipped) and permission mapping by index
+        // cannot drift (e.g. below Android 13 where the notification step
+        // is absent).
+        steps.removeAll { it.isGranted() }
         progressSteps.max = steps.size
     }
 
@@ -435,15 +445,7 @@ class PermissionsActivity : AppCompatActivity() {
         } else {
             // Check if permanently denied
             val step = steps[currentStep]
-            val perm = when (currentStep) {
-                0 -> Manifest.permission.ACCESS_FINE_LOCATION
-                1 -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.POST_NOTIFICATIONS else null
-                2 -> null // Device admin doesn't have shouldShowRequestPermissionRationale
-                3 -> null // Battery optimization is a system intent
-                4 -> Manifest.permission.CAMERA
-                5 -> Manifest.permission.RECORD_AUDIO
-                else -> null
-            }
+            val perm = step.permission
 
             val permanentlyDenied = perm != null &&
                 !shouldShowRequestPermissionRationale(perm) &&

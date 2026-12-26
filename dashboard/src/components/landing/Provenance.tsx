@@ -27,7 +27,7 @@ export function Provenance() {
   return (
     <section
       id="our-story"
-      className="relative py-28 sm:py-36 scroll-mt-20 overflow-hidden bg-gray-950"
+      className="relative py-28 sm:py-36 scroll-mt-20 overflow-hidden bg-mag-bg"
     >
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
         <div className="max-w-3xl mx-auto text-center mb-14">

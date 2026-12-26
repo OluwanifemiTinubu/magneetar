@@ -23,6 +23,7 @@ export default function LoginPage() {
   const { setCredentials, setConnected } = useStore();
 
   const [mode, setMode] = useState<LoginMode>('account');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const serverUrl = 'https://api.magneetar.me';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -197,7 +198,7 @@ export default function LoginPage() {
               style={{ animationDelay: '0.1s' }}
             >
               Sign in to track, protect, and recover every device in your fleet — with intelligent
-              detection and forensic-grade evidence.
+              detection and evidence you can take to the police.
             </p>
           </div>
 
@@ -371,52 +372,33 @@ export default function LoginPage() {
                   </div>
                 ) : (
                   <>
-                    {/* Mode toggle */}
-                    <div
-                      role="group"
-                      aria-label="Login mode"
-                      className="relative flex bg-mag-surface rounded-xl p-1 mb-7 border-mag-border/50"
-                    >
-                      <div
-                        aria-hidden="true"
-                        className={cn(
-                          'absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-mag-surface-raised border-mag-border shadow-sm transition-transform duration-300 ease-out',
-                          mode === 'apikey' ? 'translate-x-full' : 'translate-x-0',
-                        )}
-                      />
+                    {/* Advanced: API key login is hidden by default */}
+                    {!showAdvanced && (
                       <button
                         type="button"
-                        aria-pressed={mode === 'account'}
                         onClick={() => {
-                          setMode('account');
-                          setError('');
-                        }}
-                        className={cn(
-                          'relative flex-1 py-2.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors duration-200 font-mono',
-                          mode === 'account'
-                            ? 'text-mag-text'
-                            : 'text-mag-text-muted hover:text-mag-text-dim',
-                        )}
-                      >
-                        Account
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={mode === 'apikey'}
-                        onClick={() => {
+                          setShowAdvanced(true);
                           setMode('apikey');
                           setError('');
                         }}
-                        className={cn(
-                          'relative flex-1 py-2.5 rounded-lg text-[11px] font-bold uppercase tracking-wider transition-colors duration-200 font-mono',
-                          mode === 'apikey'
-                            ? 'text-mag-text'
-                            : 'text-mag-text-muted hover:text-mag-text-dim',
-                        )}
+                        className="mb-7 text-[11px] font-mono text-mag-text-muted hover:text-mag-text font-bold transition-colors"
                       >
-                        API Key
+                        Advanced: sign in with an API key
                       </button>
-                    </div>
+                    )}
+                    {showAdvanced && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAdvanced(false);
+                          setMode('account');
+                          setError('');
+                        }}
+                        className="mb-7 text-[11px] font-mono text-mag-text-muted hover:text-mag-text font-bold transition-colors"
+                      >
+                        ← Back to account sign in
+                      </button>
+                    )}
 
                     <form onSubmit={handleLogin} noValidate>
                       <div className="space-y-4">
@@ -570,9 +552,9 @@ export default function LoginPage() {
             {/* Security strip */}
             <div className="mt-8 flex items-center justify-center gap-5">
               {[
-                { icon: Lock, label: 'TOTP 2FA' },
-                { icon: KeyRound, label: 'BCRYPT' },
-                { icon: ShieldCheck, label: 'RATE-LIMITED' },
+                { icon: Lock, label: 'Two-factor login' },
+                { icon: KeyRound, label: 'Hashed passwords' },
+                { icon: ShieldCheck, label: 'Sign-in limits' },
               ].map((item) => (
                 <div key={item.label} className="flex items-center gap-1.5 text-mag-text-muted">
                   <item.icon size={12} />

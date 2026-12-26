@@ -57,7 +57,7 @@ const ARCHITECTURE_FACTS = [
 
 export function SocialProof() {
   return (
-    <section className="py-28 sm:py-36 bg-gray-950 relative overflow-hidden">
+    <section className="py-28 sm:py-36 bg-mag-bg relative overflow-hidden">
       <div className="relative max-w-6xl mx-auto px-5 sm:px-8">
         {/* Section header */}
         <div className="text-center mb-14">

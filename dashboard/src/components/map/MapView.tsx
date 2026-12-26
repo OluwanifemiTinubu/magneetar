@@ -397,7 +397,7 @@ function DistanceOverlay({
             </div>
             <div className="h-3 w-px border-mag-border" />
             <span className="font-mono text-sm font-bold text-mag-text tabular-nums">
-              {formatDistance(distance)}
+              {userPinned ? formatDistance(distance) : `≈${formatDistance(distance)}`}
             </span>
             <span className="font-mono text-[11px] text-mag-text-muted font-bold">away</span>
           </div>
@@ -448,7 +448,7 @@ function DistanceOverlay({
         </button>
         <div className="h-3 w-px border-mag-border" />
         <span className="font-mono text-sm font-bold text-mag-text tabular-nums">
-          {formatDistance(distance)}
+          {userPinned ? formatDistance(distance) : `≈${formatDistance(distance)}`}
         </span>
         <span className="font-mono text-[11px] text-mag-text-muted font-bold">away</span>
         {!userPinned && userAccuracy != null && userAccuracy > USER_ACCURACY_DISTANCE_MAX && (

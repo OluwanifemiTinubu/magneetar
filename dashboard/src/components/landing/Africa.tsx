@@ -43,10 +43,7 @@ const AFRICA_POINTS = [
 
 export function Africa() {
   return (
-    <section
-      id="africa"
-      className="relative py-28 sm:py-36 scroll-mt-20 overflow-hidden bg-gray-950"
-    >
+    <section id="africa" className="relative py-28 sm:py-36 scroll-mt-20 overflow-hidden bg-mag-bg">
       {/* Red accent glow at top */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[200px] bg-red-500/[0.02] rounded-full blur-[100px] pointer-events-none" />
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Magneetar mark — light variant (512 x 512).
+  Tile: white (#FFFFFF) with curved outer corners (rx="116"), thin outline #E5D8E1.
+  Glyph: sharp geometric "M", deep wine (#300A24), filled (no stroke).
+  See docs/BRAND.md for usage rules.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img">
+  <title>Magneetar</title>
+
+  <!-- Tile -->
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="#FFFFFF" stroke="#E5D8E1" stroke-width="4"/>
+
+  <!-- Glyph (sharp M) -->
+  <path d="M118 132H178L256 235L334 132H394V380H334V231L256 334L178 231V380H118Z" fill="#300A24"/>
+</svg>

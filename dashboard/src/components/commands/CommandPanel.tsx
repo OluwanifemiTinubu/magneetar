@@ -606,7 +606,7 @@ export function CommandPanel() {
 
                     {/* Timestamp — right-aligned tabular */}
                     <span className="w-20 text-right font-mono text-[11px] text-mag-text-muted tabular-nums shrink-0">
-                      {formatTimestamp(cmd.issued_at).split(' ')[1] ||
+                      {formatTimestamp(cmd.issued_at).split(' ').slice(-1)[0] ||
                         formatTimestamp(cmd.issued_at)}
                     </span>
 
