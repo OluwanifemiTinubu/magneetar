@@ -204,6 +204,18 @@
             android:theme="@style/AppTheme"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- ─── App lock (shown when the app comes back to the front) ───── -->
+        <!-- Asks for the phone's fingerprint/PIN again, or the account
+             password. singleTop stops a second lock piling up on top of the
+             first when the screen is toggled quickly; excludeFromRecents
+             keeps it out of the recents list. -->
+        <activity
+            android:name=".AppLockActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:theme="@style/AppTheme" />
+
         <!-- ─── Fake Dashboard (Duress mode decoy) ────────────────────── -->
         <!-- Shown when duress PIN is entered. Looks like normal dashboard
              but silently sends emergency beacon + records audio. -->

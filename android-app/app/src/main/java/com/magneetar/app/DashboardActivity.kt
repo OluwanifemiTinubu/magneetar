@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -24,6 +25,12 @@ import java.util.concurrent.TimeUnit
 class DashboardActivity : AppCompatActivity() {
 
     private lateinit var bottomNav: BottomNavigationView
+
+    // Touch activity, so a screen that is open but untouched still locks after
+    // the idle timeout. Writing prefs on every touch would be wasteful, so a
+    // write happens at most once every 5 seconds.
+    private var lastTouchAt: Long = 0L
+    private var lockScreenVisible = false
 
     // Session timer — uses TokenVault's banking-standard timeouts:
     //   - 15 min idle → lock overlay (re-auth required)
@@ -157,6 +164,17 @@ class DashboardActivity : AppCompatActivity() {
         sessionHandler.postDelayed(sessionCheckRunnable, 30_000L)
     }
 
+    override fun onStart() {
+        super.onStart()
+        lockScreenVisible = false
+        // Back from the home screen, another app or screen-off: ask for the
+        // phone's fingerprint/PIN again (see AppLockActivity). Skipped when a
+        // redirect is in flight (isFinishing) or during a rotation.
+        if (!isFinishing && !isChangingConfigurations && SecurityManager.shouldLockOnResume(this)) {
+            showLockScreen()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         TokenVault.recordInteraction(this)
@@ -165,6 +183,27 @@ class DashboardActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Mark the moment the app left the front. onStart turns this into a
+        // lock screen. A finishing activity (sign-out, permission redirect)
+        // is not a background trip, so it is skipped.
+        if (!isFinishing && !isChangingConfigurations) {
+            SecurityManager.onAppBackgrounded(this)
+        }
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            val now = System.currentTimeMillis()
+            if (now - lastTouchAt > 5_000L) {
+                lastTouchAt = now
+                TokenVault.recordInteraction(this)
+            }
+        }
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onDestroy() {
@@ -227,7 +266,20 @@ class DashboardActivity : AppCompatActivity() {
             TokenVault.accessToken(this).isEmpty() -> {
                 forceSignOut("Session expired.")
             }
+            // Idle timeout: the screen stayed open with no touch for 15 min.
+            // An unattended open app must not stay readable.
+            TokenVault.isSessionExpired(this) -> showLockScreen()
         }
+    }
+
+    /**
+     * Ask for fingerprint/PIN before the dashboard is readable again.
+     * [lockScreenVisible] stops the 30s timer from stacking lock screens.
+     */
+    private fun showLockScreen() {
+        if (lockScreenVisible) return
+        lockScreenVisible = true
+        startActivity(Intent(this, AppLockActivity::class.java))
     }
 
     private fun forceSignOut(message: String) {

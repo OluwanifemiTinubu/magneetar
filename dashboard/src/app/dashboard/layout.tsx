@@ -6,6 +6,7 @@ import { useStore } from '@/store/useStore';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { useDevices } from '@/hooks/useDevices';
 import { useWebSocket } from '@/hooks/useWebSocket';
+import { useIdleLogout } from '@/hooks/useIdleLogout';
 import { ToastProvider } from '@/components/ui/Toast';
 import { ThemeProvider } from '@/components/ui/DarkMode';
 import { KeyboardShortcutsHelp } from '@/components/ui/KeyboardShortcuts';
@@ -81,6 +82,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useDevices();
   useWebSocket();
+  // Sign out after 15 minutes with no input, so an unattended tab does not
+  // leave the owner's devices readable.
+  useIdleLogout();
 
   useEffect(() => {
     setMounted(true);
