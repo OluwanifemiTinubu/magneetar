@@ -223,9 +223,13 @@ android {
     productFlavors {
         create("sideload") {
             dimension = "dist"
+            // Remote photo/audio capture. Legal for a self-hosted sideload
+            // build; the Play build keeps it off (policy + user consent).
+            buildConfigField("boolean", "CAPTURE_ENABLED", "true")
         }
         create("play") {
             dimension = "dist"
+            buildConfigField("boolean", "CAPTURE_ENABLED", "false")
         }
     }
 

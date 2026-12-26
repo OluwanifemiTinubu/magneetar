@@ -15,6 +15,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -65,6 +67,8 @@ class MediaCaptureService : Service() {
         private const val NOTIF_ID = 3
         private const val REARM_NOTIF_ID = 8
         private const val CAMERA_CAPTURE_TIMEOUT_MS = 45_000L
+        /** Light-gathering delay between session configure and shutter. */
+        private const val CAMERA_SETTLE_MS = 1200L
         private const val AUDIO_CAPTURE_MS = 30_000L  // 30 seconds for better ambient capture
         /** Below this peak amplitude the capture is digital silence (muted mic). */
         private const val SILENCE_PEAK_THRESHOLD = 20  // Lowered for quiet ambient sounds
@@ -493,7 +497,91 @@ class MediaCaptureService : Service() {
      * ack, never a crash.
      */
     @android.annotation.SuppressLint("MissingPermission")
-    private suspend fun captureFromLens(facing: Int, width: Int, height: Int, threadName: String) {
+    /**
+     * Only one camera session may exist at a time. Two commands that arrive
+     * together used to configure two sessions, and the second one failed with
+     * CAMERA_ERROR … Function not implemented (-38) on the SM-A037F.
+     */
+    private val cameraLock = Mutex()
+
+    /**
+     * Pick a JPEG size the camera actually supports.
+     *
+     * Hard-coded sizes are not safe: the SM-A037F front camera rejects
+     * 640x480 at stream configuration with -38. Prefer the largest size that
+     * fits the requested box, else the smallest available.
+     */
+    private fun supportedJpegSize(cameraId: String, wantW: Int, wantH: Int): Pair<Int, Int> {
+        val fallback = wantW to wantH
+        return try {
+            val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val map = manager.getCameraCharacteristics(cameraId)
+                .get(CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP)
+            val sizes = map?.getOutputSizes(android.graphics.ImageFormat.JPEG)?.toList() ?: return fallback
+            if (sizes.isEmpty()) return fallback
+            val fitting = sizes.filter { it.width <= wantW && it.height <= wantH }
+            val chosen = fitting.maxByOrNull { it.width * it.height }
+                ?: sizes.minByOrNull { it.width * it.height }
+            if (chosen == null) fallback else chosen.width to chosen.height
+        } catch (_: Exception) {
+            fallback
+        }
+    }
+
+    /**
+     * True when the JPEG is essentially black — no usable picture.
+     *
+     * Measured live on the SM-A037F: a failed capture is a pure black frame
+     * (mean 0-1, max 13), which is useless as evidence. The cause is either a
+     * covered lens or a camera pipeline that never started, so the caller
+     * retries once and then reports the truth instead of uploading a black
+     * image as if it were evidence.
+     */
+    private fun isBlackFrame(bytes: ByteArray): Boolean {
+        return try {
+            val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = 16 }
+            val bmp = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                ?: return false
+            var sum = 0L
+            var maxLuma = 0
+            val w = bmp.width
+            val h = bmp.height
+            val row = IntArray(w)
+            for (y in 0 until h) {
+                bmp.getPixels(row, 0, w, 0, y, w, 1)
+                for (px in row) {
+                    val luma = ((px shr 16 and 0xFF) * 299 + (px shr 8 and 0xFF) * 587 + (px and 0xFF) * 114) / 1000
+                    sum += luma
+                    if (luma > maxLuma) maxLuma = luma
+                }
+            }
+            bmp.recycle()
+            val count = (w * h).coerceAtLeast(1)
+            val mean = sum / count
+            Log.i(TAG, "Frame brightness mean=$mean max=$maxLuma")
+            maxLuma <= 16 || mean < 2
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private suspend fun captureFromLens(facing: Int, wantWidth: Int, wantHeight: Int, threadName: String) {
+        cameraLock.withLock {
+            var bytes = captureFromLensLocked(facing, wantWidth, wantHeight, threadName)
+            if (isBlackFrame(bytes)) {
+                Log.w(TAG, "Black frame from camera — one retry with a fresh warm-up")
+                bytes = captureFromLensLocked(facing, wantWidth, wantHeight, threadName)
+                if (isBlackFrame(bytes)) {
+                    throw IllegalStateException(
+                        "Camera returned a black frame — the lens may be covered"
+                    )
+                }
+            }
+            uploadMedia("photo", bytes, lastLat(), lastLng())
+        }
+    }
+
+    private suspend fun captureFromLensLocked(facing: Int, wantWidth: Int, wantHeight: Int, threadName: String): ByteArray {
         var camera: CameraDevice? = null
         var reader: android.media.ImageReader? = null
         var handlerThread: HandlerThread? = null
@@ -506,24 +594,33 @@ class MediaCaptureService : Service() {
                     ?: throw IllegalStateException("No camera available on this device")
             }
 
+            // Ask the camera for a size it supports instead of trusting the
+            // caller's request (front camera on SM-A037F rejects 640x480).
+            val (width, height) = supportedJpegSize(cameraId, wantWidth, wantHeight)
+            Log.i(TAG, "Capturing with camera $cameraId at ${width}x$height")
+
             handlerThread = HandlerThread(threadName).also { it.start() }
             val handler = Handler(handlerThread.looper)
             reader = android.media.ImageReader.newInstance(width, height, android.graphics.ImageFormat.JPEG, 2)
             val deferred = CompletableDeferred<ByteArray>()
+            // Warm-up frames from the repeating preview request arrive on the
+            // same reader; only the frame requested after the shutter counts.
+            val stillRequested = java.util.concurrent.atomic.AtomicBoolean(false)
 
             reader.setOnImageAvailableListener({ r ->
                 val image = r.acquireLatestImage()
-                if (image != null) {
-                    try {
-                        val buffer = image.planes[0].buffer
-                        val bytes = ByteArray(buffer.remaining())
-                        buffer.get(bytes)
-                        deferred.complete(bytes)
-                    } finally {
-                        image.close()
-                    }
-                } else {
+                if (image == null) {
                     deferred.completeExceptionally(Exception("No image captured"))
+                    return@setOnImageAvailableListener
+                }
+                try {
+                    if (!stillRequested.get()) return@setOnImageAvailableListener
+                    val buffer = image.planes[0].buffer
+                    val bytes = ByteArray(buffer.remaining())
+                    buffer.get(bytes)
+                    deferred.complete(bytes)
+                } finally {
+                    image.close()
                 }
             }, handler)
 
@@ -535,10 +632,34 @@ class MediaCaptureService : Service() {
                             listOf(reader!!.surface),
                             object : CameraCaptureSession.StateCallback() {
                                 override fun onConfigured(session: CameraCaptureSession) {
-                                    val request = opened.createCaptureRequest(
-                                        CameraDevice.TEMPLATE_STILL_CAPTURE
-                                    ).apply { addTarget(reader!!.surface) }
-                                    session.capture(request.build(), null, handler)
+                                    try {
+                                        // Run a repeating PREVIEW first. A still
+                                        // capture with no prior preview frame
+                                        // comes back BLACK (mean 0, max 3 —
+                                        // measured on the SM-A037F, MediaTek
+                                        // HAL): the sensor pipeline never
+                                        // started. Preview frames warm it up
+                                        // and drive auto-exposure.
+                                        val preview = opened.createCaptureRequest(
+                                            CameraDevice.TEMPLATE_PREVIEW
+                                        ).apply { addTarget(reader!!.surface) }
+                                        session.setRepeatingRequest(preview.build(), null, handler)
+
+                                        handler.postDelayed({
+                                            try {
+                                                val still = opened.createCaptureRequest(
+                                                    CameraDevice.TEMPLATE_STILL_CAPTURE
+                                                ).apply { addTarget(reader!!.surface) }
+                                                stillRequested.set(true)
+                                                session.capture(still.build(), null, handler)
+                                                session.stopRepeating()
+                                            } catch (e: Exception) {
+                                                deferred.completeExceptionally(e)
+                                            }
+                                        }, CAMERA_SETTLE_MS)
+                                    } catch (e: Exception) {
+                                        deferred.completeExceptionally(e)
+                                    }
                                 }
                                 override fun onConfigureFailed(session: CameraCaptureSession) {
                                     deferred.completeExceptionally(Exception("Camera config failed"))
@@ -560,8 +681,7 @@ class MediaCaptureService : Service() {
                 }
             }, handler)
 
-            val bytes = withTimeout(CAMERA_CAPTURE_TIMEOUT_MS) { deferred.await() }
-            uploadMedia("photo", bytes, lastLat(), lastLng())
+            return withTimeout(CAMERA_CAPTURE_TIMEOUT_MS) { deferred.await() }
         } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
             throw IllegalStateException("Camera capture timed out", e)
         } finally {
