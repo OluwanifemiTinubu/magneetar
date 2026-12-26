@@ -9,7 +9,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body style={{ backgroundColor: '#0a0a0f', color: 'white', fontFamily: 'monospace' }}>
+      <body style={{ backgroundColor: '#300A24', color: 'white', fontFamily: 'monospace' }}>
         <div
           style={{
             display: 'flex',
