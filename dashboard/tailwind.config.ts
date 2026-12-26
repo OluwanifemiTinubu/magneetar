@@ -15,20 +15,20 @@ const config: Config = {
         mag: {
           // Dark-first palette — deep graphite rather than blue-black, so
           // panels layer tonally instead of glowing out of a void.
-          bg: '#05070c',
-          surface: '#0d1119',
-          'surface-raised': '#161c27',
-          border: '#1d2433',
-          'border-light': '#2e3648',
+          bg: '#300A24',
+          surface: '#3A0E2C',
+          'surface-raised': '#431334',
+          border: '#5A1C46',
+          'border-light': '#7A2A60',
 
           // Landing page — intentional nested-dark hierarchy for visual depth.
           // These are deliberately lighter than mag.bg so landing cards pop
           // against the page; they mirror the dashboard surface scale but sit
           // between mag.bg and mag.surface for a lifted hero feel.
-          landing: '#0a0e16',
-          'landing-chrome': '#080b12',
-          'landing-side': '#060910',
-          'landing-border': '#1d2433',
+          landing: '#3A0E2C',
+          'landing-chrome': '#2A0820',
+          'landing-side': '#26071C',
+          'landing-border': '#5A1C46',
 
           // Primary — Aubergine magenta accent (the ONE brand color).
           // Used ONLY for primary actions, active states, focus rings, and
@@ -36,14 +36,14 @@ const config: Config = {
           // real status and must never be repurposed as decoration.
           // Chosen 2026-09-09 to match the black/white launcher icon and the
           // Android app's aubergine accent — one brand color, all platforms.
-          primary: '#8E2A6E',
-          'primary-bright': '#C0549C',
-          'primary-dim': '#71265A',
-          'primary-glow': 'rgba(142, 42, 110, 0.15)',
+          primary: '#A8327F',
+          'primary-bright': '#E47CC0',
+          'primary-dim': '#8A2868',
+          'primary-glow': 'rgba(168, 50, 127, 0.15)',
 
           // Danger
-          danger: '#ef4444',
-          'danger-glow': 'rgba(239, 68, 68, 0.15)',
+          danger: '#FF6B6B',
+          'danger-glow': 'rgba(255, 107, 107, 0.15)',
 
           // Warning
           warning: '#f59e0b',
@@ -57,13 +57,13 @@ const config: Config = {
           //   muted #94a3b8 →  7.85 / 6.92 / 5.72
           //   text-4 #8b94a3 → 6.58 / 5.80 / 4.80
           text: '#f9fafb',
-          'text-dim': '#b6c0cd',
-          'text-muted': '#94a3b8',
+          'text-dim': '#e6cfe0',
+          'text-muted': '#c4a3b8',
           // Text hierarchy levels (for panel/stat typography)
           'text-1': '#f9fafb',
-          'text-2': '#b6c0cd',
-          'text-3': '#94a3b8',
-          'text-4': '#8b94a3',
+          'text-2': '#e6cfe0',
+          'text-3': '#c4a3b8',
+          'text-4': '#b08fa5',
         },
       },
       fontFamily: {
@@ -73,10 +73,10 @@ const config: Config = {
         display: ['var(--font-inter)', '"SF Pro"', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
-        'glow-sm': '0 0 12px rgba(142, 42, 110, 0.10)',
-        'glow-md': '0 0 24px rgba(142, 42, 110, 0.14)',
-        'glow-lg': '0 0 48px rgba(142, 42, 110, 0.18)',
-        'glow-xl': '0 8px 64px rgba(142, 42, 110, 0.22)',
+        'glow-sm': '0 0 12px rgba(168, 50, 127, 0.10)',
+        'glow-md': '0 0 24px rgba(168, 50, 127, 0.14)',
+        'glow-lg': '0 0 48px rgba(168, 50, 127, 0.18)',
+        'glow-xl': '0 8px 64px rgba(168, 50, 127, 0.22)',
         'elevation-1': '0 1px 2px rgba(0, 0, 0, 0.35)',
         'elevation-2': '0 2px 8px rgba(0, 0, 0, 0.35)',
         'elevation-3': '0 12px 32px rgba(0, 0, 0, 0.45)',

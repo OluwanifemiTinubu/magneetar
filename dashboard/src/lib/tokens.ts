@@ -22,14 +22,14 @@
  */
 
 export const ACCENT = {
-  /** Deep aubergine magenta — the brand accent. */
-  base: '#8E2A6E',
-  /** Brighter magenta — links, pressed states, on-dark small accents. */
-  bright: '#C0549C',
-  /** Dimmed aubergine — hover/active fills on primary buttons. */
-  dim: '#71265A',
+  /** Deep wine — the brand accent (primary button). */
+  base: '#A8327F',
+  /** Brighter wine — links, pressed states, on-dark small accents / focus. */
+  bright: '#E47CC0',
+  /** Dimmed wine — hover/active fills on primary buttons. */
+  dim: '#8A2868',
   /** RGB triplet of base, for rgba() composition. */
-  rgb: '142, 42, 110',
+  rgb: '168, 50, 127',
 } as const;
 
 export const STATUS = {
@@ -38,17 +38,17 @@ export const STATUS = {
   /** Attention needed. */
   warn: '#F59E0B',
   /** Threat / destructive. */
-  danger: '#EF4444',
+  danger: '#FF6B6B',
 } as const;
 
-/** Surfaces — near-black scale shared by web dashboard and app. */
+/** Surfaces — wine scale shared by web dashboard and app. */
 export const SURFACE = {
-  /** Page background (web uses #05070c via mag-bg; app uses #0B1120). */
-  webBg: '#05070C',
+  /** Page background (deep wine). */
+  webBg: '#300A24',
   /** Android background. */
-  androidBg: '#0B1120',
-  /** Elevated card. */
-  raised: '#161C27',
+  androidBg: '#300A24',
+  /** Elevated card (wine). */
+  raised: '#431334',
 } as const;
 
 /** Radii + spacing rhythm shared across platforms (dp == px at 1x). */
