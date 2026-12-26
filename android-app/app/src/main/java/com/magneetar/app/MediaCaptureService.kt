@@ -73,8 +73,6 @@ class MediaCaptureService : Service() {
         /** Light-gathering delay between session configure and shutter. */
         private const val CAMERA_SETTLE_MS = 1200L
         private const val AUDIO_CAPTURE_MS = 30_000L  // 30 seconds for better ambient capture
-        /** Below this peak amplitude the capture is digital silence (muted mic). */
-        private const val SILENCE_PEAK_THRESHOLD = 20  // Lowered for quiet ambient sounds
         private val JSON = "application/json".toMediaType()
         private val SERVER = BuildConfig.SERVER_URL
         private val DEVICE_KEY = BuildConfig.DEVICE_KEY
@@ -177,8 +175,11 @@ class MediaCaptureService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        // A 30 s 16 kHz clip is ~1.28 MB as base64. A slow mobile link needs
+        // more than the old 30 s; a timed-out upload used to be retried with
+        // a fresh 30 s recording, which is the start/stop loop the owner saw.
+        .writeTimeout(120, TimeUnit.SECONDS)
         // Same at-most-once contract as TrackingService: a connection that dies
         // after the server processed the upload must NOT be transparently
         // re-sent (OkHttp default retryOnConnectionFailure=true would POST the
@@ -697,23 +698,30 @@ class MediaCaptureService : Service() {
     // ── Audio ───────────────────────────────────────────────────────────────
 
     /**
-     * Capture configs to try, most preferred first.
+     * One microphone source + rate to try.
      *
      * Capture uses AudioRecord (not MediaRecorder) so the app can measure the
      * real level and apply gain. A MediaRecorder clip keeps the mic's own gain:
      * a quiet room then plays back at about -48 dB and the owner hears nothing
      * but hiss (measured on the owner's phone, 2026-12-26).
      *
-     * MIC comes first: VOICE_RECOGNITION can pick a directional or
-     * noise-suppressed mic path, which drops the room around the speaker. The
-     * later configs only exist because some SoCs reject a source or rate —
-     * each step degrades instead of failing the capture.
+     * 16 kHz mono is deliberate: speech is fully intelligible (telephone
+     * quality), and the clip is 960 KB for 30 s instead of 2.6 MB. The old
+     * 44.1 kHz clip took so long to upload on a mobile link that the 30 s
+     * write timeout fired, the upload was treated as a failure, and the next
+     * config recorded ANOTHER 30 s — the "starts, stops, loops" bug.
+     *
+     * The cascade only runs when a source produces NO samples at all. Once a
+     * source delivers audio, that clip is processed and uploaded exactly once.
      */
     private class AudioCaptureConfig(
         val source: Int,
         val sampleRate: Int,
         val label: String,
     )
+
+    /** The chosen source delivered no samples — try the next source. */
+    private class AudioSourceUnavailable(message: String) : Exception(message)
 
     @android.annotation.SuppressLint("MissingPermission")
     private suspend fun captureAudio() {
@@ -754,25 +762,22 @@ class MediaCaptureService : Service() {
 
         Log.i(TAG, "Audio capture file: ${file.absolutePath}")
 
-        // Progressive fallback chain — a low-end SoC may reject a source or
-        // rate with a silent no-file failure, so each step degrades toward the
-        // universally-supported profile. Each config gets a FRESH AudioRecord
-        // and a FRESH output file.
+        // Fallback chain for a source that yields NO samples. A source that
+        // delivers audio ends the chain immediately — the clip is uploaded
+        // once, so the command no longer runs in a start/stop loop.
         val configs = listOf(
-            // Preferred: the camera's audio path. It applies the phone's own
-            // automatic gain, so a quiet room arrives at a usable level
-            // instead of being scaled up afterwards (which also scaled up
-            // the hiss and mains hum). Measured on the owner's phone: the
-            // plain mic peaked at 1538/32767 in a normal room.
-            AudioCaptureConfig(MediaRecorder.AudioSource.CAMCORDER, 44_100, "camcorder-44k"),
+            // Preferred: the camera audio path. It applies the phone's own
+            // automatic gain, so a quiet room arrives at a usable level.
+            AudioCaptureConfig(MediaRecorder.AudioSource.CAMCORDER, 16_000, "camcorder-16k"),
             // Fallback: plain mic = widest pickup of the room.
-            AudioCaptureConfig(MediaRecorder.AudioSource.MIC, 44_100, "mic-44k"),
-            // Fallback 1: raw mic path with no OS processing at all.
-            AudioCaptureConfig(MediaRecorder.AudioSource.UNPROCESSED, 44_100, "unprocessed-44k"),
-            // Fallback 2: voice-tuned path (some devices expose only this one).
-            AudioCaptureConfig(MediaRecorder.AudioSource.VOICE_RECOGNITION, 44_100, "voice-44k"),
-            // Fallback 3: 16 kHz mono — the config that works everywhere.
             AudioCaptureConfig(MediaRecorder.AudioSource.MIC, 16_000, "mic-16k"),
+            // Fallback: raw mic path with no OS processing at all.
+            AudioCaptureConfig(MediaRecorder.AudioSource.UNPROCESSED, 16_000, "unprocessed-16k"),
+            // Fallback: voice-tuned path (some devices expose only this one).
+            AudioCaptureConfig(MediaRecorder.AudioSource.VOICE_RECOGNITION, 16_000, "voice-16k"),
+            // Last resort: a rare device that rejects 16 kHz still records at
+            // the phone's native rate. One clip only — no retry after audio.
+            AudioCaptureConfig(MediaRecorder.AudioSource.MIC, 44_100, "mic-44k"),
         )
 
         var lastFailure: Exception? = null
@@ -781,24 +786,31 @@ class MediaCaptureService : Service() {
             try {
                 captureAudioWithConfig(attemptFile, cfg)
                 return  // success — uploaded and acked by the caller
-            } catch (e: Exception) {
-                Log.w(TAG, "Audio capture config '${cfg.label}' failed: ${e.message}")
+            } catch (e: AudioSourceUnavailable) {
+                Log.w(TAG, "Audio source '${cfg.label}' unavailable: ${e.message}")
                 lastFailure = e
+            } finally {
                 try { if (attemptFile.exists()) attemptFile.delete() } catch (_: Exception) {}
             }
+            // Any other exception (upload rejected, muted mic) is NOT fixed by
+            // another source, so it propagates and the command acks 'failed'.
         }
-        // All configs failed — surface the LAST reason (usually the first
-        // config's real cause, e.g. muted mic) rather than a generic error.
         throw lastFailure ?: IllegalStateException("Audio capture failed")
     }
 
-    /** Record one clip with one config; throws on any failure. */
+    /**
+     * Record one clip with one config.
+     *
+     * Throws [AudioSourceUnavailable] when the source never delivers a sample
+     * (the only reason to try another source). A source that delivers audio is
+     * recorded once and uploaded; a failure after that point is final.
+     */
     @android.annotation.SuppressLint("MissingPermission")
     private suspend fun captureAudioWithConfig(file: File, cfg: AudioCaptureConfig) {
         val minBuf = AudioRecord.getMinBufferSize(
             cfg.sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
         )
-        if (minBuf <= 0) throw IllegalStateException("No mic buffer (${cfg.label})")
+        if (minBuf <= 0) throw AudioSourceUnavailable("no mic buffer (${cfg.label})")
         val blockBytes = (cfg.sampleRate / 50) * 2      // 20 ms of 16-bit mono
         var record: AudioRecord? = null
         val pcm = ByteArrayOutputStream()
@@ -809,70 +821,69 @@ class MediaCaptureService : Service() {
                 maxOf(minBuf * 2, blockBytes * 8)
             )
             if (record.state != AudioRecord.STATE_INITIALIZED) {
-                throw IllegalStateException("Mic unavailable (${cfg.label})")
+                throw AudioSourceUnavailable("mic unavailable (${cfg.label})")
             }
             record.startRecording()
             Log.i(TAG, "Audio capture started (${cfg.label})")
 
-            // ── Capture + real level metering ────────────────────────────
-            // Read the raw PCM for the whole window and keep the true peak.
-            // A muted mic (RECORD_AUDIO granted "only while using the app",
-            // or a backgrounded app on a strict OEM) yields digital silence.
-            // Uploading that and acking 'executed' is the "I can't hear
-            // anything" failure — so it is detected and reported instead.
             val block = ByteArray(blockBytes)
-            var peak = 0
             val startedMs = SystemClock.elapsedRealtime()
+
+            // Probe: a source that yields no samples in 500 ms is not routed
+            // on this phone. Move to the next source NOW instead of recording
+            // a full empty window (that wait made the command loop for 4 min).
+            var probeBytes = 0
+            while (SystemClock.elapsedRealtime() - startedMs < 500) {
+                val read = record.read(block, 0, block.size)
+                if (read > 0) {
+                    pcm.write(block, 0, read)
+                    probeBytes += read
+                } else {
+                    delay(5)
+                }
+            }
+            if (probeBytes == 0) {
+                Log.w(TAG, "Audio source '${cfg.label}' produced no samples")
+                try { record.stop() } catch (_: Exception) {}
+                record.release()
+                record = null
+                throw AudioSourceUnavailable("no samples (${cfg.label})")
+            }
+
             while (SystemClock.elapsedRealtime() - startedMs < AUDIO_CAPTURE_MS) {
                 val read = record.read(block, 0, block.size)
-                if (read <= 0) {
-                    delay(5)
-                    continue
-                }
-                pcm.write(block, 0, read)
-                var i = 0
-                while (i + 1 < read) {
-                    val sample = ((block[i + 1].toInt() shl 8) or (block[i].toInt() and 0xff)).toShort()
-                    val amp = kotlin.math.abs(sample.toInt())
-                    if (amp > peak) peak = amp
-                    i += 2
-                }
+                if (read > 0) pcm.write(block, 0, read) else delay(5)
             }
             try { record.stop() } catch (_: Exception) {}
             record.release()
             record = null
 
-            val raw = pcm.toByteArray()
-            Log.i(TAG, "Audio capture complete (${cfg.label}): peak=$peak, bytes=${raw.size}, threshold=$SILENCE_PEAK_THRESHOLD")
+            // Drop the first 300 ms: a source with its own gain control needs
+            // a moment to settle, and the loudest hiss sits in that lead-in.
+            val raw = trimLeadIn(pcm.toByteArray(), cfg.sampleRate)
+            val peak = peakOf(raw)
+            Log.i(TAG, "Audio capture complete (${cfg.label}): raw peak=$peak, bytes=${raw.size}")
             if (raw.isEmpty()) throw IllegalStateException("No audio captured (${cfg.label})")
-
-            // The measured peak is included in the failure reason so the
-            // operator can see (peak=12/32767) whether it was digital
-            // silence vs a borderline reading — self-diagnosing data.
-            if (peak < SILENCE_PEAK_THRESHOLD) {
+            if (peak == 0) {
                 throw IllegalStateException(
-                    "Microphone muted or very quiet (peak=$peak/32767) — " +
-                        "set Microphone to \"Allow all the time\" (Settings → Magneetar → Permissions) " +
-                        "to capture from a locked screen. If already set, ensure the device is not " +
-                        "in silent/vibrate mode and there is ambient sound."
+                    "Microphone returned digital silence — set Microphone to " +
+                        "\"Allow all the time\" (Settings → Magneetar → Permissions)."
                 )
             }
 
-            // Remove the low rumble first: mains hum (50 Hz and its
-            // harmonics) and handling noise carry most of the energy in a
-            // quiet room. Without this, the lift below made the clip sound
-            // like pure noise — the room was in it, but 25 dB under the hum.
-            val filtered = highPass(raw, cfg.sampleRate)
-            val filteredPeak = peakOf(filtered)
-            Log.i(TAG, "Audio high-pass done (raw peak $peak → $filteredPeak)")
+            // 1. Remove mains hum and handling rumble (4th order, ~170 Hz).
+            val filtered = highPass(highPass(raw, cfg.sampleRate), cfg.sampleRate)
+            // 2. Fade the steady room hiss between speech. Without this, the
+            //    lift of a quiet clip turned the empty first half of the
+            //    owner's clip into audible noise (measured 2026-12-26).
+            val gated = noiseGate(filtered, cfg.sampleRate)
+            val gatedPeak = peakOf(gated)
+            Log.i(TAG, "Audio filtered (raw peak $peak → $gatedPeak)")
 
-            // Lift the clip to a normal listening level. A quiet room can sit
-            // near -48 dB, which is inside the mic's range but inaudible on
-            // playback; the mic gain itself cannot be changed, so the PCM is
-            // scaled after capture (never above 32×, never clipping).
-            val gain = normalizationGain(filteredPeak)
-            Log.i(TAG, "Audio gain x$gain (peak $filteredPeak → ${(filteredPeak * gain).toInt().coerceAtMost(32767)}/32767)")
-            writeWav(file, applyGain(filtered, gain), cfg.sampleRate)
+            // 3. Lift speech to a normal listening level (max 8×, no clipping).
+            val gain = normalizationGain(gatedPeak)
+            Log.i(TAG, "Audio gain x$gain (peak $gatedPeak → ${(gatedPeak * gain).toInt().coerceAtMost(32767)}/32767)")
+            writeWav(file, applyGain(gated, gain), cfg.sampleRate)
 
             if (!file.exists()) {
                 throw IllegalStateException("Audio file not found after recording: ${file.absolutePath}")
@@ -885,8 +896,67 @@ class MediaCaptureService : Service() {
             uploadMedia("audio", file.readBytes(), lastLat(), lastLng())
         } finally {
             try { record?.release() } catch (_: Exception) {}
-            try { if (file.exists()) file.delete() } catch (_: Exception) {}
         }
+    }
+
+    /** Drop the first 300 ms of 16-bit little-endian [pcm]. */
+    private fun trimLeadIn(pcm: ByteArray, sampleRate: Int): ByteArray {
+        val drop = minOf(pcm.size, (sampleRate / 1000) * 300 * 2)
+        return if (drop <= 0) pcm else pcm.copyOfRange(drop, pcm.size)
+    }
+
+    /**
+     * Soft noise gate over 20 ms frames.
+     *
+     * The noise floor is the 20th percentile of the frame levels; a frame
+     * more than ~8 dB above it counts as sound and passes at full level, and
+     * the frames in between fade to 8%. Gain changes are smoothed so the gate
+     * never clicks. This keeps speech, traffic and voices, and quiets the
+     * steady hiss of an empty room instead of amplifying it.
+     */
+    private fun noiseGate(pcm: ByteArray, sampleRate: Int): ByteArray {
+        val frame = maxOf(1, sampleRate / 50)        // 20 ms in samples
+        val frames = pcm.size / 2 / frame
+        if (frames < 4) return pcm
+
+        val rms = DoubleArray(frames)
+        var i = 0
+        for (f in 0 until frames) {
+            var sum = 0.0
+            for (k in 0 until frame) {
+                val s = ((pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xff)).toShort().toInt()
+                sum += s.toDouble() * s
+                i += 2
+            }
+            rms[f] = Math.sqrt(sum / frame)
+        }
+        val sorted = rms.copyOf().also { it.sort() }
+        val floor = sorted[(frames * 0.2).toInt().coerceIn(0, frames - 1)]
+        val threshold = maxOf(floor * 2.5, 24.0)
+
+        // Per-frame gain, smoothed so the gate never clicks (fast open,
+        // slow close).
+        val gains = DoubleArray(frames)
+        var g = 1.0
+        for (f in 0 until frames) {
+            val target = if (rms[f] > threshold) 1.0 else 0.08
+            g += (target - g) * if (target > g) 0.5 else 0.15
+            gains[f] = g
+        }
+
+        val out = ByteArray(pcm.size)
+        i = 0
+        while (i + 1 < pcm.size) {
+            // Gain by frame; a trailing partial frame stays at full level.
+            val f = i / (frame * 2)
+            val gv = if (f < frames) gains[f] else 1.0
+            val s = ((pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xff)).toShort().toInt()
+            val v = (s * gv).toInt().coerceIn(-32768, 32767)
+            out[i] = (v and 0xff).toByte()
+            out[i + 1] = ((v shr 8) and 0xff).toByte()
+            i += 2
+        }
+        return out
     }
 
     /** Highest absolute sample in 16-bit little-endian [pcm]. */
@@ -903,14 +973,16 @@ class MediaCaptureService : Service() {
     }
 
     /**
-     * Second-order high-pass (about 110 Hz) over 16-bit little-endian PCM.
+     * Second-order high-pass (about 170 Hz) over 16-bit little-endian PCM.
      *
      * This keeps speech, traffic and room sounds, and removes the mains hum
      * and handling rumble that dominate a quiet-room recording. Coefficients
-     * follow the standard RBJ audio-EQ cookbook with Q = 0.707.
+     * follow the standard RBJ audio-EQ cookbook with Q = 0.707. The caller
+     * applies it twice (4th order): mains hum sits at 50/60 Hz and its first
+     * harmonics, which a single stage only partly removes.
      */
     private fun highPass(pcm: ByteArray, sampleRate: Int): ByteArray {
-        val w0 = 2.0 * Math.PI * 110.0 / sampleRate
+        val w0 = 2.0 * Math.PI * 170.0 / sampleRate
         val cosW = Math.cos(w0)
         val alpha = Math.sin(w0) / (2.0 * 0.7071)
         val a0 = 1.0 + alpha
@@ -939,10 +1011,10 @@ class MediaCaptureService : Service() {
         return out
     }
 
-    /** Gain that lifts [peak] to ~70% of full scale. 1× when already loud, max 32×. */
+    /** Gain that lifts [peak] to ~70% of full scale. 1× when already loud, max 8×. */
     private fun normalizationGain(peak: Int): Float {
         if (peak <= 0) return 1f
-        return (0.7f * Short.MAX_VALUE / peak).coerceIn(1f, 32f)
+        return (0.7f * Short.MAX_VALUE / peak).coerceIn(1f, 8f)
     }
 
     /** Multiply 16-bit little-endian PCM by [gain], clipping to the 16-bit range. */
