@@ -759,7 +759,13 @@ class MediaCaptureService : Service() {
         // universally-supported profile. Each config gets a FRESH AudioRecord
         // and a FRESH output file.
         val configs = listOf(
-            // Preferred: plain mic = widest pickup of the room.
+            // Preferred: the camera's audio path. It applies the phone's own
+            // automatic gain, so a quiet room arrives at a usable level
+            // instead of being scaled up afterwards (which also scaled up
+            // the hiss and mains hum). Measured on the owner's phone: the
+            // plain mic peaked at 1538/32767 in a normal room.
+            AudioCaptureConfig(MediaRecorder.AudioSource.CAMCORDER, 44_100, "camcorder-44k"),
+            // Fallback: plain mic = widest pickup of the room.
             AudioCaptureConfig(MediaRecorder.AudioSource.MIC, 44_100, "mic-44k"),
             // Fallback 1: raw mic path with no OS processing at all.
             AudioCaptureConfig(MediaRecorder.AudioSource.UNPROCESSED, 44_100, "unprocessed-44k"),
@@ -852,13 +858,21 @@ class MediaCaptureService : Service() {
                 )
             }
 
+            // Remove the low rumble first: mains hum (50 Hz and its
+            // harmonics) and handling noise carry most of the energy in a
+            // quiet room. Without this, the lift below made the clip sound
+            // like pure noise — the room was in it, but 25 dB under the hum.
+            val filtered = highPass(raw, cfg.sampleRate)
+            val filteredPeak = peakOf(filtered)
+            Log.i(TAG, "Audio high-pass done (raw peak $peak → $filteredPeak)")
+
             // Lift the clip to a normal listening level. A quiet room can sit
             // near -48 dB, which is inside the mic's range but inaudible on
             // playback; the mic gain itself cannot be changed, so the PCM is
             // scaled after capture (never above 32×, never clipping).
-            val gain = normalizationGain(peak)
-            Log.i(TAG, "Audio gain x$gain (peak $peak → ${(peak * gain).toInt().coerceAtMost(32767)}/32767)")
-            writeWav(file, applyGain(raw, gain), cfg.sampleRate)
+            val gain = normalizationGain(filteredPeak)
+            Log.i(TAG, "Audio gain x$gain (peak $filteredPeak → ${(filteredPeak * gain).toInt().coerceAtMost(32767)}/32767)")
+            writeWav(file, applyGain(filtered, gain), cfg.sampleRate)
 
             if (!file.exists()) {
                 throw IllegalStateException("Audio file not found after recording: ${file.absolutePath}")
@@ -873,6 +887,56 @@ class MediaCaptureService : Service() {
             try { record?.release() } catch (_: Exception) {}
             try { if (file.exists()) file.delete() } catch (_: Exception) {}
         }
+    }
+
+    /** Highest absolute sample in 16-bit little-endian [pcm]. */
+    private fun peakOf(pcm: ByteArray): Int {
+        var peak = 0
+        var i = 0
+        while (i + 1 < pcm.size) {
+            val sample = ((pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xff)).toShort().toInt()
+            val amp = kotlin.math.abs(sample)
+            if (amp > peak) peak = amp
+            i += 2
+        }
+        return peak
+    }
+
+    /**
+     * Second-order high-pass (about 110 Hz) over 16-bit little-endian PCM.
+     *
+     * This keeps speech, traffic and room sounds, and removes the mains hum
+     * and handling rumble that dominate a quiet-room recording. Coefficients
+     * follow the standard RBJ audio-EQ cookbook with Q = 0.707.
+     */
+    private fun highPass(pcm: ByteArray, sampleRate: Int): ByteArray {
+        val w0 = 2.0 * Math.PI * 110.0 / sampleRate
+        val cosW = Math.cos(w0)
+        val alpha = Math.sin(w0) / (2.0 * 0.7071)
+        val a0 = 1.0 + alpha
+        val b0 = ((1.0 + cosW) / 2.0) / a0
+        val b1 = (-(1.0 + cosW)) / a0
+        val b2 = b0
+        val a1 = (-2.0 * cosW) / a0
+        val a2 = (1.0 - alpha) / a0
+        val out = ByteArray(pcm.size)
+        var x1 = 0.0
+        var x2 = 0.0
+        var y1 = 0.0
+        var y2 = 0.0
+        var i = 0
+        while (i + 1 < pcm.size) {
+            val x = ((pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xff))
+                .toShort().toInt().toDouble()
+            val y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+            val s = Math.round(y).toInt().coerceIn(-32768, 32767)
+            out[i] = (s and 0xff).toByte()
+            out[i + 1] = ((s shr 8) and 0xff).toByte()
+            x2 = x1; x1 = x
+            y2 = y1; y1 = y
+            i += 2
+        }
+        return out
     }
 
     /** Gain that lifts [peak] to ~70% of full scale. 1× when already loud, max 32×. */
