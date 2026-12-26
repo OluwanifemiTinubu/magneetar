@@ -9,8 +9,8 @@ import android.telephony.TelephonyManager
  * On Android 10+ the SIM serial and IMSI are gated to privileged apps, so a
  * plain app cannot read them. Instead we fingerprint the SIM with operator
  * codes that require NO permissions — [TelephonyManager.getSimOperator]
- * ("mcc-mnc") and [TelephonyManager.getSimOperatorName] — and compare against
- * a persisted baseline:
+ * ("mcc-mnc") — and compare against a persisted baseline. The operator
+ * display name is ignored (it changes with branding, not with the SIM).
  *
  *   - First run (no baseline) → persist silently, NEVER alert (a fresh
  *     install must not look like a theft).
@@ -46,8 +46,10 @@ internal enum class SimFingerprintAction {
  * baseline. Android-free so the state machine is unit-testable without a
  * device, Robolectric, or SharedPreferences.
  *
- * [current] is "mcc-mnc|operatorName" (empty when the SIM is absent/loading or
- * telephony is unavailable); [last] is the stored baseline, null on first run.
+ * [current] is "mcc-mnc" (empty when the SIM is absent/loading or telephony
+ * is unavailable). The operator display name is NOT part of the fingerprint:
+ * it changes with carrier branding while the SIM is the same, which must not
+ * look like a swap. [last] is the stored baseline, null on first run.
  */
 internal fun decideSimFingerprint(current: String, last: String?): SimFingerprintAction = when {
     // Empty never triggers: SIM_REMOVED/LOADING and Wi-Fi-only devices must not
@@ -65,9 +67,9 @@ object SimChangeMonitor {
     private const val KEY_CHANGE_PENDING = "sim_change_pending"
 
     /**
-     * Current permission-free SIM fingerprint: "mcc-mnc|operatorName".
+     * Current permission-free SIM fingerprint: "mcc-mnc".
      * Empty when the SIM is absent, still loading, or telephony is
-     * unavailable (Wi-Fi-only device) — an empty fingerprint never triggers
+     * unavailable (Wi-Fi-only device). The operator display name is ignored. — an empty fingerprint never triggers
      * a change signal.
      */
     fun currentFingerprint(context: Context): String {
@@ -84,8 +86,11 @@ object SimChangeMonitor {
             // Each read is independent + best-effort: a SecurityException on
             // one (exotic OEM gating) must not lose the other.
             val op = try { tm.simOperator ?: "" } catch (e: Exception) { "" }
+            if (op.isNotEmpty()) return op
+            // No operator code readable: fall back to the display name, but
+            // only when the code is missing entirely.
             val name = try { tm.simOperatorName ?: "" } catch (e: Exception) { "" }
-            if (op.isEmpty() && name.isEmpty()) "" else "$op|$name"
+            return if (name.isNotEmpty()) name else ""
         } catch (e: Exception) {
             ""
         }

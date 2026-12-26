@@ -541,7 +541,7 @@ async def get_activity_timeline(
     user_id = _resolve_user_id(auth)
     if user_id:
         device_rows = db.execute(
-            """SELECT d.id AS id, d.alias AS alias
+            """SELECT d.id AS id, d.alias AS alias, d.model AS model
                FROM devices d
                LEFT JOIN device_shares ds
                       ON ds.device_id = d.id AND ds.grantee_user_id = ?
@@ -549,8 +549,10 @@ async def get_activity_timeline(
             (user_id, user_id),
         ).fetchall()
     else:
-        device_rows = db.execute("SELECT id, alias FROM devices").fetchall()
-    alias = {r["id"]: r["alias"] for r in device_rows}
+        device_rows = db.execute("SELECT id, alias, model FROM devices").fetchall()
+    # A device with no alias used to send null, and the app printed "null"
+    # under every row. Fall back to the model name, then to nothing.
+    alias = {r["id"]: (r["alias"] or r["model"] or None) for r in device_rows}
     if not alias:
         return {"activity": []}
 
