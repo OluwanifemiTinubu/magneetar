@@ -198,6 +198,7 @@ class DashboardActivity : AppCompatActivity() {
         // a background trip, so it is skipped.
         if (!isFinishing && !isChangingConfigurations) {
             SecurityManager.markLocked(this)
+            SessionManager.recordBackgroundAt(this)
         }
     }
 
