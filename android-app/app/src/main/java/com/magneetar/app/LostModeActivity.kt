@@ -5,8 +5,10 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -38,6 +40,21 @@ class LostModeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Keep the recovery screen on, and show it over the phone's own lock
+        // screen. The manifest attributes cover API 27+; older phones only
+        // honour the window flags.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true)
+            setTurnScreenOn(true)
+        } else {
+            @Suppress("DEPRECATION")
+            window.addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
+        }
 
         val message = intent?.getStringExtra(EXTRA_MESSAGE) ?: LostModeParams.DEFAULT_MESSAGE
         val phone = intent?.getStringExtra(EXTRA_PHONE)
@@ -140,6 +157,12 @@ class LostModeActivity : Activity() {
         })
 
         setContentView(root)
+    }
+
+    /** Back must not dismiss Lost Mode — only the pairing code can exit. */
+    @Deprecated("Blocked on purpose: the finder must not close the recovery screen.")
+    override fun onBackPressed() {
+        // Intentionally empty.
     }
 
     private fun attemptExit() {

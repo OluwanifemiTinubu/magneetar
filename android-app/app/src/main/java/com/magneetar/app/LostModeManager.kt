@@ -98,6 +98,11 @@ object LostModeManager {
             .setOngoing(true)
             .setAutoCancel(false)
             .setContentIntent(openIntent)
+            // Full-screen intent: the ONE path Android still allows for a
+            // background app to show a screen over the lock screen. A plain
+            // startActivity from a service is blocked on Android 10+, which
+            // is why Lost Mode used to end up as just a notification.
+            .setFullScreenIntent(openIntent, true)
         if (phone != null) {
             val callIntent = PendingIntent.getActivity(
                 context,
