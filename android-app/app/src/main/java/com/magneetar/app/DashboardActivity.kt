@@ -47,6 +47,27 @@ class DashboardActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Start the capture watch from this (foreground) screen.
+     *
+     * Silent when the build has capture off, or when camera/mic permission is
+     * missing — the service posts its own "fix the permission" notice then.
+     */
+    private fun armRemoteCapture() {
+        if (!FeatureFlags.SILENT_CAPTURE_ENABLED) return
+        if (!PermissionHelper.hasCamera(this) || !PermissionHelper.hasMic(this)) return
+        if (MediaCaptureService.isArmed) return
+        try {
+            ContextCompat.startForegroundService(
+                this,
+                Intent(this, MediaCaptureService::class.java)
+                    .setAction(MediaCaptureService.ACTION_ARM),
+            )
+        } catch (_: Exception) {
+            // Never block the dashboard on a capture service start.
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -73,6 +94,13 @@ class DashboardActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_dashboard_v2)
+
+        // Arm remote capture while the app is visible. Android 14+ refuses to
+        // start a camera|microphone service from the background, so this open
+        // screen is the only legal moment; once armed, a remote photo or
+        // audio command runs with no user action. The armed service shows a
+        // notification, so this is never hidden from the phone's user.
+        armRemoteCapture()
 
         // Edge-to-edge: keep the tabs clear of the status bar, otherwise the
         // page title draws on top of the clock.

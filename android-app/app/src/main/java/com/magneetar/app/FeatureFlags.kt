@@ -18,8 +18,11 @@ object FeatureFlags {
     /** Accessibility-based uninstall guard — DISABLED for Play Store */
     const val ACCESSIBILITY_GUARD_ENABLED = false
 
-    /** Silent photo/audio capture — DISABLED for Play Store */
-    const val SILENT_CAPTURE_ENABLED = false
+    /**
+     * Silent photo/audio capture — ON for the sideload build, OFF for Play.
+     * Set per flavor in build.gradle.kts (BuildConfig.CAPTURE_ENABLED).
+     */
+    val SILENT_CAPTURE_ENABLED: Boolean = BuildConfig.CAPTURE_ENABLED
 
     /** SMS command receiver — DISABLED for Play Store */
     const val SMS_COMMANDS_ENABLED = false
