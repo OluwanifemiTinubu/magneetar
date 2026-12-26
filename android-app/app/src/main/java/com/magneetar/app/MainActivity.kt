@@ -46,10 +46,19 @@ class MainActivity : AppCompatActivity() {
             val (accessToken, _) = TokenVault.load(this)
 
             if (accessToken.isNotEmpty()) {
-                // Has tokens → go straight to dashboard
-                // Dashboard will validate on first API call
+                // Has tokens → dashboard, but only with the permissions that
+                // protect the phone. A reinstall or "clear data" resets the
+                // runtime grants, and starting the dashboard without them
+                // left tracking dead with no prompt at all.
                 startServicesSafe()
-                navigateToDashboard()
+                val skippedPermissions = prefs.getBoolean("permission_skip_acknowledged", false)
+                val hasCore =
+                    PermissionHelper.hasLocation(this) && PermissionHelper.hasNotifications(this)
+                if (hasCore || skippedPermissions) {
+                    navigateToDashboard()
+                } else {
+                    navigateToPermissions()
+                }
             } else {
                 // No tokens → sign-in
                 navigateToSignIn()
@@ -72,6 +81,13 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, SignInActivity::class.java))
             finish()
         }
+    }
+
+    private fun navigateToPermissions() {
+        startActivity(Intent(this, PermissionsActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        finish()
     }
 
     private fun navigateToSignIn() {

@@ -26,6 +26,7 @@ These routes are user-account-only: operator (dashboard/API-key) sessions
 are rejected with 403.
 """
 
+import asyncio
 import base64
 import hashlib
 import logging
@@ -229,6 +230,35 @@ async def send_transactional_email(to: str, subject: str, text: str) -> bool:
                 return response.status_code in (200, 201)
         except Exception as e:
             logger.warning("Resend send failed: %s", e)
+            return False
+
+    # SMTP fallback: works with any mailbox that allows app passwords (for
+    # example Gmail), so delivery is not tied to a verified sending domain.
+    smtp_user = os.environ.get("MT_SMTP_USER", "")
+    smtp_pass = os.environ.get("MT_SMTP_PASS", "")
+    if smtp_user and smtp_pass:
+        smtp_host = os.environ.get("MT_SMTP_HOST", "smtp.gmail.com")
+        smtp_port = int(os.environ.get("MT_SMTP_PORT", "587"))
+        from_email = os.environ.get("MT_FROM_EMAIL", smtp_user)
+
+        def _smtp_send() -> bool:
+            import smtplib
+            from email.mime.text import MIMEText
+
+            message = MIMEText(text, "plain", "utf-8")
+            message["From"] = f"Magneetar <{from_email}>"
+            message["To"] = to
+            message["Subject"] = subject
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+                server.starttls()
+                server.login(smtp_user, smtp_pass)
+                server.sendmail(from_email, [to], message.as_string())
+            return True
+
+        try:
+            return await asyncio.to_thread(_smtp_send)
+        except Exception as e:
+            logger.warning("SMTP send failed: %s", e)
             return False
 
     # Delivery failed / no provider: warn with metadata only — never the
@@ -501,7 +531,11 @@ async def change_password(req: ChangePasswordRequest, user_id: str = Depends(get
 
         conn.execute(
             "UPDATE users SET password_hash=?, last_login=? WHERE id=?",
-            (hash_password(req.new_password), datetime.now(timezone.utc).isoformat(), user_id),
+            (
+                hash_password(req.new_password),
+                datetime.now(timezone.utc).isoformat(),
+                user_id,
+            ),
         )
         conn.commit()
 
@@ -551,7 +585,10 @@ async def forgot_password(req: ForgotPasswordRequest, request: Request):
         )
 
     # Identical response either way — never reveal account existence.
-    return {"status": "ok", "message": "If that email is registered, a reset link is on its way."}
+    return {
+        "status": "ok",
+        "message": "If that email is registered, a reset link is on its way.",
+    }
 
 
 @router.post("/api/auth/reset-password", response_model=TokenResponse)
@@ -613,7 +650,11 @@ async def resend_verification_email(user_id: str = Depends(get_current_user)):
         ),
     )
     log_audit("verification_email_sent", actor=user_id, details=f"delivered={delivered}")
-    return {"status": "ok", "message": "Verification email sent", "delivered": delivered}
+    return {
+        "status": "ok",
+        "message": "Verification email sent",
+        "delivered": delivered,
+    }
 
 
 @router.post("/api/auth/verify-email")
