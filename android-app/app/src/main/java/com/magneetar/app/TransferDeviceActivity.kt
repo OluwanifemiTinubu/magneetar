@@ -218,6 +218,8 @@ class TransferDeviceActivity : AppCompatActivity() {
         tvStatus.setTextColor(ContextCompat.getColor(this@TransferDeviceActivity, R.color.status_online))
         tvStatus.text = getString(R.string.transfer_success)
         tvStatus.visibility = View.VISIBLE
+        // The owner just confirmed the transfer here — no second prompt.
+        SecurityManager.unlockApp(this)
         handler.postDelayed({
             startActivity(
                 Intent(this@TransferDeviceActivity, DashboardActivity::class.java).apply {

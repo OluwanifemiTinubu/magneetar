@@ -504,6 +504,9 @@ class PermissionsActivity : AppCompatActivity() {
     // ── Navigation ─────────────────────────────────────────────────────
 
     private fun navigateToDashboard() {
+        // The user was present through the whole permission flow, so do not
+        // ask for the fingerprint/PIN again straight away.
+        SecurityManager.unlockApp(this)
         // Start tracking service if location is available
         if (PermissionHelper.hasLocation(this)) {
             try {

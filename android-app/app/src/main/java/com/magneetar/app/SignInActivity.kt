@@ -279,9 +279,9 @@ class SignInActivity : AppCompatActivity() {
         }
         TokenVault.save(this@SignInActivity, token, refreshToken)
         TokenVault.startSession(this@SignInActivity)
-        // A fresh sign-in must not open the lock screen: drop the mark left
-        // when the previous screen went to the background.
-        SecurityManager.clearBackgroundTimestamp(this@SignInActivity)
+        // A fresh sign-in must not open the lock screen: the password just
+        // proved who the user is, so clear the lock mark.
+        SecurityManager.unlockApp(this@SignInActivity)
     }
 
     private fun navigateToDashboard() {

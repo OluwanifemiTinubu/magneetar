@@ -192,6 +192,30 @@ class SessionManagerTest {
         assertEquals(1_000L, SessionManager.BACKGROUND_GRACE_MS)
     }
 
+    // ── shouldLockNow (bank-app entry lock) ──────────────────────────────
+
+    @Test
+    fun `a cold start is locked even with no background timestamp`() {
+        // The old rule only looked at background_at, so a process Android
+        // killed opened straight into the dashboard.
+        assertTrue(SessionManager.shouldLockNow(locked = true, backgroundAt = 0, now = 10_000))
+    }
+
+    @Test
+    fun `an unlocked app in the foreground stays open`() {
+        assertFalse(SessionManager.shouldLockNow(locked = false, backgroundAt = 0, now = 10_000))
+    }
+
+    @Test
+    fun `leaving for longer than the grace locks an unlocked app`() {
+        assertTrue(SessionManager.shouldLockNow(locked = false, backgroundAt = 1_000, now = 3_000))
+    }
+
+    @Test
+    fun `a quick trip inside the grace does not lock`() {
+        assertFalse(SessionManager.shouldLockNow(locked = false, backgroundAt = 1_000, now = 1_400))
+    }
+
     // ── Constants ────────────────────────────────────────────────────────
 
     @Test
