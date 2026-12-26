@@ -36,7 +36,6 @@ interface DashboardStats {
   total_devices: number;
   active_devices: number;
   stolen_devices: number;
-  total_locations: number;
   total_media: number;
   alerts_today: number;
 }
@@ -458,35 +457,27 @@ export function Sidebar() {
                     </div>
                   </div>
 
-                  {/* Secondary metrics */}
-                  <div className="grid grid-cols-2 gap-1.5">
-                    <div className="bg-mag-surface border-mag-border rounded-xl p-2 text-center">
-                      <div className="font-mono text-sm font-bold text-mag-text tabular-nums">
-                        {stats.total_locations}
-                      </div>
-                      <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
-                        Locations
-                      </div>
-                    </div>
+                  {/* One secondary metric only — stolen devices. Counters for
+                      stored locations and media are bookkeeping numbers the
+                      owner does not act on, so they stay off the panel. */}
+                  <div
+                    className={cn(
+                      'rounded-xl p-2 text-center border',
+                      stats.stolen_devices > 0
+                        ? 'bg-red-500/[0.06] border-red-500/15'
+                        : 'bg-mag-surface border-mag-border',
+                    )}
+                  >
                     <div
                       className={cn(
-                        'rounded-xl p-2 text-center border',
-                        stats.stolen_devices > 0
-                          ? 'bg-red-500/[0.06] border-red-500/15'
-                          : 'bg-mag-surface border-mag-border',
+                        'font-mono text-sm font-bold tabular-nums',
+                        stats.stolen_devices > 0 ? 'text-red-400' : 'text-mag-text',
                       )}
                     >
-                      <div
-                        className={cn(
-                          'font-mono text-sm font-bold tabular-nums',
-                          stats.stolen_devices > 0 ? 'text-red-400' : 'text-mag-text',
-                        )}
-                      >
-                        {stats.stolen_devices}
-                      </div>
-                      <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
-                        Stolen
-                      </div>
+                      {stats.stolen_devices}
+                    </div>
+                    <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
+                      Stolen
                     </div>
                   </div>
                 </div>

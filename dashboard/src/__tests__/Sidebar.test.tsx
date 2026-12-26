@@ -59,7 +59,6 @@ jest.mock('@/lib/api', () => ({
       total_devices: 2,
       active_devices: 1,
       stolen_devices: 0,
-      total_locations: 100,
       total_media: 5,
       alerts_today: 0,
     }),
