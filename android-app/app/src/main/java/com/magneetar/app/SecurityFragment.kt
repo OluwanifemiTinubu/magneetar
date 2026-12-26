@@ -256,13 +256,13 @@ class SecurityFragment : Fragment() {
         // Android Keystore (AES-GCM). App prefs and media are not encrypted
         // on the phone, so "AES-256 Enabled" claimed more than the app does.
         val hasSession = TokenVault.accessToken(requireContext()).isNotEmpty()
-        tvEncryptionStatus.text = if (hasSession) "Keystore (session token)" else "No session token"
+        tvEncryptionStatus.text = if (hasSession) "Sign-in encrypted" else "Not signed in"
         tvEncryptionStatus.setTextColor(
             resources.getColor(if (hasSession) R.color.status_green else R.color.status_yellow, null)
         )
         // Only an app PIN is checked here — biometrics are not enrolled by
         // Magneetar itself, so the old "Biometric + PIN" label claimed more.
-        tvAuthStatus.text = if (hasPin) "App PIN set" else "No app PIN"
+        tvAuthStatus.text = if (hasPin) "PIN set" else "PIN off"
         tvAuthStatus.setTextColor(resources.getColor(if (hasPin) R.color.status_green else R.color.status_yellow, null))
 
         updateSecurityScore(isTracking, dpm.isAdminActive(adminReceiver))

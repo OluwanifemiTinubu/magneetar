@@ -52,8 +52,6 @@ class MapFragment : Fragment() {
     private var tvMapDeviceName: TextView? = null
     private var tvMapDeviceModel: TextView? = null
     private var tvMapDeviceBadge: TextView? = null
-    private var tvStatLat: TextView? = null
-    private var tvStatLng: TextView? = null
     private var tvStatBattery: TextView? = null
     private var tvStatStatus: TextView? = null
     private var satelliteOn = false
@@ -125,8 +123,6 @@ class MapFragment : Fragment() {
         tvMapDeviceName = view.findViewById(R.id.tv_map_device_name)
         tvMapDeviceModel = view.findViewById(R.id.tv_map_device_model)
         tvMapDeviceBadge = view.findViewById(R.id.tv_map_device_badge)
-        tvStatLat = view.findViewById(R.id.tv_stat_lat)
-        tvStatLng = view.findViewById(R.id.tv_stat_lng)
         tvStatBattery = view.findViewById(R.id.tv_stat_battery)
         tvStatStatus = view.findViewById(R.id.tv_stat_status)
 
@@ -301,8 +297,6 @@ class MapFragment : Fragment() {
                         )
 
                         if (lat != 0.0 && lng != 0.0) {
-                            tvStatLat?.text = String.format("%.5f°", lat)
-                            tvStatLng?.text = String.format("%.5f°", lng)
                             osmMap?.let { map ->
                                 map.overlays.removeAll { it is Marker }
                                 val marker = Marker(map)
@@ -314,9 +308,6 @@ class MapFragment : Fragment() {
                                 map.controller.animateTo(GeoPoint(lat, lng))
                                 map.invalidate()
                             }
-                        } else {
-                            tvStatLat?.text = "—"
-                            tvStatLng?.text = "—"
                         }
                     } catch (_: Exception) {}
                 }

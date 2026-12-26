@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useStore } from '@/store/useStore';
+import { getAPI } from '@/lib/api';
 import { MapView } from '@/components/map/MapView';
 import { CommandPanel } from '@/components/commands/CommandPanel';
 import { MediaGallery } from '@/components/media/MediaGallery';
@@ -202,6 +203,8 @@ export default function DashboardPage() {
     setSidebarOpen,
     sidebarOpen,
     isConnected,
+    userProfile,
+    setUserProfile,
   } = useStore();
   const [rightPanelOpen, setRightPanelOpen] = useState(false);
   const [mobileSheetState, setMobileSheetState] = useState<'peek' | 'half' | 'full' | 'hidden'>(
@@ -219,13 +222,25 @@ export default function DashboardPage() {
     if (sidebarOpen && desktopMenuOpen) setDesktopMenuOpen(false);
   }, [sidebarOpen, desktopMenuOpen]);
 
+  // The Errors tab is a server log, not a phone control. Only the account
+  // admin needs it, so other users never see it.
+  useEffect(() => {
+    if (!isConnected || userProfile) return;
+    getAPI()
+      .fetchMe()
+      .then(setUserProfile)
+      .catch(() => {});
+  }, [isConnected, userProfile, setUserProfile]);
+
+  const isAdmin = userProfile?.tier === 'admin';
   const selectedDevice = devices.find((d) => d.id === selectedDeviceId);
   const accessRole: 'owner' | 'admin' | 'viewer' | 'device_only' =
     selectedDevice?.access_role ?? 'owner';
+  const allowedTabs = isAdmin ? PANEL_TABS : PANEL_TABS.filter((t) => t.id !== 'errors');
   const visibleTabs =
     accessRole === 'device_only'
-      ? PANEL_TABS.filter((t) => !['location', 'zones', 'media', 'evidence'].includes(t.id))
-      : PANEL_TABS;
+      ? allowedTabs.filter((t) => !['location', 'zones', 'media', 'evidence'].includes(t.id))
+      : allowedTabs;
   const effectiveTab = visibleTabs.some((t) => t.id === activeTab) ? activeTab : 'waari';
 
   if (!_hasHydrated) {

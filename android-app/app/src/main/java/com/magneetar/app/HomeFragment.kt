@@ -32,7 +32,6 @@ class HomeFragment : Fragment() {
     private lateinit var tvScoreTracking: TextView
     private lateinit var dotSystemStatus: View
     private lateinit var progressScore: ScoreRingView
-    private lateinit var tvDeviceCount: TextView
     private lateinit var tvDeviceName: TextView
     private lateinit var tvDeviceModel: TextView
     private lateinit var tvDeviceStatusBadge: TextView
@@ -76,7 +75,6 @@ class HomeFragment : Fragment() {
         tvScoreTracking = view.findViewById(R.id.tv_score_tracking)
         dotSystemStatus = view.findViewById(R.id.dot_system_status)
         progressScore = view.findViewById(R.id.progress_score)
-        tvDeviceCount = view.findViewById(R.id.tv_device_count)
         tvDeviceName = view.findViewById(R.id.tv_device_name)
         tvDeviceModel = view.findViewById(R.id.tv_device_model)
         tvDeviceStatusBadge = view.findViewById(R.id.tv_device_status_badge)
@@ -92,9 +90,8 @@ class HomeFragment : Fragment() {
             startActivity(Intent(requireContext(), TransferDeviceActivity::class.java))
         }
 
-        // Quick actions
-        view.findViewById<View>(R.id.cmd_lock)?.setOnClickListener { sendCommand("lock") }
-        view.findViewById<View>(R.id.cmd_alarm)?.setOnClickListener { sendCommand("alarm") }
+        // Quick actions. Lock and alarm live on the dashboard only, so this
+        // screen keeps the two actions a person needs on the phone in hand.
         // "locate" is not a server command; the validator accepts
         // "location_burst", so the old tile was rejected every time.
         view.findViewById<View>(R.id.cmd_locate)?.setOnClickListener { sendCommand("location_burst") }
@@ -152,7 +149,6 @@ class HomeFragment : Fragment() {
             dotSystemStatus.visibility = View.GONE
             tvDeviceName.text = "Not signed in"
             tvDeviceModel.text = "Sign in to see your phones"
-            tvDeviceCount.text = "— devices"
             tvDeviceStatusBadge.text = "—"
             tvDeviceStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
             tvBattery.text = "—"
@@ -201,7 +197,6 @@ class HomeFragment : Fragment() {
                                 tvDeviceName.text = "No device linked"
                                 tvDeviceModel.text = "Install Magneetar on your device"
                             }
-                            tvDeviceCount.text = "0 devices"
                             tvDeviceStatusBadge.text = "OFFLINE"
                             tvDeviceStatusBadge.setTextColor(ContextCompat.getColor(requireContext(), R.color.status_offline))
                             return@runOnUiThread
@@ -226,7 +221,6 @@ class HomeFragment : Fragment() {
 
                         tvDeviceName.text = name
                         tvDeviceModel.text = model
-                        tvDeviceCount.text = "${arr.length()} device${if (arr.length() > 1) "s" else ""}"
 
                         if (isOnline) {
                             tvSystemStatus.text = "SYS ACTIVE"
@@ -277,7 +271,7 @@ class HomeFragment : Fragment() {
      */
     private fun setQuickActionsEnabled(enabled: Boolean) {
         val view = view ?: return
-        for (id in intArrayOf(R.id.cmd_lock, R.id.cmd_alarm, R.id.cmd_locate, R.id.cmd_sos)) {
+        for (id in intArrayOf(R.id.cmd_locate, R.id.cmd_sos)) {
             view.findViewById<View>(id)?.apply {
                 alpha = if (enabled) 1f else 0.35f
                 isClickable = enabled
