@@ -22,12 +22,12 @@ const mono = fs.readFileSync(MONO, 'utf8');
 // The iOS App Store and maskable PWA icons must be fully opaque squares: the
 // platform applies the mask itself, and a transparent corner renders as black.
 const fullBleed = master.replace(
-  /<path id="tile-shape"\s+d="[^"]*"/,
-  '<path id="tile-shape" d="M0 0 H512 V512 H0 Z"',
+  /<rect x="0" y="0" width="512" height="512" rx="116"/,
+  '<rect x="0" y="0" width="512" height="512" rx="0"',
 );
 
 if (fullBleed === master) {
-  throw new Error('tile-shape path not found in master SVG — render aborted');
+  throw new Error('tile rect not found in master SVG — render aborted');
 }
 
 const render = (svg, size, out) =>

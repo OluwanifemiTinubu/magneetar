@@ -44,7 +44,7 @@
   }
 
   ::selection {
-    background: rgba(142, 42, 110, 0.35);
+    background: rgba(168, 50, 127, 0.35);
     color: #f9fafb;
   }
 
@@ -85,7 +85,7 @@
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .glow-border:hover {
-    border-color: rgba(192, 84, 156, 0.32);
+    border-color: rgba(228, 124, 192, 0.32);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   }
 
@@ -286,7 +286,7 @@
   }
   .mag-field:focus,
   .mag-field-strong:focus {
-    border-color: rgba(192, 84, 156, 0.6);
+    border-color: rgba(228, 124, 192, 0.6);
     background: rgba(29, 36, 51, 0.6);
   }
   .mag-field-label {
@@ -522,14 +522,14 @@
    mag-primary family via tailwind.config.ts; raw CSS (leaflet overrides,
    keyframes, inline styles) should prefer these vars. */
 :root {
-  --mag-accent: #8e2a6e;
-  --mag-accent-bright: #c0549c;
-  --mag-accent-dim: #71265a;
-  --mag-accent-glow: rgba(142, 42, 110, 0.15);
+  --mag-accent: #a8327f;
+  --mag-accent-bright: #e47cc0;
+  --mag-accent-dim: #8a2868;
+  --mag-accent-glow: rgba(168, 50, 127, 0.15);
   /* Status — reserved for real status, never decoration */
   --mag-status-ok: #10b981;
   --mag-status-warn: #f59e0b;
-  --mag-status-danger: #ef4444;
+  --mag-status-danger: #ff6b6b;
 }
 
 /* ─── Reduced Motion ───────────────────────────────────────────────────── */

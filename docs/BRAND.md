@@ -14,9 +14,8 @@ still reads as a letter at 16 px, which is why it is the only mark we use.
 |---|---|
 | Master artwork | `branding/magneetar-mark.svg` (512 × 512) |
 | Monochrome variant | `branding/magneetar-mark-mono.svg` (tile removed, `currentColor`) |
-| Glyph | `M148 360 V152 L256 295 L364 152 V360`, stroke 60 (21.9% of glyph width) |
-| Tile | squircle, corner radius 116/512 (22.7%) |
-| Tile gradient | `#D470B4` → `#C0549C` (55%) → `#8E2A6E`, 135° |
+| Glyph | `M118 132H178L256 235L334 132H394V380H334V231L256 334L178 231V380H118Z`, filled (sharp M) |
+| Tile | deep wine `#300A24`, curved outer corners `rx="116"` |
 | Glyph colour | `#FFFFFF` |
 
 Colours come from the dashboard accent tokens (`--mag-accent-bright`,

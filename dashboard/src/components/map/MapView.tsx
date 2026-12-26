@@ -374,7 +374,7 @@ function DistanceOverlay({
         <div className="bg-mag-surface-raised/95 backdrop-blur-xl border-mag-border px-4 py-3 animate-fade-in">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-cyan-500" />
+              <div className="w-2 h-2 rounded-full bg-[#E47CC0]" />
               <span className="font-mono text-[11px] text-mag-text-dim font-bold uppercase tracking-wider">
                 YOU
               </span>
@@ -421,7 +421,7 @@ function DistanceOverlay({
           title={userPos ? 'Fly to your location' : 'No position yet'}
           className="flex items-center gap-2 group/y disabled:opacity-50"
         >
-          <div className="w-2 h-2 rounded-full bg-cyan-500 group-hover/y:scale-125 transition-transform" />
+          <div className="w-2 h-2 rounded-full bg-[#E47CC0] group-hover/y:scale-125 transition-transform" />
           <span className="font-mono text-[11px] text-mag-text-dim font-bold group-hover/y:text-mag-text transition-colors">
             YOU
           </span>

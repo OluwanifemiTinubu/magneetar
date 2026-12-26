@@ -74,7 +74,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
     success: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300',
     error: 'border-red-500/30 bg-red-500/10 text-red-300',
     warning: 'border-amber-500/30 bg-amber-500/10 text-amber-300',
-    info: 'border-[#06B6D4]/30 bg-[#06B6D4]/10 text-[#22D3EE]',
+    info: 'border-[#E47CC0]/30 bg-[#E47CC0]/10 text-[#E47CC0]',
   };
   const Icon = iconMap[toast.type];
 
