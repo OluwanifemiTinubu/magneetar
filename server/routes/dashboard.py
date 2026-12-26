@@ -499,6 +499,140 @@ async def get_all_alerts(
     return {"alerts": [dict(r) for r in rows]}
 
 
+def _activity_time(value) -> datetime:
+    """Parse the timestamp shapes used by the tables into an aware UTC time.
+
+    alerts.sent_at is a SQLite timestamp ("YYYY-MM-DD HH:MM:SS", UTC),
+    commands.issued_at is ISO with a +00:00 offset and media.timestamp is ISO
+    with a trailing Z. The mixed shapes are why a merged feed must parse them
+    before it can sort or print a time.
+    """
+    if value is None:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    text = str(value).strip().replace("Z", "+00:00")
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        try:
+            parsed = datetime.strptime(text, "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            return datetime.min.replace(tzinfo=timezone.utc)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+@router.get("/api/dashboard/activity")
+async def get_activity_timeline(
+    limit: int = Query(60, ge=1, le=200),
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """One merged timeline for the app's Activity tab.
+
+    The tab used to show alerts only. A healthy account has almost no alert
+    rows, so the tab looked empty and told the owner nothing about the phone.
+    This feed merges what actually happened: alerts, the commands the owner
+    sent (with the result), and the photos and audio the device uploaded.
+
+    Access mirrors the alerts feed: owned devices plus devices shared with
+    the caller.
+    """
+    user_id = _resolve_user_id(auth)
+    if user_id:
+        device_rows = db.execute(
+            """SELECT d.id AS id, d.alias AS alias
+               FROM devices d
+               LEFT JOIN device_shares ds
+                      ON ds.device_id = d.id AND ds.grantee_user_id = ?
+               WHERE d.owner_id = ? OR ds.grantee_user_id IS NOT NULL""",
+            (user_id, user_id),
+        ).fetchall()
+    else:
+        device_rows = db.execute("SELECT id, alias FROM devices").fetchall()
+    alias = {r["id"]: r["alias"] for r in device_rows}
+    if not alias:
+        return {"activity": []}
+
+    ids = tuple(alias.keys())
+    marks = ",".join("?" for _ in ids)
+    events = []
+
+    # Alerts, deduped per incident with the same rule as the alerts feed.
+    for r in db.execute(
+        f"""SELECT a.device_id AS device_id, a.alert_type AS event,
+                   a.message AS message, a.sent_at AS at
+            FROM alerts a
+            WHERE a.device_id IN ({marks})
+              AND a.id IN (
+                  SELECT MIN(b.id) FROM alerts b
+                  GROUP BY b.device_id, b.alert_type,
+                           substr(CAST(b.sent_at AS TEXT), 1, 16)
+              )
+            ORDER BY a.sent_at DESC LIMIT ?""",
+        (*ids, limit),
+    ).fetchall():
+        events.append(
+            {
+                "kind": "alert",
+                "event": r["event"],
+                "message": r["message"],
+                "status": None,
+                "device_id": r["device_id"],
+                "device_alias": alias.get(r["device_id"]),
+                "at": r["at"],
+            }
+        )
+
+    # Commands the owner sent, with the honest result (failed ones carry why).
+    for r in db.execute(
+        f"""SELECT device_id, command AS event, status,
+                   failure_reason AS message, issued_at AS at
+            FROM commands
+            WHERE device_id IN ({marks})
+            ORDER BY issued_at DESC LIMIT ?""",
+        (*ids, limit),
+    ).fetchall():
+        events.append(
+            {
+                "kind": "command",
+                "event": r["event"],
+                "message": r["message"],
+                "status": r["status"],
+                "device_id": r["device_id"],
+                "device_alias": alias.get(r["device_id"]),
+                "at": r["at"],
+            }
+        )
+
+    # Evidence the device uploaded (photos and audio).
+    for r in db.execute(
+        f"""SELECT device_id, type AS event, timestamp AS at
+            FROM media
+            WHERE device_id IN ({marks})
+            ORDER BY timestamp DESC LIMIT ?""",
+        (*ids, limit),
+    ).fetchall():
+        events.append(
+            {
+                "kind": "capture",
+                "event": r["event"],
+                "message": None,
+                "status": None,
+                "device_id": r["device_id"],
+                "device_alias": alias.get(r["device_id"]),
+                "at": r["at"],
+            }
+        )
+
+    # Fixed-width millisecond stamps: the app sorts and groups these strings,
+    # and a mixed "…:36Z" / "…:36.903136Z" pair sorts wrong as text.
+    for event in events:
+        event["at"] = _activity_time(event["at"]).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    events.sort(key=lambda e: _activity_time(e["at"]), reverse=True)
+    return {"activity": events[:limit]}
+
+
 @router.get("/api/dashboard/alerts/{device_id}")
 async def get_alerts(
     device_id: str,
