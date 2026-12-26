@@ -38,6 +38,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     setMounted(true);
+    // The dashboard sends people here after its idle sign-out; say why.
+    if (new URLSearchParams(window.location.search).get('reason') === 'idle') {
+      setError('You were signed out because the page was idle. Sign in again to continue.');
+    }
   }, []);
 
   const handleCardMove = (e: MouseEvent<HTMLDivElement>) => {

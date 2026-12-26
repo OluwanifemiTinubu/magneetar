@@ -87,7 +87,7 @@ object SecurityManager {
     // ── Instant Auto-Lock ────────────────────────────────────────────────
 
     /** Lock timeout: 1 second after going to background (PalmPay-style) */
-    const val BACKGROUND_LOCK_TIMEOUT_MS = 1_000L
+    const val BACKGROUND_LOCK_TIMEOUT_MS = SessionManager.BACKGROUND_GRACE_MS
 
     private var backgroundTimestamp: Long = 0L
 
@@ -117,9 +117,11 @@ object SecurityManager {
     fun shouldLockOnResume(context: Context): Boolean {
         val bgAt = context.getSharedPreferences("mt_security", Context.MODE_PRIVATE)
             .getLong("background_at", 0)
-        if (bgAt == 0L) return false
-        val elapsed = System.currentTimeMillis() - bgAt
-        return elapsed > BACKGROUND_LOCK_TIMEOUT_MS
+        return SessionManager.shouldLockOnReturn(
+            bgAt,
+            System.currentTimeMillis(),
+            BACKGROUND_LOCK_TIMEOUT_MS,
+        )
     }
 
     // ── Device Binding ───────────────────────────────────────────────────

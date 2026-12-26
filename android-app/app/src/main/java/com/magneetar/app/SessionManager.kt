@@ -18,11 +18,34 @@ package com.magneetar.app
  */
 object SessionManager {
 
+
     /** Idle timeout: 15 minutes of inactivity → require biometric re-auth */
     const val IDLE_TIMEOUT_MS = 15 * 60 * 1000L
 
     /** Hard timeout: 24 hours → require full re-login */
     const val HARD_TIMEOUT_MS = 24 * 60 * 60 * 1000L
+
+    /**
+     * Grace after leaving the app: shorter trips (a permission dialog, a quick
+     * glance at another app) do not show the lock screen.
+     */
+    const val BACKGROUND_GRACE_MS = 1_000L
+
+    /**
+     * Should the lock screen open when the app comes back?
+     *
+     * @param backgroundAt When the app went to the background (millis), 0 if never
+     * @param now Current time (millis)
+     * @param graceMs Allowed time away before the lock is required
+     */
+    fun shouldLockOnReturn(
+        backgroundAt: Long,
+        now: Long,
+        graceMs: Long = BACKGROUND_GRACE_MS,
+    ): Boolean {
+        if (backgroundAt == 0L) return false
+        return now - backgroundAt > graceMs
+    }
 
     /**
      * Check if the session has timed out due to inactivity.

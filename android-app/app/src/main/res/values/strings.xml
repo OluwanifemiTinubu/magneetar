@@ -126,4 +126,12 @@
     <string name="release_denied">The owner kept this phone on their account. Get a transfer code from them instead.</string>
     <string name="release_unowned">This phone has no owner. Keep the app open for a moment.</string>
     <string name="release_error">Could not send the request. Check your network and try again.</string>
+
+    <!-- App lock screen (shown when the app comes back to the front) -->
+    <string name="lock_title">App locked</string>
+    <string name="lock_subtitle">Unlock to see your devices and alerts.</string>
+    <string name="lock_unlock">UNLOCK</string>
+    <string name="lock_signin">Sign in with password</string>
+    <string name="lock_try_again">Not recognised. Try again.</string>
+    <string name="lock_no_credential">This phone has no screen lock. Sign in with your password to continue.</string>
 </resources>

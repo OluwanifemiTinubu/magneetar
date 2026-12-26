@@ -168,6 +168,30 @@ class SessionManagerTest {
         assertEquals(SessionManager.TimeoutAction.FORCE_RELOGIN, action)
     }
 
+    // ── shouldLockOnReturn (app-lock screen) ─────────────────────────────
+
+    @Test
+    fun `no lock when the app never went to the background`() {
+        assertFalse(SessionManager.shouldLockOnReturn(backgroundAt = 0, now = 10_000))
+    }
+
+    @Test
+    fun `no lock for a quick trip inside the grace`() {
+        val backgroundAt = 1_000L
+        assertFalse(SessionManager.shouldLockOnReturn(backgroundAt, backgroundAt + 500))
+    }
+
+    @Test
+    fun `lock once the grace has passed`() {
+        val backgroundAt = 1_000L
+        assertTrue(SessionManager.shouldLockOnReturn(backgroundAt, backgroundAt + 2_000))
+    }
+
+    @Test
+    fun `grace is one second`() {
+        assertEquals(1_000L, SessionManager.BACKGROUND_GRACE_MS)
+    }
+
     // ── Constants ────────────────────────────────────────────────────────
 
     @Test
