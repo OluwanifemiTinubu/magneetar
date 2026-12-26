@@ -147,7 +147,7 @@ def _qr_svg_data_uri(otpauth_uri: str) -> str:
 
 def _require_user_actor(user_id: str):
     """2FA/reset/verify routes are user-account-only."""
-    if user_id == "api_key_user" or user_id.startswith("dashboard:"):
+    if user_id == "shared:api_key_user" or user_id.startswith("dashboard:"):
         raise HTTPException(status_code=403, detail="User accounts only")
 
 

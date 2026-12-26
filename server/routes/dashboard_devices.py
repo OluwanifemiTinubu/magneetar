@@ -26,7 +26,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 from analytics import track
-from auth import check_rate_limit, require_dashboard_auth
+from auth import check_rate_limit, hash_device_key, require_dashboard_auth
 from config import settings
 from database import delete_device_cascade, get_db, log_audit
 from encryption import decrypt_location, decrypt_location_row
@@ -607,6 +607,54 @@ async def create_device_transfer_code(
         "code": code,
         "expires_at": expires_at.isoformat(),
         "expires_in_minutes": 15,
+    }
+
+
+@router.post("/api/dashboard/devices/{device_id}/rotate-key")
+async def rotate_device_key(
+    device_id: str,
+    body: dict = None,
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Rotate (and revoke) a device's per-device secret key.
+
+    Generates a fresh device key, stores only its SHA-256 hash, and returns
+    the raw key EXACTLY ONCE. The previous key stops working immediately
+    (its hash no longer matches), so any stolen copy of the old key is
+    revoked. The phone must be re-paired with the new key (or the owner
+    re-installs) for device-scoped auth to keep working.
+
+    Gated by the owner role and a step-up password so a stolen dashboard
+    session alone cannot rotate a device's credential.
+    """
+    _assert_device_access(db, device_id, auth, min_role="owner")
+    _verify_stepup_password(db, auth, (body or {}).get("password"))
+
+    row = db.execute("SELECT id FROM devices WHERE id=?", (device_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Device not found")
+
+    # Match the app's on-device format: 64 hex chars (32 random bytes).
+    new_key = secrets.token_hex(32)
+    new_hash = hash_device_key(new_key)
+
+    db.execute("UPDATE devices SET device_key_hash=? WHERE id=?", (new_hash, device_id))
+    db.commit()
+
+    user_id = _resolve_user_id(auth)
+    log_audit(
+        "device_key_rotated",
+        actor=user_id or auth,
+        details=f"Device: {device_id}",
+    )
+
+    return {
+        "status": "ok",
+        "device_id": device_id,
+        "device_key": new_key,
+        "rotated_at": datetime.now(timezone.utc).isoformat(),
+        "note": "Store this key securely — it is shown only once. The previous key is now revoked.",
     }
 
 

@@ -517,8 +517,8 @@ def get_current_device_or_key(
     # NEVER a dashboard/admin credential, which is minted exclusively by the
     # master-key dashboard login.
     if x_api_key and api_key_is_authorized(x_api_key):
-        log_audit("api_key_auth", actor="api_key_user")
-        return "api_key_user"
+        log_audit("api_key_auth", actor="shared:api_key_user")
+        return "shared:api_key_user"
 
     raise HTTPException(status_code=401, detail="Device authorization required")
 
