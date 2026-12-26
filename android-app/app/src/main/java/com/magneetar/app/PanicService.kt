@@ -249,11 +249,17 @@ class PanicService : Service() {
 
     private fun startAudioRecording() {
         try {
-            audioFile = File(cacheDir, "sos_audio_${System.currentTimeMillis()}.3gp")
+            audioFile = File(cacheDir, "sos_audio_${System.currentTimeMillis()}.m4a")
             recorder = MediaRecorder().apply {
+                // AAC at 44.1 kHz keeps the room audible. AMR-NB (8 kHz) is a
+                // telephone band that turned every environment sound into
+                // muffled noise — a thief's footsteps or a car door was lost.
                 setAudioSource(MediaRecorder.AudioSource.MIC)
-                setOutputFormat(MediaRecorder.OutputFormat.THREE_GPP)
-                setAudioEncoder(MediaRecorder.AudioEncoder.AMR_NB)
+                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+                setAudioSamplingRate(44_100)
+                setAudioEncodingBitRate(96_000)
+                setAudioChannels(1)
                 setOutputFile(audioFile?.absolutePath)
                 prepare()
                 start()

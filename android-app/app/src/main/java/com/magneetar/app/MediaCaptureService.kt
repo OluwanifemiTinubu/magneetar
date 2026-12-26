@@ -7,6 +7,8 @@ import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.provider.Settings
 import android.hardware.camera2.*
+import android.media.AudioFormat
+import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.*
 import android.util.Base64
@@ -21,6 +23,7 @@ import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
@@ -694,21 +697,21 @@ class MediaCaptureService : Service() {
     // ── Audio ───────────────────────────────────────────────────────────────
 
     /**
-     * Capture configs to try, most preferred first. Some low-end SoCs
-     * (Samsung A03s / MediaTek, live-tested) silently FAIL to finalize stereo
-     * or high-bitrate AAC recorded from the mic — the recorder reports a
-     * successful stop() but no file exists afterward ("Audio file not found
-     * after recording", seen live on SM-A037F). Mono AAC-LC at moderate
-     * bitrate is the universally-supported profile (the user's own audio
-     * research confirms: "never stereo for speech — universal HW encoder is
-     * mono AAC-LC"). We attempt the higher-quality config first, then walk
-     * down to the bulletproof one rather than failing the capture.
+     * Capture configs to try, most preferred first.
+     *
+     * Capture uses AudioRecord (not MediaRecorder) so the app can measure the
+     * real level and apply gain. A MediaRecorder clip keeps the mic's own gain:
+     * a quiet room then plays back at about -48 dB and the owner hears nothing
+     * but hiss (measured on the owner's phone, 2026-12-26).
+     *
+     * MIC comes first: VOICE_RECOGNITION can pick a directional or
+     * noise-suppressed mic path, which drops the room around the speaker. The
+     * later configs only exist because some SoCs reject a source or rate —
+     * each step degrades instead of failing the capture.
      */
     private class AudioCaptureConfig(
         val source: Int,
         val sampleRate: Int,
-        val bitRate: Int,
-        val channels: Int,
         val label: String,
     )
 
@@ -736,7 +739,7 @@ class MediaCaptureService : Service() {
                 val testFile = File(dir, "mt_test_${System.currentTimeMillis()}")
                 if (testFile.createNewFile()) {
                     testFile.delete()
-                    file = File(dir, "mt_audio_${System.currentTimeMillis()}.m4a")
+                    file = File(dir, "mt_audio_${System.currentTimeMillis()}.wav")
                     Log.i(TAG, "Using writable location: ${dir.absolutePath}")
                     break
                 }
@@ -751,24 +754,24 @@ class MediaCaptureService : Service() {
 
         Log.i(TAG, "Audio capture file: ${file.absolutePath}")
 
-        // Progressive fallback chain — a low-end SoC may reject the fancy
-        // config (stereo/high bitrate) with a silent no-file failure, so each
-        // step degrades toward the universally-supported mono profile. Each
-        // config is tried on a FRESH recorder + FRESH output file (a recorder
-        // that failed to finalize is unusable).
+        // Progressive fallback chain — a low-end SoC may reject a source or
+        // rate with a silent no-file failure, so each step degrades toward the
+        // universally-supported profile. Each config gets a FRESH AudioRecord
+        // and a FRESH output file.
         val configs = listOf(
-            // Preferred: clear voice, low noise-suppression impact.
-            AudioCaptureConfig(MediaRecorder.AudioSource.VOICE_RECOGNITION, 44_100, 96_000, 1, "voice-mono-44k"),
-            // Fallback 1: plain mic, same quality.
-            AudioCaptureConfig(MediaRecorder.AudioSource.MIC, 44_100, 96_000, 1, "mic-mono-44k"),
-            // Fallback 2: bulletproof profile — mono AAC-LC 16 kHz, the
-            // config that works on every device.
-            AudioCaptureConfig(MediaRecorder.AudioSource.MIC, 16_000, 32_000, 1, "mic-mono-16k"),
+            // Preferred: plain mic = widest pickup of the room.
+            AudioCaptureConfig(MediaRecorder.AudioSource.MIC, 44_100, "mic-44k"),
+            // Fallback 1: raw mic path with no OS processing at all.
+            AudioCaptureConfig(MediaRecorder.AudioSource.UNPROCESSED, 44_100, "unprocessed-44k"),
+            // Fallback 2: voice-tuned path (some devices expose only this one).
+            AudioCaptureConfig(MediaRecorder.AudioSource.VOICE_RECOGNITION, 44_100, "voice-44k"),
+            // Fallback 3: 16 kHz mono — the config that works everywhere.
+            AudioCaptureConfig(MediaRecorder.AudioSource.MIC, 16_000, "mic-16k"),
         )
 
         var lastFailure: Exception? = null
         for (cfg in configs) {
-            val attemptFile = File(file.parentFile, "mt_audio_${System.currentTimeMillis()}.m4a")
+            val attemptFile = File(file.parentFile, "mt_audio_${System.currentTimeMillis()}.wav")
             try {
                 captureAudioWithConfig(attemptFile, cfg)
                 return  // success — uploaded and acked by the caller
@@ -786,108 +789,146 @@ class MediaCaptureService : Service() {
     /** Record one clip with one config; throws on any failure. */
     @android.annotation.SuppressLint("MissingPermission")
     private suspend fun captureAudioWithConfig(file: File, cfg: AudioCaptureConfig) {
-        var recorder: MediaRecorder? = null
+        val minBuf = AudioRecord.getMinBufferSize(
+            cfg.sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
+        )
+        if (minBuf <= 0) throw IllegalStateException("No mic buffer (${cfg.label})")
+        val blockBytes = (cfg.sampleRate / 50) * 2      // 20 ms of 16-bit mono
+        var record: AudioRecord? = null
+        val pcm = ByteArrayOutputStream()
         try {
-            recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                MediaRecorder(this)
-            } else {
-                @Suppress("DEPRECATION")
-                MediaRecorder()
+            record = AudioRecord(
+                cfg.source, cfg.sampleRate,
+                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
+                maxOf(minBuf * 2, blockBytes * 8)
+            )
+            if (record.state != AudioRecord.STATE_INITIALIZED) {
+                throw IllegalStateException("Mic unavailable (${cfg.label})")
             }
-            recorder.apply {
-                // VOICE_RECOGNITION bypasses noise suppression and AGC so
-                // ambient sounds capture clearly; falls back to MIC when the
-                // source is rejected.
-                setAudioSource(cfg.source)
-                setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                setAudioSamplingRate(cfg.sampleRate)
-                setAudioEncodingBitRate(cfg.bitRate)
-                setAudioChannels(cfg.channels)
-                // NOTE: deliberately NO setMaxDuration(). The recording window
-                // is owned by the polling loop below (it waits exactly
-                // AUDIO_CAPTURE_MS before calling stop()). Setting BOTH
-                // maxDuration AND an app-side stop() creates a race where
-                // Samsung's MediaRecorder finalizes the file and removes it,
-                // failing the exists() check with "Audio file not found after
-                // recording" (seen live on SM-A037F, 2026-08-11).
-                setOutputFile(file.absolutePath)
-                Log.i(TAG, "Preparing MediaRecorder (${cfg.label})")
-                prepare()
-                start()
-                Log.i(TAG, "Audio capture started (${cfg.label})")
-            }
+            record.startRecording()
+            Log.i(TAG, "Audio capture started (${cfg.label})")
 
-            // ── Silence detection ─────────────────────────────────────────
-            // Poll getMaxAmplitude() during the capture window. If the mic is
-            // muted at the OS level (RECORD_AUDIO granted "only while using
-            // the app", or a backgrounded app on a strict OEM), the recorder
-            // happily produces a file full of digital silence. Uploading that
-            // and acking 'executed' is the exact "I can't hear anything"
-            // failure the user hit. Instead, detect it here and fail honestly
-            // with a message that tells the owner what to fix.
+            // ── Capture + real level metering ────────────────────────────
+            // Read the raw PCM for the whole window and keep the true peak.
+            // A muted mic (RECORD_AUDIO granted "only while using the app",
+            // or a backgrounded app on a strict OEM) yields digital silence.
+            // Uploading that and acking 'executed' is the "I can't hear
+            // anything" failure — so it is detected and reported instead.
+            val block = ByteArray(blockBytes)
             var peak = 0
-            var totalAmplitude = 0L
-            var sampleCount = 0
-            val checkInterval = 1000L  // Check every second for better detection
-            val totalChecks = (AUDIO_CAPTURE_MS / checkInterval).toInt().coerceAtLeast(1)
-
-            for (i in 0 until totalChecks) {
-                delay(checkInterval)
-                try {
-                    val amp = recorder.getMaxAmplitude() // resets after each call
+            val startedMs = SystemClock.elapsedRealtime()
+            while (SystemClock.elapsedRealtime() - startedMs < AUDIO_CAPTURE_MS) {
+                val read = record.read(block, 0, block.size)
+                if (read <= 0) {
+                    delay(5)
+                    continue
+                }
+                pcm.write(block, 0, read)
+                var i = 0
+                while (i + 1 < read) {
+                    val sample = ((block[i + 1].toInt() shl 8) or (block[i].toInt() and 0xff)).toShort()
+                    val amp = kotlin.math.abs(sample.toInt())
                     if (amp > peak) peak = amp
-                    totalAmplitude += amp
-                    sampleCount++
-                    Log.d(TAG, "Audio sample $i: amplitude=$amp, peak=$peak")
-                } catch (e: Exception) {
-                    // Best-effort metering; never fatal.
-                    Log.w(TAG, "Audio metering error: ${e.message}")
+                    i += 2
                 }
             }
+            try { record.stop() } catch (_: Exception) {}
+            record.release()
+            record = null
 
-            val avgAmplitude = if (sampleCount > 0) totalAmplitude / sampleCount else 0
-            Log.i(TAG, "Audio capture complete: peak=$peak, avg=$avgAmplitude, threshold=$SILENCE_PEAK_THRESHOLD")
+            val raw = pcm.toByteArray()
+            Log.i(TAG, "Audio capture complete (${cfg.label}): peak=$peak, bytes=${raw.size}, threshold=$SILENCE_PEAK_THRESHOLD")
+            if (raw.isEmpty()) throw IllegalStateException("No audio captured (${cfg.label})")
 
-            // getMaxAmplitude() scales to the RECORD_AUDIO appop state: a
-            // muted mic stays at ~0; even faint room noise reaches hundreds.
             // The measured peak is included in the failure reason so the
             // operator can see (peak=12/32767) whether it was digital
             // silence vs a borderline reading — self-diagnosing data.
             if (peak < SILENCE_PEAK_THRESHOLD) {
                 throw IllegalStateException(
-                    "Microphone muted or very quiet (peak=$peak/32767, avg=$avgAmplitude) — " +
+                    "Microphone muted or very quiet (peak=$peak/32767) — " +
                         "set Microphone to \"Allow all the time\" (Settings → Magneetar → Permissions) " +
                         "to capture from a locked screen. If already set, ensure the device is not " +
                         "in silent/vibrate mode and there is ambient sound."
                 )
             }
 
-            try {
-                recorder.stop()
-                Log.i(TAG, "Audio recorder stopped successfully")
-            } catch (e: RuntimeException) {
-                // stop() after a short/failed recording throws — release and
-                // let the upload path report the failure honestly.
-                Log.e(TAG, "Audio recorder stop failed: ${e.message}")
-                throw IllegalStateException("Audio recorder stopped unexpectedly", e)
-            }
-            recorder.release()
-            recorder = null
+            // Lift the clip to a normal listening level. A quiet room can sit
+            // near -48 dB, which is inside the mic's range but inaudible on
+            // playback; the mic gain itself cannot be changed, so the PCM is
+            // scaled after capture (never above 32×, never clipping).
+            val gain = normalizationGain(peak)
+            Log.i(TAG, "Audio gain x$gain (peak $peak → ${(peak * gain).toInt().coerceAtMost(32767)}/32767)")
+            writeWav(file, applyGain(raw, gain), cfg.sampleRate)
 
-            // Verify file exists and has content
             if (!file.exists()) {
                 throw IllegalStateException("Audio file not found after recording: ${file.absolutePath}")
             }
-            if (file.length() == 0L) {
+            if (file.length() <= 44L) {
                 throw IllegalStateException("Audio file is empty after recording")
             }
 
             Log.i(TAG, "Audio file size: ${file.length()} bytes")
             uploadMedia("audio", file.readBytes(), lastLat(), lastLng())
         } finally {
-            try { recorder?.release() } catch (e: Exception) {}
-            try { if (file.exists()) file.delete() } catch (e: Exception) {}
+            try { record?.release() } catch (_: Exception) {}
+            try { if (file.exists()) file.delete() } catch (_: Exception) {}
+        }
+    }
+
+    /** Gain that lifts [peak] to ~70% of full scale. 1× when already loud, max 32×. */
+    private fun normalizationGain(peak: Int): Float {
+        if (peak <= 0) return 1f
+        return (0.7f * Short.MAX_VALUE / peak).coerceIn(1f, 32f)
+    }
+
+    /** Multiply 16-bit little-endian PCM by [gain], clipping to the 16-bit range. */
+    private fun applyGain(pcm: ByteArray, gain: Float): ByteArray {
+        if (gain <= 1f) return pcm
+        val out = ByteArray(pcm.size)
+        var i = 0
+        while (i + 1 < pcm.size) {
+            val sample = ((pcm[i + 1].toInt() shl 8) or (pcm[i].toInt() and 0xff)).toShort().toInt()
+            val scaled = (sample * gain).toInt().coerceIn(-32768, 32767)
+            out[i] = (scaled and 0xff).toByte()
+            out[i + 1] = ((scaled shr 8) and 0xff).toByte()
+            i += 2
+        }
+        return out
+    }
+
+    /** Write mono 16-bit PCM as a plain RIFF/WAVE file (no encoder needed). */
+    private fun writeWav(file: File, pcm: ByteArray, sampleRate: Int) {
+        val dataSize = pcm.size
+        val header = ByteArray(44)
+        fun ascii(offset: Int, s: String) {
+            for (k in s.indices) header[offset + k] = s[k].code.toByte()
+        }
+        fun intLe(offset: Int, v: Int) {
+            header[offset] = (v and 0xff).toByte()
+            header[offset + 1] = ((v shr 8) and 0xff).toByte()
+            header[offset + 2] = ((v shr 16) and 0xff).toByte()
+            header[offset + 3] = ((v shr 24) and 0xff).toByte()
+        }
+        fun shortLe(offset: Int, v: Int) {
+            header[offset] = (v and 0xff).toByte()
+            header[offset + 1] = ((v shr 8) and 0xff).toByte()
+        }
+        ascii(0, "RIFF")
+        intLe(4, 36 + dataSize)
+        ascii(8, "WAVE")
+        ascii(12, "fmt ")
+        intLe(16, 16)
+        shortLe(20, 1)                  // PCM
+        shortLe(22, 1)                  // mono
+        intLe(24, sampleRate)
+        intLe(28, sampleRate * 2)       // byte rate
+        shortLe(32, 2)                  // block align
+        shortLe(34, 16)                 // bits per sample
+        ascii(36, "data")
+        intLe(40, dataSize)
+        file.outputStream().use { out ->
+            out.write(header)
+            out.write(pcm)
         }
     }
 
