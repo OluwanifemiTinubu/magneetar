@@ -2,9 +2,10 @@
 <!-- ══════════════════════════════════════════════════════════════════════
      Alerts tab — ported from design/stitch/07-alerts.png (Stitch approval).
 
-     Structure per the design: title + critical counter, working filter
-     chips (All / Security / Location — wired in AlertsFragment), alert
-     cards with severity stripe + badge. Colors from tokens only.
+     Structure: title + critical counter, working filter chips (All /
+     Security / Captures — wired in AlertsFragment), cards with day headers,
+     a plain title, a detail line, device + time and a category badge.
+     Colors from tokens only.
      ══════════════════════════════════════════════════════════════════════ -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -81,11 +82,11 @@
                 android:layout_marginEnd="8dp"/>
 
             <TextView
-                android:id="@+id/chip_location"
+                android:id="@+id/chip_captures"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
                 android:gravity="center"
-                android:text="Location"
+                android:text="Captures"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp"
                 android:paddingHorizontal="16dp"
@@ -99,7 +100,7 @@
             android:id="@+id/tv_empty"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="No alerts yet"
+            android:text="Nothing has happened yet"
             android:textColor="@color/text_secondary"
             android:textSize="14sp"
             android:gravity="center"
