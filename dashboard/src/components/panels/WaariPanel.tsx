@@ -249,7 +249,8 @@ export function WaariPanel() {
           {
             icon: MapPin,
             label: 'Accuracy',
-            value: `±${latestLocation?.accuracy?.toFixed(0) ?? '—'}m`,
+            value:
+              latestLocation?.accuracy != null ? `±${latestLocation.accuracy.toFixed(0)}m` : '—',
           },
           { icon: Clock, label: 'Last Seen', value: relativeTime(device.last_seen) },
         ].map((stat) => (
