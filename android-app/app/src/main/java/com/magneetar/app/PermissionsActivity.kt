@@ -361,6 +361,12 @@ class PermissionsActivity : AppCompatActivity() {
                         showCurrentStep()
                     }
                     .setNegativeButton("Continue Anyway") { _, _ ->
+                        // Remember the choice: the dashboard sends the user
+                        // back here when location is missing, and without
+                        // this flag that would trap them in a loop.
+                        getSharedPreferences("mt", MODE_PRIVATE).edit()
+                            .putBoolean("permission_skip_acknowledged", true)
+                            .apply()
                         navigateToDashboard()
                     }
                     .setCancelable(false)

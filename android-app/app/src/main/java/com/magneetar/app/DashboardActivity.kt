@@ -54,6 +54,24 @@ class DashboardActivity : AppCompatActivity() {
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
+        // Runtime grants do not survive a reinstall or "clear data", and a
+        // revoked LOCATION permission only shows up as silent tracker errors.
+        // Send the user to the permission screen once, so the phone asks
+        // instead of pretending to track. Skip the redirect when the user
+        // already chose "Continue Anyway" — otherwise it loops.
+        val skippedPermissions =
+            getSharedPreferences("mt", MODE_PRIVATE)
+                .getBoolean("permission_skip_acknowledged", false)
+        if (!skippedPermissions &&
+            (!PermissionHelper.hasLocation(this) || !PermissionHelper.hasNotifications(this))
+        ) {
+            startActivity(Intent(this, PermissionsActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            })
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_dashboard_v2)
 
         // Edge-to-edge: keep the tabs clear of the status bar, otherwise the
