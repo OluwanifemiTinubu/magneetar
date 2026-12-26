@@ -127,6 +127,7 @@ class AppLockActivity : AppCompatActivity() {
         // Clear the lock mark, otherwise the dashboard would open the lock
         // screen again straight away.
         SecurityManager.unlockApp(this)
+        SessionManager.clearBackgroundAt(this)
         TokenVault.recordInteraction(this)
         TokenVault.markBioAuthenticated(this)
         finish()
@@ -151,6 +152,7 @@ class AppLockActivity : AppCompatActivity() {
             .remove("session_bio_authenticated")
             .apply()
         SecurityManager.markLocked(this)
+        SessionManager.recordBackgroundAt(this)
 
         startActivity(Intent(this, SignInActivity::class.java).apply {
             putExtra("email", email)

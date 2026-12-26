@@ -59,6 +59,7 @@ class MainActivity : AppCompatActivity() {
                     // fingerprint/PIN before it shows anything, like a bank
                     // app, even when Android killed the process.
                     SecurityManager.markLocked(this)
+                    SessionManager.recordBackgroundAt(this)
                     navigateToDashboard()
                 } else {
                     navigateToPermissions()
