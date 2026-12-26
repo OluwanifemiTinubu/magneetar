@@ -127,7 +127,6 @@ export function Sidebar() {
   // two views agree about where things are.
   const railItems = [
     { id: 'sidebar-overview', label: 'Overview', Icon: BarChart3 },
-    { id: 'sidebar-circles', label: 'Circles', Icon: null },
     { id: 'sidebar-devices', label: 'Devices', Icon: Smartphone },
   ] as const;
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -372,9 +371,6 @@ export function Sidebar() {
                   />
                   {isConnected ? 'Live' : 'Offline'}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-mag-border bg-mag-surface px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-text-muted">
-                  E2E
-                </span>
                 {isAdmin && (
                   <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/20 bg-amber-500/[0.06] px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400">
                     Operator
@@ -482,71 +478,7 @@ export function Sidebar() {
                   </div>
                 </div>
               )}
-              {/* Circles Section */}
-              <div id="sidebar-circles" className="px-3 py-2 border-b border-mag-border shrink-0">
-                <div className="flex items-center gap-2 mb-2">
-                  <CirclesMark className="text-mag-text-muted" />
-                  <span className="text-[11px] font-mono text-mag-text-2 uppercase tracking-[0.2em] font-bold">
-                    Circles
-                  </span>
-                  <span className="ml-auto text-[11px] font-mono text-mag-text-3 font-bold tabular-nums">
-                    {circles.length}
-                  </span>
-                </div>
-                {circles.length === 0 ? (
-                  <div className="text-[11px] font-mono text-mag-text-muted mb-2">
-                    No circles yet
-                  </div>
-                ) : (
-                  <div className="space-y-1 mb-2">
-                    {circles.slice(0, 3).map((c) => (
-                      <div
-                        key={c.id}
-                        className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-mag-surface border-mag-border"
-                      >
-                        <div className="w-5 h-5 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                          <span className="text-[11px] font-mono font-bold text-emerald-400">
-                            {c.name?.[0]?.toUpperCase() || 'C'}
-                          </span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-[11px] font-mono font-bold text-mag-text-dim truncate">
-                            {c.name}
-                          </div>
-                          <div className="text-[11px] font-mono text-mag-text-muted">
-                            {c.member_count || 0} members
-                          </div>
-                        </div>
-                        {c.my_role === 'admin' && (
-                          <span className="text-[11px] font-mono font-bold text-emerald-400">
-                            ADMIN
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <div className="flex gap-1">
-                  <button
-                    onClick={() => {
-                      setShowCircleModal('create');
-                      setCircleError('');
-                    }}
-                    className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/10 border border-emerald-500/15 hover:border-emerald-500/30 transition-all"
-                  >
-                    + Create
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowCircleModal('join');
-                      setCircleError('');
-                    }}
-                    className="flex-1 flex items-center justify-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text hover:bg-mag-primary/15 border border-mag-primary/30 hover:border-mag-primary-bright/50 transition-colors"
-                  >
-                    Join
-                  </button>
-                </div>
-              </div>
+              {/* Circles hidden until the feature ships */}
               {/* Devices Section Header */}
               <div id="sidebar-devices" className="px-4 py-2.5 border-b border-mag-border shrink-0">
                 <div className="flex items-center gap-2">

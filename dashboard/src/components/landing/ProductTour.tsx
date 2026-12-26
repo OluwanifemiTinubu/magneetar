@@ -190,7 +190,7 @@ export function ProductTour() {
   }, [isPlaying, nextStep]);
 
   return (
-    <section className="py-20 sm:py-28 bg-gray-950 overflow-hidden">
+    <section className="py-20 sm:py-28 bg-mag-bg overflow-hidden">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {/* Section header */}
         <div className="text-center mb-16">

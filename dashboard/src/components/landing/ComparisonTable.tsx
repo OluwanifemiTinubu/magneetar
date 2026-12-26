@@ -39,7 +39,7 @@ const WHY_MAGNEETAR = [
 export function ComparisonTable() {
   return (
     <Spotlight
-      className="py-20 sm:py-28 bg-gray-950 relative overflow-hidden"
+      className="py-20 sm:py-28 bg-mag-bg relative overflow-hidden"
       color="rgba(16,185,129,0.06)"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">

@@ -4,7 +4,7 @@ import { Heart, MapPin, Shield, GraduationCap } from 'lucide-react';
 
 export function OurStory() {
   return (
-    <section className="relative py-28 sm:py-36 overflow-hidden bg-gray-950">
+    <section className="relative py-28 sm:py-36 overflow-hidden bg-mag-bg">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-emerald-500/[0.02] rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative max-w-4xl mx-auto px-5 sm:px-8 text-center">

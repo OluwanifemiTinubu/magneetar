@@ -67,11 +67,11 @@ describe('Login Page', () => {
 
   it('switches to API key mode and back', async () => {
     await renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'API Key' }));
+    fireEvent.click(screen.getByRole('button', { name: /Advanced: sign in with an API key/i }));
     expect(await screen.findByLabelText('API Key')).toBeInTheDocument();
     expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Account' }));
+    fireEvent.click(screen.getByRole('button', { name: /Back to account sign in/i }));
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();
     expect(screen.queryByLabelText('API Key')).not.toBeInTheDocument();
   });
@@ -87,7 +87,7 @@ describe('Login Page', () => {
 
   it('requires an API key in API key mode', async () => {
     await renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'API Key' }));
+    fireEvent.click(screen.getByRole('button', { name: /Advanced: sign in with an API key/i }));
     await act(async () => {
       fireEvent.submit(document.querySelector('form') as HTMLFormElement);
     });
@@ -132,7 +132,7 @@ describe('Login Page', () => {
       json: async () => ({ token: 'dashboard-jwt', refresh_token: 'rt-1', token_type: 'bearer' }),
     });
     await renderPage();
-    fireEvent.click(screen.getByRole('button', { name: 'API Key' }));
+    fireEvent.click(screen.getByRole('button', { name: /Advanced: sign in with an API key/i }));
     fireEvent.change(await screen.findByLabelText('API Key'), { target: { value: 'sk-123' } });
 
     await act(async () => {

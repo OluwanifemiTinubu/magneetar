@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
 """Generate the Magneetar launcher icon PNGs (legacy mipmaps).
 
-Brand mark: the canonical Magneetar silhouette traced from branding/icon-256.png.
-Dark #0F0F1A squircle background, hot-pink-to-deep-magenta gradient fill.
-
-Source of truth: branding/magneetar-logo.svg (verified against branding/icon-*.png).
+Source of truth: branding/magneetar-mark.svg (sharp wine M on #300A24 tile).
 
 Usage: python3 scripts/gen-launcher-icons.py
 """
@@ -19,7 +16,7 @@ from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC_SVG = ROOT / "branding" / "magneetar-logo.svg"
+SRC_SVG = ROOT / "branding" / "magneetar-mark.svg"
 
 MIPMAPS = {
     "mipmap-mdpi": 48,   # 48x48  (1x)

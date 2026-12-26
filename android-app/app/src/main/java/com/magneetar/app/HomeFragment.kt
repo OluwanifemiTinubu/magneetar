@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +26,13 @@ import java.util.concurrent.TimeUnit
 class HomeFragment : Fragment() {
 
     private lateinit var tvSystemStatus: TextView
+    private lateinit var ivShieldStatus: ImageView
+    private lateinit var tvStatusTitle: TextView
+    private lateinit var tvStatusLine: TextView
+    private lateinit var tvCheckTracking: TextView
+    private lateinit var tvCheckAdmin: TextView
+    private lateinit var tvCheckLocation: TextView
+    private lateinit var tvCheckBattery: TextView
     private lateinit var tvScoreValue: TextView
     private lateinit var tvScoreLabel: TextView
     private lateinit var tvScoreIssues: TextView
@@ -68,6 +76,13 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         tvSystemStatus = view.findViewById(R.id.tv_system_status)
+        ivShieldStatus = view.findViewById(R.id.iv_shield_status)
+        tvStatusTitle = view.findViewById(R.id.tv_status_title)
+        tvStatusLine = view.findViewById(R.id.tv_status_line)
+        tvCheckTracking = view.findViewById(R.id.tv_check_tracking)
+        tvCheckAdmin = view.findViewById(R.id.tv_check_admin)
+        tvCheckLocation = view.findViewById(R.id.tv_check_location)
+        tvCheckBattery = view.findViewById(R.id.tv_check_battery)
         tvScoreValue = view.findViewById(R.id.tv_score_value)
         tvScoreLabel = view.findViewById(R.id.tv_score_label)
         tvScoreIssues = view.findViewById(R.id.tv_score_issues)
@@ -96,6 +111,14 @@ class HomeFragment : Fragment() {
         // "location_burst", so the old tile was rejected every time.
         view.findViewById<View>(R.id.cmd_locate)?.setOnClickListener { sendCommand("location_burst") }
         view.findViewById<View>(R.id.cmd_sos)?.setOnClickListener { confirmSOS() }
+
+        // Spec v2 status actions, driven by real checks.
+        view.findViewById<View>(R.id.btn_test_protection)?.setOnClickListener {
+            loadDevices()
+            loadActivity()
+            Toast.makeText(requireContext(), "Re-checking protection…", Toast.LENGTH_SHORT).show()
+        }
+        view.findViewById<View>(R.id.btn_lost_phone)?.setOnClickListener { confirmSOS() }
 
         tvViewAll.setOnClickListener {
             (activity as? DashboardActivity)?.navigateToTab(R.id.nav_alerts)
@@ -147,6 +170,14 @@ class HomeFragment : Fragment() {
             tvSystemStatus.text = "NOT SIGNED IN"
             tvSystemStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
             dotSystemStatus.visibility = View.GONE
+            ivShieldStatus.setColorFilter(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+            tvStatusTitle.text = "NOT SIGNED IN"
+            tvStatusTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+            tvStatusLine.text = "Sign in to see your phone"
+            tvCheckTracking.text = "—"
+            tvCheckAdmin.text = "—"
+            tvCheckLocation.text = "—"
+            tvCheckBattery.text = "—"
             tvDeviceName.text = "Not signed in"
             tvDeviceModel.text = "Sign in to see your phones"
             tvDeviceStatusBadge.text = "—"
@@ -179,6 +210,14 @@ class HomeFragment : Fragment() {
                         if (arr.length() == 0) {
                             tvSystemStatus.text = "NO DEVICE"
                             tvSystemStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+                            ivShieldStatus.setColorFilter(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+                            tvStatusTitle.text = "NO DEVICE"
+                            tvStatusTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+                            tvStatusLine.text = "No phone linked yet"
+                            tvCheckTracking.text = "—"
+                            tvCheckAdmin.text = "—"
+                            tvCheckLocation.text = "—"
+                            tvCheckBattery.text = "—"
                             dotSystemStatus.visibility = View.GONE
                             tvBattery.text = "—"
                             tvLocation.text = "—"
@@ -284,6 +323,20 @@ class HomeFragment : Fragment() {
      * One check row: green when true, grey when unknown, warning when false.
      * `null` means the app has no real answer yet, so it must not claim one.
      */
+    private fun setCheckPanelRow(tv: TextView, ok: Boolean?) {
+        tv.text = when (ok) {
+            true -> "Pass"
+            false -> "Fail"
+            null -> "Checking"
+        }
+        val color = when (ok) {
+            true -> R.color.status_online
+            false -> R.color.alert_warning
+            null -> R.color.text_secondary
+        }
+        tv.setTextColor(ContextCompat.getColor(requireContext(), color))
+    }
+
     private fun setCheckRow(tv: TextView, text: String, ok: Boolean?) {
         tv.text = text
         val color = when (ok) {
@@ -314,6 +367,23 @@ class HomeFragment : Fragment() {
 
         progressScore.setScore(score)
         tvScoreValue.text = "$score"
+
+        // Spec v2 status card + checks panel, driven by real state.
+        val protected = score >= 80
+        ivShieldStatus.setImageResource(R.drawable.ic_shield)
+        ivShieldStatus.setColorFilter(
+            ContextCompat.getColor(requireContext(), if (protected) R.color.status_online else R.color.alert_warning)
+        )
+        tvStatusTitle.text = SecurityScore.label(score)
+        tvStatusTitle.setTextColor(
+            ContextCompat.getColor(requireContext(), if (protected) R.color.status_online else R.color.alert_warning)
+        )
+        tvStatusLine.text = if (protected) "All checks pass" else "${4 - score / 25} of 4 checks fail"
+
+        setCheckPanelRow(tvCheckTracking, isOnline)
+        setCheckPanelRow(tvCheckAdmin, adminActive)
+        setCheckPanelRow(tvCheckLocation, hasLocation)
+        setCheckPanelRow(tvCheckBattery, batteryOk)
         val scoreColor = when {
             score >= 80 -> R.color.status_online
             score >= 50 -> R.color.alert_warning

@@ -7,7 +7,7 @@ import { AuroraBackground } from '@/components/ui/AuroraBackground';
 
 export function CTA({ authed }: { authed: boolean }) {
   return (
-    <AuroraBackground className="relative py-28 sm:py-36 bg-gray-950 overflow-hidden">
+    <AuroraBackground className="relative py-28 sm:py-36 bg-mag-bg overflow-hidden">
       {/* Multiple glow layers */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-emerald-500/[0.04] rounded-full blur-[140px]" />

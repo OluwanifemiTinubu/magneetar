@@ -61,11 +61,6 @@ describe('Header Component', () => {
     expect(mockLogout).toHaveBeenCalledTimes(1);
   });
 
-  it('shows E2E trust signal', () => {
-    render(<Header />);
-    expect(screen.getByText('E2E')).toBeInTheDocument();
-  });
-
   it('shows ADMIN badge when tier is admin', () => {
     mockUserProfile = { tier: 'admin' };
     render(<Header />);

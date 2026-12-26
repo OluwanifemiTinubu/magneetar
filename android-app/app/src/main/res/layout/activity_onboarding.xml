@@ -3,279 +3,125 @@
     android:fitsSystemWindows="true"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/md_theme_background"
-    android:fillViewport="true"
-    tools:context=".OnboardingActivity">
+    android:background="@color/background"
+    android:fillViewport="true">
 
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="32dp">
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:padding="24dp">
 
-        <!-- M Logo area -->
-        <LinearLayout
-            android:id="@+id/logo_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+        <!-- Centred logo + name -->
+        <ImageView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
             android:layout_marginTop="48dp"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:src="@drawable/magneetar_logo"
+            android:contentDescription="@string/app_name" />
 
-            <!-- Magneetar fused m/M logo mark -->
-            <ImageView
-                android:layout_width="72dp"
-                android:layout_height="72dp"
-                android:src="@drawable/magneetar_logo"
-                android:contentDescription="@string/app_name" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="@string/app_name"
-                android:textColor="@color/md_theme_onSurface"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.1"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="DEVICE PROTECTION"
-                android:textColor="@color/md_theme_onSurfaceVariant"
-                android:textSize="10sp"
-                android:letterSpacing="0.4"
-                android:fontFamily="sans-serif" />
-
-        </LinearLayout>
-
-        <!-- Divider -->
-        <LinearLayout
-            android:id="@+id/divider"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/logo_container"
-            android:layout_marginTop="32dp"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <View
-                android:layout_width="48dp"
-                android:layout_height="1dp"
-                android:background="@color/md_theme_outlineVariant" />
-
-            <View
-                android:layout_width="6dp"
-                android:layout_height="6dp"
-                android:layout_marginLeft="12dp"
-                android:layout_marginRight="12dp"
-                android:background="@color/md_theme_primary" />
-
-            <View
-                android:layout_width="48dp"
-                android:layout_height="1dp"
-                android:background="@color/md_theme_outlineVariant" />
-
-        </LinearLayout>
-
-        <!-- Title -->
         <TextView
-            android:id="@+id/title"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_below="@id/divider"
-            android:layout_marginTop="32dp"
-            android:text="@string/onboarding_title"
-            android:textColor="@color/md_theme_onSurface"
+            android:layout_marginTop="12dp"
+            android:text="@string/app_name"
+            android:textColor="@color/text_primary"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textAlignment="center"
+            android:fontFamily="sans-serif-medium" />
+
+        <!-- Headline -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:text="Find your phone if it is lost or stolen"
+            android:textColor="@color/text_primary"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:fontFamily="sans-serif-medium" />
 
-        <!-- Subtitle -->
-        <TextView
-            android:id="@+id/subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/title"
-            android:layout_marginTop="16dp"
-            android:text="@string/onboarding_subtitle"
-            android:textColor="@color/md_theme_onSurfaceVariant"
-            android:textSize="14sp"
-            android:textAlignment="center"
-            android:lineSpacingExtra="6dp"
-            android:fontFamily="sans-serif" />
-
-        <!-- Features list -->
+        <!-- Benefits (at most three) -->
         <LinearLayout
-            android:id="@+id/features_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@id/subtitle"
-            android:layout_marginTop="32dp"
-            android:gravity="center_horizontal"
+            android:layout_marginTop="24dp"
             android:orientation="vertical">
 
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginBottom="12dp"
+                android:text="See your device on a map in real time."
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:lineSpacingExtra="4dp"
+                android:fontFamily="sans-serif" />
 
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginRight="14dp"
-                    android:background="@color/md_theme_primary" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/onboarding_feature_tracking"
-                    android:textColor="@color/md_theme_onSurfaceVariant"
-                    android:textSize="13sp"
-                    android:lineSpacingExtra="4dp"
-                    android:fontFamily="sans-serif" />
-            </LinearLayout>
-
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:layout_marginBottom="12dp"
+                android:text="Lock or sound an alarm from anywhere."
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:lineSpacingExtra="4dp"
+                android:fontFamily="sans-serif" />
 
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginRight="14dp"
-                    android:background="@color/md_theme_primary" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/onboarding_feature_stealth"
-                    android:textColor="@color/md_theme_onSurfaceVariant"
-                    android:textSize="13sp"
-                    android:lineSpacingExtra="4dp"
-                    android:fontFamily="sans-serif" />
-            </LinearLayout>
-
-            <LinearLayout
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="16dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginRight="14dp"
-                    android:background="@color/md_theme_primary" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/onboarding_feature_persistence"
-                    android:textColor="@color/md_theme_onSurfaceVariant"
-                    android:textSize="13sp"
-                    android:lineSpacingExtra="4dp"
-                    android:fontFamily="sans-serif" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="8dp"
-                    android:layout_height="8dp"
-                    android:layout_marginRight="14dp"
-                    android:background="@color/md_theme_primary" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/onboarding_feature_remote"
-                    android:textColor="@color/md_theme_onSurfaceVariant"
-                    android:textSize="13sp"
-                    android:lineSpacingExtra="4dp"
-                    android:fontFamily="sans-serif" />
-            </LinearLayout>
-
+                android:text="Capture evidence if someone takes your phone."
+                android:textColor="@color/text_secondary"
+                android:textSize="16sp"
+                android:lineSpacingExtra="4dp"
+                android:fontFamily="sans-serif" />
         </LinearLayout>
 
-        <!-- CTA Buttons -->
-        <LinearLayout
-            android:id="@+id/buttons_container"
+        <!-- Get started -->
+        <Button
+            android:id="@+id/btn_get_started"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/features_container"
+            android:layout_height="56dp"
             android:layout_marginTop="40dp"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:background="@drawable/btn_primary"
+            android:text="Get started"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"
+            android:stateListAnimator="@null" />
 
-            <Button
-                android:id="@+id/btn_get_started"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:background="@drawable/btn_primary"
-                android:text="@string/onboarding_get_started"
-                android:textColor="@color/md_theme_onPrimary"
-                app:backgroundTint="@color/md_theme_primary"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.2"
-                android:fontFamily="sans-serif-medium"
-                android:stateListAnimator="@null" />
+        <!-- Sign in link -->
+        <Button
+            android:id="@+id/btn_sign_in"
+            style="@style/Widget.Magneetar.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="I already have an account"
+            android:textColor="@color/accent_aubergine"
+            android:background="@android:color/transparent"
+            android:minHeight="0dp"
+            android:padding="8dp" />
 
-            <Button
-                android:id="@+id/btn_sign_in"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/btn_secondary"
-                android:text="@string/onboarding_sign_in"
-                android:textColor="@color/text_primary"
-                app:backgroundTint="@color/md_theme_surfaceContainerLow"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.2"
-                android:fontFamily="sans-serif-medium"
-                android:stateListAnimator="@null" />
-
-        </LinearLayout>
-
-        <!-- Footer -->
+        <!-- Version footer -->
         <TextView
             android:id="@+id/tv_version"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@id/buttons_container"
             android:layout_marginTop="32dp"
-            android:layout_marginBottom="32dp"
+            android:layout_marginBottom="16dp"
             android:text="@string/app_version"
-            android:textColor="@color/md_theme_onSurfaceVariant"
+            android:textColor="@color/text_secondary"
             android:textSize="11sp"
-            android:textAlignment="center"
-            android:fontFamily="sans-serif"
-            android:letterSpacing="0.1" />
+            android:gravity="center"
+            android:fontFamily="sans-serif" />
 
-    </RelativeLayout>
-
+    </LinearLayout>
 </ScrollView>

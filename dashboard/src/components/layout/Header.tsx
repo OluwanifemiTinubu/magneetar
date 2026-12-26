@@ -2,7 +2,7 @@
 
 import { useStore } from '@/store/useStore';
 import { cn } from '@/lib/utils';
-import { LogOut, Shield } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 
 export function Header() {
   const { isConnected, logout, userProfile } = useStore();
@@ -29,14 +29,6 @@ export function Header() {
       </div>
 
       <div className="h-4 w-px bg-mag-border" aria-hidden="true" />
-
-      {/* Trust Signal — Security Badge */}
-      <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-mag-surface border border-mag-border">
-        <Shield size={12} className="text-mag-text-muted" />
-        <span className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider font-bold">
-          E2E
-        </span>
-      </div>
 
       {/* Admin Badge */}
       {isAdmin && (
