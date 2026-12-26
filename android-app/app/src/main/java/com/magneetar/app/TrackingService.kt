@@ -1852,7 +1852,13 @@ class TrackingService : Service() {
                     put("is_charging", isCharging)
                     put("network_type", currentNetworkType)
                     put("app_version", BuildConfig.VERSION_NAME)
-                    put("device_admin_active", if (FeatureFlags.DEVICE_ADMIN_ENABLED) isDeviceAdminActive() else false)
+                    // Report the REAL admin state. The feature flag only
+                    // guards what the app may DO; reporting false while the
+                    // admin is active told the dashboard that remote lock was
+                    // unavailable on a phone where it works. Nothing in this
+                    // build requests device admin (Play compliance), so the
+                    // value is false unless the owner enabled it.
+                    put("device_admin_active", DeviceLock.isAdminActive(this@TrackingService))
                     put("sim_hash", simSerialHash)
                     put("sim_changed", simChanged)
                     put("failed_unlock_count", if (FeatureFlags.FAILED_UNLOCK_DETECTION) FailedUnlockMonitor.currentCount(this@TrackingService) else 0)
@@ -1973,14 +1979,6 @@ class TrackingService : Service() {
         for (i in 0 until arr.length()) {
             try { enqueueLocationBody(arr.getJSONObject(i)) } catch (e: Exception) {}
         }
-    }
-
-    private fun isDeviceAdminActive(): Boolean {
-        return try {
-            val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
-            val adminComponent = ComponentName(this, AdminReceiver::class.java)
-            dpm.isAdminActive(adminComponent)
-        } catch (e: Exception) { false }
     }
 
     // ── Command loop ──────────────────────────────────────────────────────────
