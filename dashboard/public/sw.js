@@ -8,7 +8,7 @@
  * freshness — the SW doesn't need to cache these at all.
  */
 
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const STATIC_CACHE = `magneetar-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `magneetar-dynamic-${CACHE_VERSION}`;
 
@@ -22,7 +22,7 @@ const STATIC_ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing v5...');
+  console.log('[SW] Installing v8...');
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
