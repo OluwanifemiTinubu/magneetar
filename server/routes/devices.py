@@ -367,7 +367,7 @@ async def claim_device(
     authenticated with a user bearer token. Once linked, the device shows up
     in the user's dashboard and is scoped to their account.
     """
-    if user_id == "api_key_user":
+    if user_id == "shared:api_key_user":
         raise HTTPException(status_code=401, detail="User authentication required")
 
     # A stale token from a permanently deleted account must not claim devices
@@ -419,7 +419,7 @@ async def transfer_device(
     hold the phone (x-device-key) and be signed in (user token). The code
     comes from the current owner's dashboard and expires after 15 minutes.
     """
-    if user_id == "api_key_user":
+    if user_id == "shared:api_key_user":
         raise HTTPException(status_code=401, detail="User authentication required")
 
     if not _user_exists(db, user_id):
@@ -1561,7 +1561,7 @@ async def register_fcm_token(
     # alerts (push hijacking). The only non-device id still accepted is the
     # fixed 'broadcast' relay constant, which the alert engine uses to fan out
     # to tokens registered without a device (kept for backward compat).
-    if device_id == "api_key_user" or not device_id:
+    if device_id == "shared:api_key_user" or not device_id:
         requested = req.device_id.strip() if req.device_id else ""
         if requested != "broadcast":
             raise HTTPException(status_code=401, detail="Device authorization required")

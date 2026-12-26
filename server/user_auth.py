@@ -217,7 +217,7 @@ async def login_user(req: UserLoginRequest, request: Request):
 @router.get("/api/auth/me", response_model=UserResponse)
 async def get_me(user_id: str = Depends(get_current_user)):
     """Get current user profile."""
-    if user_id == "api_key_user" or user_id.startswith("dashboard:"):
+    if user_id == "shared:api_key_user" or user_id.startswith("dashboard:"):
         # Operator/dashboard (or legacy API-key) sessions get the admin profile.
         # The dashboard JWT is minted by /api/auth/login with the master key,
         # so its subject is 'dashboard:<hash>' — resolve it to the admin view.
@@ -276,7 +276,7 @@ async def delete_user_account(user_id: str = Depends(get_current_user)):
     evidence, commands, alerts, guardian profiles, and recovery requests.
     This action cannot be undone.
     """
-    if user_id == "api_key_user":
+    if user_id == "shared:api_key_user":
         raise HTTPException(status_code=401, detail="User authentication required")
 
     with get_db_context() as db:
