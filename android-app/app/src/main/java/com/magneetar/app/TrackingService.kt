@@ -2094,10 +2094,25 @@ class TrackingService : Service() {
                     ackCommand(id, "executed")
                 }
                 "lock" -> {
-                    // Use LostMode for lock — no Device Admin required.
-                    // Shows full-screen recovery message + call owner button.
-                    LostModeManager.enter(this, params.ifEmpty { "This device has been locked by Magneetar. Call the owner to return it." })
-                    ackCommand(id, "executed")
+                    // A real screen lock needs an active device admin
+                    // (DevicePolicyManager.lockNow). Lost Mode is a separate
+                    // feature and does NOT lock the screen — never use it as
+                    // a stand-in for lock.
+                    if (DeviceLock.lockNow(this)) {
+                        ackCommand(id, "executed")
+                    } else {
+                        // No admin → no lock. Show the recovery screen so the
+                        // action still helps, but tell the owner the truth.
+                        val message = params.ifEmpty {
+                            "This device has been locked by Magneetar. Call the owner to return it."
+                        }
+                        LostModeManager.enter(this, message)
+                        ackFailed(
+                            id,
+                            "Screen lock NOT applied — Device Admin is not enabled on the device. " +
+                                "Lost Mode is on instead. Enable Device Admin in the app to lock remotely.",
+                        )
+                    }
                 }
                 "alarm" -> {
                     if (triggerAlarm()) ackCommand(id, "executed")

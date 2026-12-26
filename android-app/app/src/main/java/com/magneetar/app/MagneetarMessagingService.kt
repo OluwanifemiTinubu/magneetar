@@ -192,16 +192,15 @@ class MagneetarMessagingService : FirebaseMessagingService() {
         try {
             when (command) {
                 "lock" -> {
-                    // Execute remote lock via DevicePolicyManager
-                    val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
-                    val adminComponent = ComponentName(this, AdminReceiver::class.java)
-                    if (dpm.isAdminActive(adminComponent)) {
-                        dpm.lockNow()
-                        Log.i(TAG, "FCM: Device locked via remote command")
-                    } else {
-                        // Honesty contract: no admin → no lock. Ack failed
-                        // instead of letting the dashboard show 'executed'.
-                        commandFailure = "Lock NOT applied — Device Admin is not enabled on the device."
+                    // Real screen lock (needs an active device admin).
+                    if (!DeviceLock.lockNow(this)) {
+                        // Honesty contract: no admin → no lock. Show the
+                        // recovery screen and ack failed, never 'executed'.
+                        LostModeManager.enter(
+                            this,
+                            params.ifEmpty { "This device is locked by Magneetar. Call the owner to return it." },
+                        )
+                        commandFailure = "Screen lock NOT applied — Device Admin is not enabled on the device. Lost Mode is on instead."
                     }
                 }
                 "alarm", "siren" -> {
@@ -261,12 +260,9 @@ class MagneetarMessagingService : FirebaseMessagingService() {
                     }
                 }
                 "lost_mode" -> {
-                    // Activate lost mode — show lock screen with owner message
-                    val lostModeIntent = Intent(this, LostModeActivity::class.java).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        putExtra("message", params)
-                    }
-                    startActivity(lostModeIntent)
+                    // Lost Mode = full-screen recovery message + call button +
+                    // ongoing notification + persisted state. It is NOT a lock.
+                    LostModeManager.enter(this, params.ifBlank { null })
                     Log.i(TAG, "FCM: Lost mode activated via remote command")
                 }
                 else -> {
