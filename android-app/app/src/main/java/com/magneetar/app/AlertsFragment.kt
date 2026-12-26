@@ -222,7 +222,12 @@ class AlertsFragment : Fragment() {
         val name = event.optString("event", "")
         val message = event.optString("message", "").trim()
         val status = event.optString("status", "")
-        val device = event.optString("device_alias", "").ifBlank { event.optString("device_id", "") }
+        // A JSON null arrives as the string "null" through optString, which
+        // used to print "null · 08:52" under every row.
+        val device = listOf("device_alias", "device_id")
+            .map { event.optString(it, "").trim() }
+            .firstOrNull { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
+            ?: "This phone"
 
         view.findViewById<TextView>(R.id.tv_alert_title).text = titleFor(kind, name)
 

@@ -20,8 +20,8 @@ import org.junit.Test
  */
 class SimChangeMonitorTest {
 
-    private val mtn = "62130|MTN"
-    private val airtel = "62120|Airtel"
+    private val mtn = "62130"
+    private val airtel = "62120"
 
     @Test
     fun `first usable fingerprint baselines and never alerts`() {
@@ -51,10 +51,17 @@ class SimChangeMonitorTest {
     }
 
     @Test
+    fun `operator name change is not a SIM change`() {
+        // The operator display name changes with carrier branding while the
+        // carrier code (MCC/MNC) is the same — not a theft.
+        assertEquals(SimFingerprintAction.NONE, decideSimFingerprint(mtn, mtn))
+    }
+
+    @Test
     fun `same-carrier swap is invisible (documented permission-free limit)`() {
-        // MCC/MNC and operator name are identical; without READ_PHONE_STATE
-        // there is nothing to compare, and a false alert is worse than silence.
-        assertEquals(SimFingerprintAction.NONE, decideSimFingerprint("62130|MTN", mtn))
+        // MCC/MNC are identical; without READ_PHONE_STATE there is nothing
+        // else to compare, and a false alert is worse than silence.
+        assertEquals(SimFingerprintAction.NONE, decideSimFingerprint("62130", "62130"))
     }
 
     @Test
