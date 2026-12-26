@@ -229,15 +229,6 @@
                         android:textSize="12sp"/>
 
                     <TextView
-                        android:id="@+id/tv_score_imei"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="● Checking IMEI"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginTop="2dp"/>
-
-                    <TextView
                         android:id="@+id/tv_score_alert"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"

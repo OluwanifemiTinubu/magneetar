@@ -30,7 +30,6 @@ class HomeFragment : Fragment() {
     private lateinit var tvScoreIssues: TextView
     private lateinit var tvScoreAlert: TextView
     private lateinit var tvScoreTracking: TextView
-    private lateinit var tvScoreImei: TextView
     private lateinit var dotSystemStatus: View
     private lateinit var progressScore: ScoreRingView
     private lateinit var tvDeviceCount: TextView
@@ -75,7 +74,6 @@ class HomeFragment : Fragment() {
         tvScoreIssues = view.findViewById(R.id.tv_score_issues)
         tvScoreAlert = view.findViewById(R.id.tv_score_alert)
         tvScoreTracking = view.findViewById(R.id.tv_score_tracking)
-        tvScoreImei = view.findViewById(R.id.tv_score_imei)
         dotSystemStatus = view.findViewById(R.id.dot_system_status)
         progressScore = view.findViewById(R.id.progress_score)
         tvDeviceCount = view.findViewById(R.id.tv_device_count)
@@ -163,7 +161,6 @@ class HomeFragment : Fragment() {
             tvScoreIssues.text = "Nothing to score yet"
             setQuickActionsEnabled(false)
             setCheckRow(tvScoreTracking, "● Tracking unknown", null)
-            setCheckRow(tvScoreImei, "● IMEI unknown", null)
             tvTransferDevice.visibility = View.GONE
             return
         }
@@ -195,7 +192,6 @@ class HomeFragment : Fragment() {
                             tvScoreLabel.text = "NO DEVICE"
                             setQuickActionsEnabled(false)
                             setCheckRow(tvScoreTracking, "● No phone to track", false)
-                            setCheckRow(tvScoreImei, "● IMEI unknown", null)
                             val linkedElsewhere = prefs.getBoolean("device_linked_elsewhere", false)
                             tvTransferDevice.visibility = if (linkedElsewhere) View.VISIBLE else View.GONE
                             if (linkedElsewhere) {
@@ -332,13 +328,6 @@ class HomeFragment : Fragment() {
         tvScoreValue.setTextColor(ContextCompat.getColor(requireContext(), scoreColor))
         tvScoreLabel.text = SecurityScore.label(score)
         tvScoreLabel.setTextColor(ContextCompat.getColor(requireContext(), scoreColor))
-
-        // IMEI is a fact, not a fault: Android 10+ hides it from normal apps.
-        setCheckRow(
-            tvScoreImei,
-            if ((prefs.getString("device_imei", "") ?: "").isNotEmpty()) "● IMEI read" else "● IMEI hidden by Android",
-            null
-        )
 
         val findings = mutableListOf<String>()
         if (!isOnline) findings += "phone offline"
