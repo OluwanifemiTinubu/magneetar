@@ -310,7 +310,7 @@ export default function DownloadPage() {
       {/* Premium ambient orbs */}
       <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] rounded-full bg-[#FFFFFF]/[0.07] blur-[150px] animate-aurora pointer-events-none" />
       <div
-        className="absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full bg-emerald-500/[0.05] blur-[180px] animate-aurora pointer-events-none"
+        className="absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full bg-mag-primary/[0.05] blur-[180px] animate-aurora pointer-events-none"
         style={{ animationDelay: '-8s' }}
       />
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full bg-[#FFFFFF]/[0.04] blur-[200px] pointer-events-none" />
@@ -389,13 +389,13 @@ export default function DownloadPage() {
             </div>
           )}
           {/* Decorative gradient orb */}
-          <div className="absolute -top-32 -right-32 w-64 h-64 rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-500/20 blur-[80px] pointer-events-none" />
+          <div className="absolute -top-32 -right-32 w-64 h-64 rounded-full bg-gradient-to-br from-mag-primary/20 to-mag-primary-dim/20 blur-[80px] pointer-events-none" />
 
           <div className="relative">
             {' '}
             <div className="flex items-center gap-4 mb-6">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-                <ShieldCheck size={32} className="text-emerald-400" />
+              <div className="w-14 h-14 rounded-2xl bg-mag-primary/10 border border-mag-primary/20 flex items-center justify-center">
+                <ShieldCheck size={32} className="text-mag-primary-bright" />
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-display font-extrabold tracking-tight text-mag-text">
@@ -428,7 +428,7 @@ export default function DownloadPage() {
                   key={f.text}
                   className="flex items-center gap-3 text-[13px] text-mag-text-dim group"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-mag-surface border-mag-border flex items-center justify-center group-hover:border-emerald-500/20 group-hover:bg-emerald-500/10 transition-all duration-300">
+                  <div className="w-8 h-8 rounded-lg bg-mag-surface border-mag-border flex items-center justify-center group-hover:border-mag-primary/20 group-hover:bg-mag-primary/10 transition-all duration-300">
                     <f.icon size={14} className="text-mag-text-dim" />
                   </div>
                   <span className="text-mag-text-dim group-hover:text-mag-text transition-colors">
@@ -464,7 +464,7 @@ export default function DownloadPage() {
                 { icon: Zap, text: 'Source released per version' },
               ].map((item) => (
                 <div key={item.text} className="flex items-center gap-2">
-                  <item.icon size={12} className="text-emerald-400" />
+                  <item.icon size={12} className="text-mag-primary-bright" />
                   <span className="text-mag-text-muted">{item.text}</span>
                 </div>
               ))}
@@ -505,9 +505,9 @@ export default function DownloadPage() {
             <p className="mt-3 text-mag-text-dim text-[15px]">Get protected in under 5 minutes</p>
           </div>
 
-          <div className="mb-8 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-5">
+          <div className="mb-8 rounded-xl border border-mag-primary/25 bg-mag-primary/[0.06] p-5">
             <div className="flex items-start gap-3">
-              <ShieldCheck size={18} className="text-emerald-400 shrink-0 mt-0.5" />
+              <ShieldCheck size={18} className="text-mag-primary-bright shrink-0 mt-0.5" />
               <div>
                 <p className="text-white font-semibold text-[14px]">
                   Google Play install (recommended)
@@ -530,10 +530,10 @@ export default function DownloadPage() {
                 className="rounded-2xl border-mag-border bg-mag-surface mb-4 group cursor-default"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 shrink-0 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center group-hover:border-emerald-500/30 transition-all duration-300">
+                  <div className="w-10 h-10 shrink-0 rounded-xl bg-mag-primary/10 border border-mag-primary/20 flex items-center justify-center group-hover:border-mag-primary/30 transition-all duration-300">
                     <step.icon
                       size={18}
-                      className="text-emerald-400 group-hover:text-emerald-400 transition-colors"
+                      className="text-mag-primary-bright group-hover:text-mag-primary-bright transition-colors"
                     />
                   </div>
                   <div>
@@ -602,7 +602,7 @@ export default function DownloadPage() {
             {INSTALL_FAQ.map((item) => (
               <details
                 key={item.q}
-                className="group rounded-2xl border-mag-border bg-mag-surface p-5 open:border-emerald-500/25 open:bg-emerald-500/[0.03] transition-all duration-300"
+                className="group rounded-2xl border-mag-border bg-mag-surface p-5 open:border-mag-primary/25 open:bg-mag-primary/[0.03] transition-all duration-300"
               >
                 <summary className="flex items-center justify-between gap-4 cursor-pointer select-none list-none">
                   <span className="text-[14px] font-bold text-mag-text group-hover:text-white transition-colors">
@@ -645,15 +645,15 @@ export default function DownloadPage() {
                 icon: ShieldCheck,
                 title: 'Theft detection',
                 body: 'AI-powered detection of movement, SIM swaps, and suspicious activity.',
-                color: '#22C55E',
+                color: '#10B981',
               },
             ].map((card) => (
               <div
                 key={card.title}
                 className="rounded-2xl border-mag-border bg-mag-surface mb-4 group cursor-default"
               >
-                <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4 group-hover:border-emerald-500/30 transition-all duration-300">
-                  <card.icon size={24} className="text-emerald-400" />
+                <div className="w-12 h-12 rounded-xl bg-mag-primary/10 border border-mag-primary/20 flex items-center justify-center mb-4 group-hover:border-mag-primary/30 transition-all duration-300">
+                  <card.icon size={24} className="text-mag-primary-bright" />
                 </div>
                 <div className="text-mag-text font-bold text-[15px] mb-2">{card.title}</div>
                 <div className="text-[13px] leading-relaxed text-mag-text-muted">{card.body}</div>
@@ -671,7 +671,7 @@ export default function DownloadPage() {
                   SHA-256 CHECKSUM — APK
                 </div>
                 {checksum ? (
-                  <code className="text-[13px] font-mono text-emerald-400 break-all">
+                  <code className="text-[13px] font-mono text-mag-primary-bright break-all">
                     {checksum.sha256}
                   </code>
                 ) : (
@@ -682,7 +682,11 @@ export default function DownloadPage() {
                 onClick={copyChecksum}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300"
               >
-                {copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                {copied ? (
+                  <Check size={14} className="text-mag-primary-bright" />
+                ) : (
+                  <Copy size={14} />
+                )}
                 {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
@@ -695,7 +699,7 @@ export default function DownloadPage() {
                   SOURCE TARBALL — SHA-256 (open source, per release)
                 </div>
                 {sourceChecksum ? (
-                  <code className="text-[13px] font-mono text-emerald-400 break-all">
+                  <code className="text-[13px] font-mono text-mag-primary-bright break-all">
                     {sourceChecksum.sha256}
                   </code>
                 ) : (
@@ -706,7 +710,7 @@ export default function DownloadPage() {
                 onClick={copySourceChecksum}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300 shrink-0"
               >
-                {sourceCopied ? <Check size={14} className="text-[#22C55E]" /> : <Copy size={14} />}
+                {sourceCopied ? <Check size={14} className="text-[#10B981]" /> : <Copy size={14} />}
                 {sourceCopied ? 'Copied' : 'Copy'}
               </button>
               <a
@@ -731,7 +735,7 @@ export default function DownloadPage() {
         <Reveal delay={400} className="mt-20 text-center">
           <div className="rounded-2xl border-mag-border bg-mag-surface p-12 relative overflow-hidden">
             {/* Decorative gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-emerald-glow via-transparent to-teal-glow pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-mag-primary via-transparent to-mag-primary-dim pointer-events-none" />
 
             <div className="relative">
               <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-mag-text">

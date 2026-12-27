@@ -18,7 +18,7 @@ export default function FocusIndicator() {
     style.textContent = `
       /* WCAG 2.4.7: Visible focus indicators for all interactive elements */
       *:focus-visible {
-        outline: 2px solid #00D4AA !important;
+        outline: 2px solid #E47CC0 !important;
         outline-offset: 2px !important;
         border-radius: 4px;
         box-shadow: 0 0 0 4px rgba(0, 212, 170, 0.2) !important;

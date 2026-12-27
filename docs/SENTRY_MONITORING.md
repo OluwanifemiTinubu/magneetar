@@ -113,81 +113,18 @@ function App() {
 }
 ```
 
-### Track Page Views
+### Custom events
+
+The unused `dashboard/src/lib/sentry.ts` helper module was removed on
+2026-12-27. Use the Sentry SDK directly:
 
 ```tsx
-import { trackPageView } from '@/lib/sentry';
+import * as Sentry from '@sentry/nextjs';
 
-useEffect(() => {
-  trackPageView('/dashboard', { deviceCount: devices.length });
-}, [devices]);
+Sentry.addBreadcrumb({ category: 'command', message: 'lock sent' });
+Sentry.setUser({ id: user.id });
 ```
 
-### Track Commands
-
-```tsx
-import { trackCommand } from '@/lib/sentry';
-
-async function handleLockCommand() {
-  const startTime = Date.now();
-
-  try {
-    await lockDevice(deviceId);
-    trackCommand('lock', deviceId, {
-      success: true,
-      duration: Date.now() - startTime,
-    });
-  } catch (error) {
-    trackCommand('lock', deviceId, {
-      success: false,
-      duration: Date.now() - startTime,
-      error: error.message,
-    });
-  }
-}
-```
-
-### Track API Calls
-
-```tsx
-import { trackApiCall } from '@/lib/sentry';
-
-async function fetchDevices() {
-  const startTime = Date.now();
-
-  const response = await fetch('/api/dashboard/devices');
-
-  trackApiCall('GET', '/api/dashboard/devices', response.status, Date.now() - startTime);
-
-  return response.json();
-}
-```
-
-### Wrap Async Operations
-
-```tsx
-import { withSentrySpan } from '@/lib/sentry';
-
-async function loadDeviceData() {
-  return withSentrySpan('loadDeviceData', 'http', async () => {
-    const devices = await fetchDevices();
-    const locations = await fetchLocations();
-    return { devices, locations };
-  });
-}
-```
-
-### Set User Context
-
-```tsx
-import { setSentryUser, clearSentryUser } from '@/lib/sentry';
-
-// On login
-setSentryUser({ id: user.id, email: user.email, tier: user.tier });
-
-// On logout
-clearSentryUser();
-```
 
 ## Performance Monitoring
 

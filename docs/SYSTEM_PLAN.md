@@ -55,8 +55,7 @@ Ingress for `magneetar.me` / `app.magneetar.me` is a **Cloudflare Tunnel**
 | API health + DB connectivity | `GET /health` → `{"status":"online","version":"1.5.0","database":true}` |
 | Register → login → token | `POST /api/auth/register` → `200` + tokens; `POST /api/auth/user/login` → `200`; wrong password → `401` |
 | Email case-insensitivity | Uppercase variant of a lowercase-registered address logs in `200` |
-| Landing page shows the real product | Public HTML contains `Live capture from the shipped dashboard` + `/screenshots/command-center.webp` |
-| Real capture assets | All four `*.webp` return `200` with correct byte sizes on `magneetar.me` |
+| Landing page shows the product | Public HTML renders `ProductPreview` — an interface preview drawn from the live design tokens (2026-12-27). No screenshot files are used. |
 | Android build | `applicationId com.magneetar.app`, `versionCode 17`, flavors `sideload` + `play` |
 | Android icon assets | Adaptive icon background/monochrome layers + legacy PNGs on-brand; resource compile passes |
 | New-user journey | `/signup` driven through the real UI lands on `/dashboard`, and the session survives a reload (Playwright, 16 s) |

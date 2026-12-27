@@ -10,7 +10,7 @@ import { useRef, useState, MouseEvent, ReactNode } from 'react';
 export function Spotlight({
   children,
   className = '',
-  color = 'rgba(16,185,129,0.08)',
+  color = 'rgba(168,50,127,0.12)',
   size = 400,
 }: {
   children: ReactNode;

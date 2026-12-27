@@ -40,12 +40,12 @@ export function ComparisonTable() {
   return (
     <Spotlight
       className="py-20 sm:py-28 bg-mag-bg relative overflow-hidden"
-      color="rgba(16,185,129,0.06)"
+      color="rgba(168,50,127,0.12)"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border-mag-border/50 bg-mag-surface mb-5">
-            <Check size={12} className="text-emerald-400" />
+            <Check size={12} className="text-mag-primary-bright" />
             <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
               WHY MAGNEETAR
             </span>
@@ -62,15 +62,12 @@ export function ComparisonTable() {
           {WHY_MAGNEETAR.map((item) => (
             <div
               key={item.title}
-              className="flex flex-col rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg p-6 hover:border-emerald-500/15 transition-all duration-400 group"
+              className="flex flex-col rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg p-6 hover:border-mag-primary/30 transition-all duration-300 group"
             >
-              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 group-hover:bg-emerald-500/15 transition-all mb-4">
-                <Check
-                  size={16}
-                  className="text-emerald-400 group-hover:text-emerald-400 transition-colors"
-                />
+              <div className="w-9 h-9 rounded-lg bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center shrink-0 transition-all group-hover:bg-mag-primary/[0.18] mb-4">
+                <Check size={16} className="text-mag-primary-bright transition-colors" />
               </div>
-              <div className="text-mag-text font-semibold text-sm group-hover:text-emerald-50 transition-colors">
+              <div className="text-mag-text font-semibold text-sm group-hover:text-white transition-colors">
                 {item.title}
               </div>
               <div className="text-[12.5px] text-mag-text-muted leading-relaxed mt-2">

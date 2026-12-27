@@ -79,7 +79,7 @@ function DashboardSkeleton() {
         </div>
       </div>
       <div className="flex-1 bg-mag-bg relative">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/[0.03] via-transparent to-blue-500/[0.03] animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-br from-mag-primary/[0.08] via-transparent to-mag-primary-dim/[0.08] animate-pulse" />
         <div className="absolute inset-0 flex items-center justify-center">
           <div className="w-12 h-12 rounded-full border-2 border-emerald-500/20 border-t-emerald-500 animate-spin" />
         </div>

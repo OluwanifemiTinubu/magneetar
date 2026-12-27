@@ -18,10 +18,6 @@ const meta = {
   component: Button,
   parameters: {
     layout: 'centered',
-    design: {
-      type: 'figma',
-      url: 'https://www.figma.com/file/YOUR_FIGMA_FILE/Button?node-id=1-2',
-    },
   },
   tags: ['autodocs'],
   argTypes: {

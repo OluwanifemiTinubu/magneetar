@@ -8,8 +8,6 @@ const config: StorybookConfig = {
     '@storybook/addon-onboarding',
     '@storybook/addon-interactions',
     '@storybook/addon-a11y', // Accessibility testing
-    '@storybook/addon-designs', // Design reference links
-    './.storybook/addon-figma-designs', // Custom Figma integration
   ],
   framework: {
     name: '@storybook/nextjs',

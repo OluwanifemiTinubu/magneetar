@@ -127,7 +127,7 @@ Magneetar is a **production-ready** phone safety platform built for Nigeria/Afri
 | NPS surveys | ✅ Built | `server/routes/nps.py` |
 | User data (GDPR export) | ✅ Built | `server/routes/user_data.py` |
 | Developer API keys | ✅ Built | `server/routes/api_keys.py` |
-| A/B testing | ✅ Built | `dashboard/src/lib/abTest.ts` |
+| A/B testing | ⛔ Removed | Unused `lib/abTest.ts` deleted 2026-12-27 |
 | Onboarding email cron | ✅ Built | `server/cron_onboarding.py` |
 
 ### SEO & Growth

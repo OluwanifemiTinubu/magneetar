@@ -6,9 +6,9 @@ One mark, one file, every surface.
 
 ## The mark
 
-An **M** drawn as a single monoline glyph — three strokes, round caps and joins —
-or "a signal that stays where you left it". It reads as a letter at 1024 px and
-still reads as a letter at 16 px, which is why it is the only mark we use.
+A sharp, filled **M** cut as one solid glyph — or "a signal that stays where you
+left it". It reads as a letter at 1024 px and still reads as a letter at 16 px,
+which is why it is the only mark we use.
 
 | Property | Value |
 |---|---|
@@ -18,8 +18,14 @@ still reads as a letter at 16 px, which is why it is the only mark we use.
 | Tile | deep wine `#300A24`, curved outer corners `rx="116"` |
 | Glyph colour | `#FFFFFF` |
 
-Colours come from the dashboard accent tokens (`--mag-accent-bright`,
-`--mag-accent`, plus a lighter tint), so the icon and the UI never disagree.
+The tile is deep wine `#300A24` and the glyph is white, so the mark reads on any
+background. The rest of the UI takes its colours from
+`dashboard/src/lib/tokens.ts` — that file is the only source of truth for
+colour. This page only defines the mark geometry.
+
+The full palette and its rules live in [VISUAL_DESIGN.md](VISUAL_DESIGN.md):
+black field, wine surface, white text, one accent, status colours for status
+only.
 
 ### Grid rules
 

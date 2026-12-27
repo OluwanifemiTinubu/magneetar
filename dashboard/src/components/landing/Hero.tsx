@@ -5,6 +5,7 @@ import { VersionBadge } from './VersionBadge';
 import { AuroraBackground } from '@/components/ui/AuroraBackground';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
+import { ProductPreview } from './ProductPreview';
 
 const HERO_STATS: { value: number; label: string; prefix?: string; suffix?: string }[] = [
   { value: 3, label: 'second GPS updates', suffix: 's' },
@@ -15,21 +16,21 @@ const HERO_STATS: { value: number; label: string; prefix?: string; suffix?: stri
 
 export function Hero({ authed }: { authed: boolean }) {
   return (
-    <AuroraBackground className="relative pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden bg-mag-bg">
+    <AuroraBackground className="relative pt-28 pb-20 sm:pt-36 sm:pb-28 overflow-hidden bg-mag-ink">
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
         {/* Top glow accent */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-mag-primary/[0.06] rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-mag-primary/[0.10] rounded-full blur-[120px] pointer-events-none" />
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* ─── Left: Copy ─────────────────────────────────────────────── */}
           <div className="relative z-10">
             <VersionBadge />
 
-            {/* Main headline — large, bold, clean */}
+            {/* Main headline — white first line, wine-tinted second line */}
             <h1 className="mt-8 text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-[-0.03em] text-white leading-[1.08] text-balance">
               Protect what you own.
               <br />
-              <span className="text-mag-text-muted">
+              <span className="bg-gradient-to-r from-mag-primary-bright to-mag-text-dim bg-clip-text text-transparent">
                 Stay close to
                 <br />
                 who you love.
@@ -63,7 +64,7 @@ export function Hero({ authed }: { authed: boolean }) {
             </div>
 
             <div className="mt-4 flex items-center gap-2">
-              <Check size={14} className="text-emerald-400" />
+              <Check size={14} className="text-mag-primary-bright" />
               <span className="text-[12px] font-mono text-mag-text-muted">
                 Free software · AGPL-3.0 · No paid tiers
               </span>
@@ -89,40 +90,17 @@ export function Hero({ authed }: { authed: boolean }) {
             </div>
           </div>
 
-          {/* ─── Right: real product capture ────────────────────────────── */}
+          {/* ─── Right: the command center, redrawn from live tokens ────── */}
           <div className="relative z-10">
-            <div className="absolute -inset-8 bg-mag-primary/[0.06] rounded-[32px] blur-[60px] pointer-events-none" />
+            <div className="absolute -inset-8 bg-mag-primary/[0.10] rounded-[32px] blur-[60px] pointer-events-none" />
 
-            <figure className="relative rounded-xl overflow-hidden border border-mag-border/50 bg-mag-landing shadow-elevation-4">
-              {/* Window chrome — plain and honest */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-mag-landing-chrome border-b border-mag-border/50">
-                <div className="flex gap-1.5" aria-hidden="true">
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                </div>
-                <span className="mx-auto px-3 py-0.5 rounded-md bg-mag-surface text-[11px] font-mono text-mag-text-dim">
-                  magneetar.me/dashboard
-                </span>
-                <div className="w-10" aria-hidden="true" />
-              </div>
-
-              <img
-                src="/screenshots/command-center.webp"
-                alt="The Magneetar command center: a dark live map with the device sidebar and tracked device trail"
-                width={1440}
-                height={810}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="block w-full h-auto"
-              />
+            <figure className="relative">
+              <ProductPreview variant="command" />
+              <figcaption className="mt-3 flex items-center justify-center gap-2 text-[11px] font-mono text-mag-text-muted">
+                <span className="w-1.5 h-1.5 rounded-full bg-mag-primary-bright" />
+                Interface preview · white, wine, black
+              </figcaption>
             </figure>
-
-            <div className="mt-3 flex items-center justify-center gap-2 text-[11px] font-mono text-mag-text-muted">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              Real capture from the shipped dashboard — not a mockup
-            </div>
           </div>
         </div>
       </div>

@@ -51,7 +51,7 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="relative w-9 h-9 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex items-center justify-center hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+      className="relative w-9 h-9 rounded-lg border border-mag-border bg-mag-surface flex items-center justify-center hover:bg-mag-surface-raised transition-colors"
       title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
     >
@@ -65,7 +65,7 @@ export function ThemeToggle() {
         size={16}
         className={`absolute transition-all duration-300 ${
           theme === 'dark' ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-0 opacity-0'
-        } text-blue-400`}
+        } text-mag-primary-bright`}
       />
     </button>
   );

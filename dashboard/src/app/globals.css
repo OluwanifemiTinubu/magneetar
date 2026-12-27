@@ -2,13 +2,19 @@
    Magneetar — Dark-First Design System
    Premium security dashboard aesthetic.
 
-   COLOR CONTRACT (2026-09-09):
-   - ONE brand accent: aubergine magenta #8E2A6E (bright variant #C0549C).
-     Brand accent = primary buttons, active nav/states, focus rings, links.
+   COLOR CONTRACT (2026-12-27) — white, wine, black, one accent:
+   - Black  #0B0409 = page field, footer, CTA band, map canvas (~60%).
+   - Wine   #300A24 = page background and card surfaces (~30%).
+   - White  #FFFFFF = headlines and key numbers; body text steps down
+     through #e6cfe0 / #c4a3b8 / #b08fa5 (~7%).
+   - Accent #A8327F (bright #E47CC0) = ONE brand colour, ~3% of pixels:
+     primary buttons, active nav/states, focus rings, links.
    - Status colors are STATUS ONLY, never decoration:
        emerald  = online / protected / success
        amber    = attention needed
        red      = threat / destructive
+   - Emerald is not a decoration colour. If a card is not reporting a real
+     status, its accent is wine, white or the brand accent.
    - The single source of truth for these values is src/lib/tokens.ts;
      this file and tailwind.config.ts must stay in sync with it.
    ════════════════════════════════════════════════════════════════════════════ */
@@ -89,15 +95,20 @@
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   }
 
-  /* Section container — with visual breaks */
+  /* Section containers — one page field, two depth steps. Black bands give
+     the page rhythm; they are not a third unrelated background. */
   .section-dark {
-    @apply bg-gray-950;
+    @apply bg-mag-bg;
   }
   .section-darker {
-    background: var(--mag-bg);
+    background: #0b0409;
   }
   .section-surface {
     background: linear-gradient(180deg, var(--mag-surface-raised) 0%, var(--mag-bg) 100%);
+  }
+  .section-ink {
+    background:
+      radial-gradient(1000px 460px at 50% -10%, rgba(168, 50, 127, 0.14), transparent 70%), #0b0409;
   }
 
   /* Premium button — Magneetar brand accent */
@@ -121,15 +132,6 @@
     @apply active:scale-[0.99];
   }
 
-  /* Legacy alias — remove once all callers migrated to btn-mag-primary */
-  .btn-emerald {
-    @apply btn-mag-primary;
-  }
-
-  .btn-ghost {
-    @apply btn-mag-ghost;
-  }
-
   /* Feature badge */
   .badge-dark {
     @apply inline-flex items-center gap-2 px-3 py-1 rounded-full;
@@ -146,8 +148,8 @@
   /* Core panel chrome — the single surface pattern for dashboard content.
       Uses mag.token scale + glass-card; NOT hand-authored opacity literals. */
   .mag-panel {
-    background: linear-gradient(180deg, rgba(22, 28, 39, 0.72) 0%, rgba(13, 17, 25, 0.9) 100%);
-    border: 1px solid rgba(46, 54, 72, 0.5);
+    background: linear-gradient(180deg, rgba(58, 14, 44, 0.72) 0%, rgba(38, 7, 28, 0.9) 100%);
+    border: 1px solid rgba(90, 28, 70, 0.5);
     backdrop-filter: blur(12px) saturate(140%);
     -webkit-backdrop-filter: blur(12px) saturate(140%);
   }
@@ -162,7 +164,7 @@
   /* Panel header — label + optional action row, consistent across panels */
   .mag-panel-header {
     @apply flex items-center gap-2 px-4 py-3 border-b;
-    border-color: rgba(46, 54, 72, 0.45);
+    border-color: rgba(90, 28, 70, 0.45);
   }
   .mag-panel-label {
     @apply text-[11px] font-mono font-bold uppercase tracking-widest text-mag-text-dim;
@@ -202,8 +204,8 @@
   /* Stat tile wrapper */
   .mag-stat-tile {
     @apply rounded-xl p-3;
-    background: rgba(29, 36, 51, 0.35);
-    border: 1px solid rgba(46, 54, 72, 0.45);
+    background: rgba(67, 19, 52, 0.35);
+    border: 1px solid rgba(90, 28, 70, 0.45);
   }
 
   /* Empty state — consistent quiet chrome, one icon + one headline + one sub */
@@ -212,8 +214,8 @@
   }
   .mag-empty-icon {
     @apply w-10 h-10 rounded-xl flex items-center justify-center mb-3;
-    background: rgba(29, 36, 51, 0.35);
-    border: 1px solid rgba(46, 54, 72, 0.45);
+    background: rgba(67, 19, 52, 0.35);
+    border: 1px solid rgba(90, 28, 70, 0.45);
   }
   .mag-empty-head {
     @apply text-sm font-bold text-mag-text mb-1;
@@ -230,21 +232,21 @@
   /* Map overlay glass kit — consistent with mag-panel-elevated for map popovers */
   .mag-map-glass {
     @apply rounded-xl shadow-elevation-3 p-1.5;
-    background: rgba(13, 17, 25, 0.82);
+    background: rgba(38, 7, 28, 0.82);
     backdrop-filter: blur(14px) saturate(150%);
     -webkit-backdrop-filter: blur(14px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, 0.07);
   }
   .mag-map-glass-compact {
     @apply rounded-xl shadow-elevation-2 px-4 py-3;
-    background: rgba(13, 17, 25, 0.82);
+    background: rgba(38, 7, 28, 0.82);
     backdrop-filter: blur(12px) saturate(150%);
     -webkit-backdrop-filter: blur(12px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, 0.07);
   }
   .mag-map-glass-tight {
     @apply rounded-lg shadow-elevation-2 px-3 py-2;
-    background: rgba(13, 17, 25, 0.75);
+    background: rgba(38, 7, 28, 0.75);
     backdrop-filter: blur(10px) saturate(150%);
     -webkit-backdrop-filter: blur(10px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, 0.07);
@@ -253,12 +255,12 @@
   /* Interactive row — consistent hover for list items */
   .mag-row {
     @apply flex items-center gap-2 rounded-xl p-3 transition-colors duration-200;
-    background: rgba(29, 36, 51, 0.3);
-    border: 1px solid rgba(46, 54, 72, 0.4);
+    background: rgba(67, 19, 52, 0.3);
+    border: 1px solid rgba(90, 28, 70, 0.4);
   }
   .mag-row:hover {
-    background: rgba(29, 36, 51, 0.5);
-    border-color: rgba(46, 54, 72, 0.7);
+    background: rgba(67, 19, 52, 0.5);
+    border-color: rgba(90, 28, 70, 0.7);
   }
 
   /* Destructive / danger inline block (stolen banner, error block) */
@@ -276,18 +278,18 @@
   /* Form field — consistent input chrome across dashboard forms */
   .mag-field {
     @apply w-full rounded-lg px-3 py-2 text-[11px] font-mono text-mag-text placeholder:text-mag-text-muted focus:outline-none transition-colors;
-    background: rgba(29, 36, 51, 0.4);
-    border: 1px solid rgba(46, 54, 72, 0.55);
+    background: rgba(67, 19, 52, 0.4);
+    border: 1px solid rgba(90, 28, 70, 0.55);
   }
   .mag-field-strong {
     @apply w-full rounded-lg px-3 py-2 text-sm font-mono text-mag-text placeholder:text-mag-text-muted focus:outline-none transition-colors;
-    background: rgba(29, 36, 51, 0.4);
-    border: 1px solid rgba(46, 54, 72, 0.55);
+    background: rgba(67, 19, 52, 0.4);
+    border: 1px solid rgba(90, 28, 70, 0.55);
   }
   .mag-field:focus,
   .mag-field-strong:focus {
     border-color: rgba(228, 124, 192, 0.6);
-    background: rgba(29, 36, 51, 0.6);
+    background: rgba(67, 19, 52, 0.6);
   }
   .mag-field-label {
     @apply text-[11px] font-mono text-mag-text-muted font-bold mb-1 block;
@@ -301,13 +303,13 @@
   /* Loading skeleton tile */
   .mag-skeleton {
     @apply rounded-xl animate-pulse;
-    background: rgba(29, 36, 51, 0.35);
+    background: rgba(67, 19, 52, 0.35);
   }
 
   /* Data table row */
   .mag-table-row {
     @apply flex items-center gap-2 px-3 py-2 text-[11px] font-mono;
-    border-bottom: 1px solid rgba(46, 54, 72, 0.3);
+    border-bottom: 1px solid rgba(90, 28, 70, 0.3);
   }
 
   /* Eyebrow — section kicker above a heading (one rhythm everywhere) */
@@ -317,13 +319,37 @@
 
   /* Hairline — the only divider weight in the shell */
   .mag-hairline {
-    border-color: rgba(46, 54, 72, 0.45);
+    border-color: rgba(90, 28, 70, 0.45);
   }
 
   /* Keyboard focus — the brand accent owns focus on every interactive surface */
   .mag-focus {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mag-primary-bright/70 focus-visible:ring-offset-2 focus-visible:ring-offset-mag-bg;
   }
+}
+
+/* ─── Auth / page chrome ──────────────────────────────────────────────── */
+/* One vignette under every auth page. It used to be referenced but never
+   defined, so those pages rendered flat. */
+.landing-vignette {
+  background:
+    radial-gradient(900px 520px at 50% -10%, rgba(168, 50, 127, 0.16), transparent 68%),
+    radial-gradient(700px 420px at 90% 110%, rgba(90, 28, 70, 0.22), transparent 70%);
+}
+
+@keyframes fadeSlide {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide {
+  animation: fadeSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ─── Hero Animations ─────────────────────────────────────────────────── */
@@ -433,24 +459,24 @@
 
 /* ─── Leaflet Map Overrides ─────────────────────────────────────────────── */
 .leaflet-container {
-  @apply bg-gray-950;
+  @apply bg-mag-bg;
   font-family: inherit;
 }
 .leaflet-control-zoom {
   @apply !border-mag-border/50 !rounded-xl overflow-hidden !shadow-elevation-2;
 }
 .leaflet-control-zoom a {
-  @apply !bg-gray-900 !text-mag-text !w-10 !h-10 !leading-10 !text-lg;
-  @apply !border-mag-border/50 hover:!bg-gray-700 !transition-colors;
+  @apply !bg-mag-surface !text-mag-text !w-10 !h-10 !leading-10 !text-lg;
+  @apply !border-mag-border/50 hover:!bg-mag-surface-raised !transition-colors;
 }
 .leaflet-control-zoom a:first-child {
   @apply !border-b-white/10;
 }
 .leaflet-popup-content-wrapper {
-  @apply !bg-gray-900 !text-mag-text !rounded-xl !border !border-mag-border/50 !shadow-elevation-3;
+  @apply !bg-mag-surface !text-mag-text !rounded-xl !border !border-mag-border/50 !shadow-elevation-3;
 }
 .leaflet-popup-tip {
-  @apply !bg-gray-900;
+  @apply !bg-mag-surface;
 }
 .leaflet-popup-content {
   @apply !m-3 !text-sm;
@@ -532,17 +558,6 @@
   --mag-status-danger: #ff6b6b;
 }
 
-/* ─── Reduced Motion ───────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
 /* ─── Noise Overlay ────────────────────────────────────────────────────── */
 .noise-overlay::before {
   content: '';
@@ -570,7 +585,7 @@ input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
   -webkit-text-fill-color: #f9fafb;
-  -webkit-box-shadow: 0 0 0 1000px #111827 inset;
+  -webkit-box-shadow: 0 0 0 1000px #300a24 inset;
   transition: background-color 9999s ease-in-out 0s;
 }
 

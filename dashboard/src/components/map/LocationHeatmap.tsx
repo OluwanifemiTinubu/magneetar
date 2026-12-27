@@ -47,12 +47,13 @@ function getTimeFilterMs(filter: TimeFilter): number | null {
 }
 
 function getHeatColor(index: number, total: number): string {
-  // Gradient from blue (old) → green → yellow → red (recent)
+  // Brand ramp: dim wine (old) → bright wine (recent). Colour encodes time
+  // only; status colours are not used for data.
   const ratio = total > 1 ? index / (total - 1) : 0;
-  if (ratio < 0.25) return '#3b82f6'; // blue
-  if (ratio < 0.5) return '#22c55e'; // green
-  if (ratio < 0.75) return '#eab308'; // yellow
-  return '#ef4444'; // red
+  if (ratio < 0.25) return '#5A1C46';
+  if (ratio < 0.5) return '#8A2868';
+  if (ratio < 0.75) return '#A8327F';
+  return '#E47CC0';
 }
 
 function formatTimeAgo(timestamp: string): string {
@@ -201,7 +202,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
             onClick={() => setShowTrail(!showTrail)}
             className={cn(
               'p-1.5 rounded transition-colors',
-              showTrail ? 'bg-blue-600 text-white' : 'text-mag-text-muted hover:text-white',
+              showTrail ? 'bg-mag-primary text-white' : 'text-mag-text-muted hover:text-white',
             )}
             title="Show trail"
           >
@@ -243,9 +244,9 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
       <div className="absolute bottom-2 right-2 z-[1000] bg-mag-surface-raised/80 backdrop-blur rounded-lg p-2 text-xs">
         <div className="text-mag-text-muted mb-1">Timeline</div>
         <div className="flex items-center gap-1">
-          <div className="w-3 h-3 rounded-full bg-blue-500" />
+          <div className="w-3 h-3 rounded-full bg-mag-primary" />
           <span className="text-mag-text-muted">Oldest</span>
-          <div className="flex-1 h-1 bg-gradient-to-r from-blue-500 via-green-500 via-yellow-500 to-red-500 rounded mx-1" />
+          <div className="flex-1 h-1 bg-gradient-to-r from-[#5A1C46] via-[#8A2868] via-[#A8327F] to-[#E47CC0] rounded mx-1" />
           <span className="text-mag-text-muted">Newest</span>
           <div className="w-3 h-3 rounded-full bg-red-500" />
         </div>
@@ -256,7 +257,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
         center={center}
         zoom={13}
         className="h-64 w-full rounded-lg"
-        style={{ background: '#1a1a2e' }}
+        style={{ background: '#0B0409' }}
       >
         <TileLayer
           url={BASEMAP.url}
@@ -273,7 +274,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
           <Polyline
             positions={sortedLocations.map((loc) => [loc.lat, loc.lng])}
             pathOptions={{
-              color: '#3b82f6',
+              color: '#E47CC0',
               weight: 2,
               opacity: 0.6,
               dashArray: '5, 10',

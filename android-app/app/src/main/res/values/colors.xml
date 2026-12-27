@@ -29,8 +29,8 @@
     <color name="md_theme_onPrimaryContainer">#E47CC0</color>
 
     <!-- Secondary -->
-    <color name="md_theme_secondary">#94A3B8</color>
-    <color name="md_theme_onSecondary">#0B1120</color>
+    <color name="md_theme_secondary">#C4A3B8</color>
+    <color name="md_theme_onSecondary">#300A24</color>
 
     <!-- Error -->
     <color name="md_theme_error">#FF6B6B</color>
@@ -43,12 +43,12 @@
     <color name="alert_warningContainer">#1C1507</color>
 
     <!-- Outline -->
-    <color name="md_theme_outline">#1E293B</color>
-    <color name="md_theme_outlineVariant">#2D3A4F</color>
+    <color name="md_theme_outline">#5A1C46</color>
+    <color name="md_theme_outlineVariant">#7A2A60</color>
 
     <!-- Status (status colors are STATUS ONLY, never decoration) -->
     <color name="status_online">#10B981</color>
-    <color name="status_offline">#64748B</color>
+    <color name="status_offline">#B08FA5</color>
 
     <!-- Alert severity -->
     <color name="alert_critical">#FF6B6B</color>
@@ -70,12 +70,12 @@
 
     <!-- Security score ring -->
     <color name="score_protected">#10B981</color>
-    <color name="score_track">#1E293B</color>
+    <color name="score_track">#5A1C46</color>
 
     <!-- Bottom nav — active item carries the brand accent -->
     <color name="nav_active">#A8327F</color>
     <color name="nav_activeBright">#E47CC0</color>
-    <color name="nav_inactive">#475569</color>
+    <color name="nav_inactive">#B08FA5</color>
 
     <!-- Aliases for permission and general UI -->
     <color name="background">#300A24</color>

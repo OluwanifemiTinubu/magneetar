@@ -5,12 +5,12 @@ import { Heart, MapPin, Shield, GraduationCap } from 'lucide-react';
 export function OurStory() {
   return (
     <section className="relative py-28 sm:py-36 overflow-hidden bg-mag-bg">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-emerald-500/[0.02] rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-mag-primary/[0.08] rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative max-w-4xl mx-auto px-5 sm:px-8 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/5 mb-8">
-          <Heart size={12} className="text-emerald-400" />
-          <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-emerald-400">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-mag-border/60 bg-mag-surface mb-8">
+          <Heart size={12} className="text-mag-primary-bright" />
+          <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
             OUR STORY
           </span>
         </div>
@@ -42,8 +42,8 @@ export function OurStory() {
 
         <div className="mt-14 grid sm:grid-cols-3 gap-6 max-w-3xl mx-auto">
           <div className="flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-              <GraduationCap size={20} className="text-emerald-400" />
+            <div className="w-12 h-12 rounded-xl bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center mb-4">
+              <GraduationCap size={20} className="text-mag-primary-bright" />
             </div>
             <div className="text-white font-semibold text-sm">Built by students</div>
             <div className="text-[12px] text-mag-text-muted mt-1 leading-relaxed">
@@ -52,8 +52,8 @@ export function OurStory() {
           </div>
 
           <div className="flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-              <Shield size={20} className="text-emerald-400" />
+            <div className="w-12 h-12 rounded-xl bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center mb-4">
+              <Shield size={20} className="text-mag-primary-bright" />
             </div>
             <div className="text-white font-semibold text-sm">Built for real failure</div>
             <div className="text-[12px] text-mag-text-muted mt-1 leading-relaxed">
@@ -62,8 +62,8 @@ export function OurStory() {
           </div>
 
           <div className="flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
-              <Heart size={20} className="text-emerald-400" />
+            <div className="w-12 h-12 rounded-xl bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center mb-4">
+              <Heart size={20} className="text-mag-primary-bright" />
             </div>
             <div className="text-white font-semibold text-sm">Free, forever</div>
             <div className="text-[12px] text-mag-text-muted mt-1 leading-relaxed">

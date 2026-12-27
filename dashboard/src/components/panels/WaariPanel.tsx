@@ -58,7 +58,10 @@ function HourActivityStrip({
         return (
           <div
             key={h}
-            className={cn('flex-1 rounded-sm', isActive ? 'bg-sky-400/70' : 'bg-sky-400/25')}
+            className={cn(
+              'flex-1 rounded-sm',
+              isActive ? 'bg-mag-primary-bright' : 'bg-mag-primary/25',
+            )}
             style={{ height: `${Math.max(8, Math.round((v / max) * 100))}%` }}
           />
         );
@@ -304,7 +307,7 @@ export function WaariPanel() {
                 <button
                   onClick={() => answerAsk(ask, 'legit_travel')}
                   disabled={answering === ask.alert_id}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-sky-500/15 text-sky-400 hover:bg-sky-500/25 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-mag-primary/[0.15] text-mag-primary-bright hover:bg-mag-primary/25 disabled:opacity-50 transition-colors"
                 >
                   <Check size={12} />
                   Traveling
@@ -325,10 +328,10 @@ export function WaariPanel() {
 
       {/* ═══ What Waari Has Learned — Stage B transparency ═══ */}
       {baseline && baseline.available && (
-        <div className="rounded-2xl border border-sky-500/15 bg-sky-500/5 p-4">
+        <div className="rounded-2xl border border-mag-primary/30 bg-mag-primary/[0.08] p-4">
           <div className="flex items-center gap-2 mb-1">
-            <Brain size={14} className="text-sky-400" />
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-sky-400">
+            <Brain size={14} className="text-mag-primary-bright" />
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright">
               What Waari has learned
             </span>
             <span className="text-[11px] font-mono text-mag-text-muted ml-auto">

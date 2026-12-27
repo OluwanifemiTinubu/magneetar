@@ -162,9 +162,9 @@ export function FloatingActions() {
           <div className="grid grid-cols-3 gap-2">
             {[
               { label: 'Burst', command: 'location_burst', color: 'text-emerald-400' },
-              { label: 'Photo', command: 'capture_photo', color: 'text-blue-400' },
-              { label: 'Audio', command: 'capture_audio', color: 'text-blue-400' },
-              { label: 'Front', command: 'capture_photo_front', color: 'text-blue-400' },
+              { label: 'Photo', command: 'capture_photo', color: 'text-mag-primary-bright' },
+              { label: 'Audio', command: 'capture_audio', color: 'text-mag-primary-bright' },
+              { label: 'Front', command: 'capture_photo_front', color: 'text-mag-primary-bright' },
               { label: 'Lost', command: 'lost_mode', color: 'text-red-400' },
               { label: 'Wipe', command: 'wipe', color: 'text-red-500' },
             ].map((item) => (

@@ -44,20 +44,20 @@ const AFRICA_POINTS = [
 export function Africa() {
   return (
     <section id="africa" className="relative py-28 sm:py-36 scroll-mt-20 overflow-hidden bg-mag-bg">
-      {/* Red accent glow at top */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[200px] bg-red-500/[0.02] rounded-full blur-[100px] pointer-events-none" />
+      {/* Wine glow at top */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[200px] bg-mag-primary/[0.08] rounded-full blur-[100px] pointer-events-none" />
 
       <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
         <div className="max-w-3xl mx-auto text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-red-500/20 bg-red-500/5 mb-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-mag-border/60 bg-mag-surface mb-5">
             <TrendingDown size={12} className="text-red-400" />
-            <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-red-400">
+            <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
               THE PROBLEM
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             Built for{' '}
-            <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-mag-primary-bright to-mag-text-dim bg-clip-text text-transparent">
               Africa.
             </span>
           </h2>
@@ -72,12 +72,12 @@ export function Africa() {
           {AFRICA_STATS.map((stat) => (
             <div
               key={stat.label}
-              className="relative rounded-2xl bg-gradient-to-b from-mag-surface to-mag-bg border-mag-border p-7 text-center hover:border-red-500/15 transition-all duration-400 group"
+              className="relative rounded-2xl bg-gradient-to-b from-mag-surface to-mag-bg border-mag-border p-7 text-center hover:border-mag-primary/30 transition-all duration-300 group"
             >
-              {/* Red accent line at top */}
-              <div className="absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-red-500/30 to-transparent group-hover:via-red-500/50 transition-all duration-500" />
+              {/* Wine accent line at top */}
+              <div className="absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-mag-primary/30 to-transparent group-hover:via-mag-primary/60 transition-all duration-500" />
 
-              <div className="text-4xl sm:text-5xl font-extrabold font-mono tabular-nums text-mag-text group-hover:text-red-50 transition-colors duration-300">
+              <div className="text-4xl sm:text-5xl font-extrabold font-mono tabular-nums text-white transition-colors duration-300 sm:text-5xl">
                 {stat.value}
               </div>
               <div className="mt-3 text-mag-text-dim font-semibold text-sm leading-snug">
@@ -90,21 +90,18 @@ export function Africa() {
           ))}
         </div>
 
-        {/* Points — emerald accent cards */}
+        {/* Points — wine accent cards */}
         <div className="mt-14 grid md:grid-cols-3 gap-4 max-w-5xl mx-auto">
           {AFRICA_POINTS.map((point) => (
             <div
               key={point.title}
-              className="flex items-start gap-4 rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg p-6 hover:border-emerald-500/15 transition-all duration-400 group"
+              className="flex items-start gap-4 rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg p-6 hover:border-mag-primary/30 transition-all duration-300 group"
             >
-              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 group-hover:bg-emerald-500/15 transition-all">
-                <point.icon
-                  size={16}
-                  className="text-emerald-400 group-hover:text-emerald-400 transition-colors"
-                />
+              <div className="w-9 h-9 rounded-lg bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center shrink-0 group-hover:bg-mag-primary/[0.18] transition-all">
+                <point.icon size={16} className="text-mag-primary-bright transition-colors" />
               </div>
               <div>
-                <div className="text-mag-text font-semibold text-sm group-hover:text-emerald-50 transition-colors">
+                <div className="text-mag-text font-semibold text-sm group-hover:text-white transition-colors">
                   {point.title}
                 </div>
                 <div className="text-[12.5px] text-mag-text-muted leading-relaxed mt-1">

@@ -126,7 +126,7 @@ const COMMAND_GROUPS: {
     icon: Camera,
     commands: ['capture_photo_front', 'capture_photo', 'capture_audio'],
     color: 'blue',
-    gradient: 'from-blue-500/10 to-blue-500/[0.02]',
+    gradient: 'from-mag-primary/10 to-mag-primary/[0.02]',
   },
   {
     id: 'control',
@@ -287,7 +287,7 @@ export function CommandPanel() {
 
       {/* Offline SMS relay notice */}
       {smsRelayActive && (
-        <div className="flex items-start gap-2.5 px-3 py-3 rounded-xl bg-blue-500/[0.08] border border-blue-500/15 text-blue-400 animate-fade-in">
+        <div className="flex items-start gap-2.5 px-3 py-3 rounded-xl bg-mag-primary/[0.08] border border-mag-primary/20 text-mag-primary-bright animate-fade-in">
           <MessageSquareText size={14} className="shrink-0 mt-0.5" />
           <div className="text-[11px] font-mono leading-relaxed">
             <span className="font-bold">Offline — SMS mode</span>
@@ -308,13 +308,13 @@ export function CommandPanel() {
               const GroupIcon = group.icon;
               const borderColor: Record<string, string> = {
                 emerald: 'border-l-emerald-500/50',
-                blue: 'border-l-blue-500/50',
+                blue: 'border-l-mag-primary/50',
                 amber: 'border-l-amber-500/50',
                 red: 'border-l-red-500/50',
               };
               const iconBg: Record<string, string> = {
                 emerald: 'bg-emerald-500/10 text-emerald-400',
-                blue: 'bg-blue-500/10 text-blue-400',
+                blue: 'bg-mag-primary/10 text-mag-primary-bright',
                 amber: 'bg-amber-500/10 text-amber-400',
                 red: 'bg-red-500/10 text-red-400',
               };

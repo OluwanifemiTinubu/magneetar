@@ -11,7 +11,6 @@ import {
   Lock,
   Eye,
   FileText,
-  Users,
   BellRing,
 } from 'lucide-react';
 import { TiltCard } from '@/components/ui/TiltCard';
@@ -89,30 +88,34 @@ const FEATURES = [
   },
 ];
 
-function FeatureCard({ feature }: { feature: (typeof FEATURES)[0]; index: number }) {
+function FeatureCard({ feature }: { feature: (typeof FEATURES)[0] }) {
   return (
-    <TiltCard className="group rounded-2xl bg-gradient-to-b from-mag-surface to-mag-bg border-mag-border hover:border-emerald-500/20 transition-all duration-400">
-      <div className="relative p-6 overflow-hidden">
-        {/* Top accent line on hover */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-emerald-500/0 to-transparent group-hover:via-emerald-500/40 transition-all duration-500" />
+    <TiltCard className="group rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg transition-colors duration-300 hover:border-mag-primary/40">
+      <div className="relative overflow-hidden p-6">
+        {/* Top accent line on hover — wine, never a status colour */}
+        <div className="absolute left-0 right-0 top-0 h-px bg-gradient-to-r from-transparent via-mag-primary/0 to-transparent transition-all duration-500 group-hover:via-mag-primary/60" />
 
         <div
-          className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4 transition-all duration-300 ${
+          className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl border transition-colors duration-300 ${
             feature.accent
-              ? 'bg-emerald-500/10 border border-emerald-500/20'
-              : 'bg-mag-surface border-mag-border group-hover:bg-emerald-500/8 group-hover:border-emerald-500/15'
+              ? 'border-mag-primary/40 bg-mag-primary/[0.14]'
+              : 'border-mag-border bg-mag-surface group-hover:border-mag-primary/30 group-hover:bg-mag-primary/[0.08]'
           }`}
         >
           <feature.icon
             size={20}
-            className={`${feature.accent ? 'text-emerald-400' : 'text-mag-text-muted group-hover:text-emerald-400'} transition-colors duration-300`}
+            className={`${
+              feature.accent
+                ? 'text-mag-primary-bright'
+                : 'text-mag-text-muted group-hover:text-mag-primary-bright'
+            } transition-colors duration-300`}
           />
         </div>
 
-        <h3 className="text-mag-text font-bold text-[14px] tracking-tight group-hover:text-emerald-50 transition-colors duration-300">
+        <h3 className="text-sm font-bold tracking-tight text-mag-text transition-colors duration-300 group-hover:text-white">
           {feature.title}
         </h3>
-        <p className="mt-2 text-[13px] leading-relaxed text-mag-text-muted group-hover:text-mag-text-dim transition-colors duration-300">
+        <p className="mt-2 text-[13px] leading-relaxed text-mag-text-muted transition-colors duration-300 group-hover:text-mag-text-dim">
           {feature.description}
         </p>
       </div>
@@ -122,32 +125,36 @@ function FeatureCard({ feature }: { feature: (typeof FEATURES)[0]; index: number
 
 export function Features() {
   return (
-    <section
-      id="features"
-      className="relative py-28 sm:py-36 bg-gradient-to-b from-gray-950 via-[#060a10] to-gray-950 scroll-mt-20"
-    >
-      {/* Subtle grid dots */}
-      <div className="absolute inset-0 bg-grid-dark bg-[size:24px_24px] opacity-40 pointer-events-none" />
+    <section id="features" className="section-ink relative scroll-mt-20 py-28 sm:py-36">
+      {/* Fine white grid — quiet texture on black */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.35]"
+        style={{
+          backgroundImage:
+            'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+        }}
+      />
 
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="max-w-2xl mx-auto text-center mb-14">
-          <div className="badge-dark mb-5 mx-auto w-fit">
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mx-auto mb-14 max-w-2xl text-center">
+          <div className="badge-dark mx-auto mb-5 w-fit">
             <span>CAPABILITIES</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-mag-text">
+          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             Everything you need to{' '}
-            <span className="bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-mag-primary-bright to-mag-text-dim bg-clip-text text-transparent">
               protect your phone
             </span>
           </h2>
-          <p className="mt-4 text-mag-text-muted leading-relaxed max-w-lg mx-auto">
-            From the moment it's stolen to the moment you recover it — Magneetar has your back.
+          <p className="mx-auto mt-4 max-w-lg leading-relaxed text-mag-text-muted">
+            From the moment it&apos;s stolen to the moment you recover it — Magneetar has your back.
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {FEATURES.map((feature, index) => (
-            <FeatureCard key={feature.title} feature={feature} index={index} />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((feature) => (
+            <FeatureCard key={feature.title} feature={feature} />
           ))}
         </div>
       </div>

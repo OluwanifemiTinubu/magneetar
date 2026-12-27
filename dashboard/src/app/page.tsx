@@ -24,7 +24,7 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white overflow-x-hidden">
+    <div className="min-h-screen bg-mag-bg text-white overflow-x-hidden">
       <LandingNav authed={authed} />
       <main>
         {/* 1. Hero — what it is */}

@@ -98,11 +98,11 @@ export function OnboardingFlow({
   const isLast = currentStep === ONBOARDING_STEPS.length - 1;
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-gray-950 flex flex-col">
+    <div className="fixed inset-0 z-[9999] bg-mag-bg flex flex-col">
       {/* Close button */}
       <button
         onClick={onSkip}
-        className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-xl hover:bg-gray-800 transition-colors"
+        className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-xl hover:bg-mag-surface-raised transition-colors"
       >
         {' '}
         <X size={20} className="text-mag-text-muted" />
@@ -118,7 +118,7 @@ export function OnboardingFlow({
                 ? 'w-8 bg-emerald-500'
                 : i < currentStep
                   ? 'w-1.5 bg-emerald-500/50'
-                  : 'w-1.5 bg-gray-700'
+                  : 'w-1.5 bg-mag-border'
             }`}
           />
         ))}
@@ -160,7 +160,7 @@ export function OnboardingFlow({
               setCurrentStep(currentStep + 1);
             }
           }}
-          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-white text-gray-950 font-bold text-sm transition-all duration-200 hover:bg-gray-100 active:scale-[0.98]"
+          className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-mag-primary text-white font-bold text-sm transition-all duration-200 hover:bg-mag-primary-dim active:scale-[0.98]"
         >
           {isLast ? (
             <>

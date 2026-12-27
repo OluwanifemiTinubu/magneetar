@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="#0D1117"
+    android:background="@color/md_theme_background"
     android:padding="16dp">
 
     <!-- Device selector -->
@@ -11,7 +11,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="SELECT DEVICE"
-        android:textColor="#8B949E"
+        android:textColor="@color/md_theme_secondary"
         android:textSize="11sp"
         android:letterSpacing="0.15"
         android:fontFamily="sans-serif-medium"
@@ -23,14 +23,14 @@
         android:layout_height="48dp"
         android:background="@drawable/input_background"
         android:layout_marginBottom="20dp"
-        android:popupBackground="#161B22" />
+        android:popupBackground="@color/md_theme_surface" />
 
     <!-- Quick Actions Header -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="QUICK ACTIONS"
-        android:textColor="#8B949E"
+        android:textColor="@color/md_theme_secondary"
         android:textSize="11sp"
         android:letterSpacing="0.15"
         android:fontFamily="sans-serif-medium"
@@ -76,7 +76,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Ring"
-                    android:textColor="#F0F6FC"
+                    android:textColor="@color/md_theme_onSurface"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium" />
@@ -85,7 +85,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Max volume alarm"
-                    android:textColor="#8B949E"
+                    android:textColor="@color/md_theme_secondary"
                     android:textSize="10sp"
                     android:fontFamily="sans-serif"
                     android:layout_marginTop="2dp" />
@@ -117,7 +117,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Lock"
-                    android:textColor="#F0F6FC"
+                    android:textColor="@color/md_theme_onSurface"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium" />
@@ -126,7 +126,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Lock screen"
-                    android:textColor="#8B949E"
+                    android:textColor="@color/md_theme_secondary"
                     android:textSize="10sp"
                     android:fontFamily="sans-serif"
                     android:layout_marginTop="2dp" />
@@ -157,7 +157,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Locate"
-                    android:textColor="#F0F6FC"
+                    android:textColor="@color/md_theme_onSurface"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium" />
@@ -166,7 +166,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Force GPS fix"
-                    android:textColor="#8B949E"
+                    android:textColor="@color/md_theme_secondary"
                     android:textSize="10sp"
                     android:fontFamily="sans-serif"
                     android:layout_marginTop="2dp" />
@@ -205,7 +205,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Capture"
-                    android:textColor="#F0F6FC"
+                    android:textColor="@color/md_theme_onSurface"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium" />
@@ -214,7 +214,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Photo + audio"
-                    android:textColor="#8B949E"
+                    android:textColor="@color/md_theme_secondary"
                     android:textSize="10sp"
                     android:fontFamily="sans-serif"
                     android:layout_marginTop="2dp" />
@@ -245,7 +245,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Wipe"
-                    android:textColor="#F85149"
+                    android:textColor="@color/md_theme_error"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium" />
@@ -254,7 +254,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Erase all data"
-                    android:textColor="#8B949E"
+                    android:textColor="@color/md_theme_secondary"
                     android:textSize="10sp"
                     android:fontFamily="sans-serif"
                     android:layout_marginTop="2dp" />

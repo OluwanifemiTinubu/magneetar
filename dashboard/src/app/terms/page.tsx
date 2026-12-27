@@ -127,7 +127,7 @@ export default function TermsPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden">
+    <div className="min-h-screen bg-mag-bg text-mag-text overflow-x-hidden">
       {/* Ambient background */}
 
       <LandingNav authed={authed} />
@@ -145,7 +145,7 @@ export default function TermsPage() {
         {/* Header */}
         <header className="mt-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border-mag-border/50 bg-mag-surface mb-5">
-            <ScrollText size={12} className="text-gray-900" />
+            <ScrollText size={12} className="text-mag-text" />
             <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
               TERMS OF SERVICE
             </span>
@@ -169,7 +169,7 @@ export default function TermsPage() {
             <span className="px-3 py-1.5 rounded-lg border-mag-border/50 bg-mag-surface text-[11px] font-mono text-mag-text-muted">
               VERSION 1.0
             </span>
-            <span className="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-mono font-bold text-emerald-700 flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-lg border border-mag-primary/30 bg-mag-primary/[0.12] text-[11px] font-mono font-bold text-mag-primary-bright flex items-center gap-1.5">
               <CheckCircle2 size={12} />
               NO-COVERT-SURVEILLANCE COMMITMENT
             </span>
@@ -181,15 +181,15 @@ export default function TermsPage() {
           {SECTIONS.map((section, i) => (
             <section
               key={section.title}
-              className="rounded-2xl border border-gray-200 bg-white p-7 sm:p-8 transition-all duration-300 hover:border-gray-300 hover:shadow-lg"
+              className="rounded-2xl border border-mag-border bg-mag-bg p-7 sm:p-8 transition-all duration-300 hover:border-mag-border-light hover:shadow-lg"
               style={{ animationDelay: `${i * 0.04}s` }}
             >
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 shrink-0 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center">
-                  <section.icon size={18} className="text-gray-900" />
+                <div className="w-10 h-10 shrink-0 rounded-xl border border-mag-border bg-mag-surface flex items-center justify-center">
+                  <section.icon size={18} className="text-mag-text" />
                 </div>
                 <div className="flex-1">
-                  <h2 className="text-lg font-display font-bold tracking-tight text-gray-900">
+                  <h2 className="text-lg font-display font-bold tracking-tight text-mag-text">
                     {section.title}
                   </h2>
                   <ul className="mt-4 space-y-3">
@@ -199,7 +199,7 @@ export default function TermsPage() {
                         className="flex gap-3 text-[13.5px] leading-relaxed text-mag-text-muted"
                       >
                         <span
-                          className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-gray-300 to-gray-500"
+                          className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-mag-border to-mag-primary-bright"
                           aria-hidden="true"
                         />
                         <span>{point}</span>
@@ -213,7 +213,7 @@ export default function TermsPage() {
         </div>
 
         {/* Contact block */}
-        <div className="mt-12 rounded-2xl border border-gray-200 bg-gradient-to-br from-gray-50 to-white p-8 text-center">
+        <div className="mt-12 rounded-2xl border border-mag-border bg-gradient-to-br from-mag-surface to-mag-bg p-8 text-center">
           <Mail size={20} className="mx-auto text-[#FFFFFF]" />
           <h2 className="mt-3 text-xl font-display font-bold tracking-tight">
             Questions about these terms?
@@ -222,7 +222,7 @@ export default function TermsPage() {
             Email{' '}
             <a
               href="mailto:legal@magneetar.me"
-              className="text-gray-900 hover:text-[#22D3EE] font-semibold transition-colors"
+              className="text-mag-text hover:text-mag-primary-bright font-semibold transition-colors"
             >
               legal@magneetar.me
             </a>{' '}

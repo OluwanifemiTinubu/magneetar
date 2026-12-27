@@ -1,7 +1,7 @@
 # Android Design System
 
 ## Tokens
-- Background #300A24, surface #431334, divider #6A3A5B.
+- Background #300A24, surface #431334, divider #5A1C46.
 - Text #FFFFFF, secondary #D9C7D3.
 - Button #A8327F, link/icon #E47CC0.
 - Status: ok #10B981, warn #F59E0B, error #FF6B6B.

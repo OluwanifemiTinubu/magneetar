@@ -321,8 +321,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   };
 
   const stepupInputClass =
-    'w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-[11px] font-mono text-gray-900 ' +
-    'placeholder:text-gray-700 focus:outline-none focus:border-gray-400 focus:ring-1 focus:ring-gray-200 transition-all';
+    'w-full px-3 py-2 bg-mag-bg border border-mag-border rounded-lg text-[11px] font-mono text-mag-text ' +
+    'placeholder:text-mag-text-muted focus:outline-none focus:border-mag-border-light focus:ring-1 focus:ring-mag-primary-bright/40 transition-all';
 
   // Rendered through a portal into document.body. The modal used to live
   // inside the <header>, whose backdrop-blur (backdrop-filter) establishes a
@@ -339,19 +339,19 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
       {/* Backdrop — light overlay, not dark */}
       <div className="absolute inset-0 bg-black/20 backdrop-blur-sm" onClick={onClose} />
 
-      <div className="relative bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col animate-fade-in">
+      <div className="relative bg-mag-surface rounded-2xl border border-mag-border shadow-2xl w-full max-w-md max-h-[85vh] flex flex-col animate-fade-in">
         {/* Header — fixed at top */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-mag-border shrink-0">
           <div>
-            <h2 className="text-base font-bold text-gray-900 tracking-wide">SETTINGS</h2>
-            <div className="text-[11px] font-mono text-gray-700 uppercase tracking-[0.2em] font-bold mt-0.5">
+            <h2 className="text-base font-bold text-mag-text tracking-wide">SETTINGS</h2>
+            <div className="text-[11px] font-mono text-mag-text-muted uppercase tracking-[0.2em] font-bold mt-0.5">
               Account &amp; security
             </div>
           </div>
           <button
             onClick={onClose}
             aria-label="Close settings"
-            className="w-8 h-8 rounded-lg border border-gray-200 text-gray-700 hover:text-gray-900 hover:border-gray-300 flex items-center justify-center transition-all"
+            className="w-8 h-8 rounded-lg border border-mag-border text-mag-text-muted hover:text-mag-text hover:border-mag-border-light flex items-center justify-center transition-all"
           >
             <X size={14} />
           </button>
@@ -360,81 +360,83 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto px-6 pb-6 space-y-6">
           {/* Account */}
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-2">
-            <div className="text-[11px] font-mono text-gray-700 uppercase tracking-wider font-bold mb-1">
+          <div className="bg-mag-bg border border-mag-border rounded-xl p-4 space-y-2">
+            <div className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider font-bold mb-1">
               Account
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-mono text-gray-700 font-bold">Auth Mode</span>
-              <span className="text-[11px] font-mono text-gray-900 font-bold">
+              <span className="text-[11px] font-mono text-mag-text-muted font-bold">Auth Mode</span>
+              <span className="text-[11px] font-mono text-mag-text font-bold">
                 {authMode === 'user' ? 'USER ACCOUNT' : 'API KEY'}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-mono text-gray-700 font-bold">Server</span>
-              <span className="text-[11px] font-mono text-gray-900 font-bold truncate max-w-[220px]">
+              <span className="text-[11px] font-mono text-mag-text-muted font-bold">Server</span>
+              <span className="text-[11px] font-mono text-mag-text font-bold truncate max-w-[220px]">
                 {serverUrl}
               </span>
             </div>
-            <div className="text-[11px] font-mono text-gray-700 leading-relaxed pt-2 border-t border-gray-200">
+            <div className="text-[11px] font-mono text-mag-text-muted leading-relaxed pt-2 border-t border-mag-border">
               Alert recipients (push, email, and SMS where the device allows it) are set per device
               under Location → Alert Settings. WhatsApp alerting is under development.
             </div>
           </div>
 
           {/* Access (no plans — Magneetar is free and open source) */}
-          <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-            <div className="text-[11px] font-mono text-gray-700 uppercase tracking-wider font-bold mb-2">
+          <div className="bg-mag-bg border border-mag-border rounded-xl p-4">
+            <div className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider font-bold mb-2">
               Access
             </div>
             {authMode === 'user' && profile ? (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono text-gray-700 font-bold">Licence</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 border border-gray-200 text-[11px] font-mono font-bold text-gray-900 uppercase tracking-wider">
+                  <span className="text-[11px] font-mono text-mag-text-muted font-bold">
+                    Licence
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-mag-surface-raised border border-mag-border text-[11px] font-mono font-bold text-mag-text uppercase tracking-wider">
                     <Shield size={12} />
                     {profile.tier === 'admin' ? 'ADMIN' : 'COMMUNITY'}
                   </span>
                 </div>
                 <div>
                   <div className="flex items-center justify-between text-[11px] font-mono">
-                    <span className="text-gray-700 font-bold">Devices</span>
+                    <span className="text-mag-text-muted font-bold">Devices</span>
                     <span
-                      className={atLimit ? 'text-amber-600 font-bold' : 'text-gray-900 font-bold'}
+                      className={atLimit ? 'text-amber-400 font-bold' : 'text-mag-text font-bold'}
                     >
                       {profile.device_count} /{' '}
                       {profile.max_devices >= 999 ? '∞' : profile.max_devices}
                     </span>
                   </div>
-                  <div className="mt-1.5 h-1 rounded-full bg-gray-200 overflow-hidden">
+                  <div className="mt-1.5 h-1 rounded-full bg-mag-border/50 overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
-                        atLimit ? 'bg-amber-500' : 'bg-gray-900'
+                        atLimit ? 'bg-amber-500' : 'bg-mag-primary'
                       }`}
                       style={{ width: `${usagePct}%` }}
                     />
                   </div>
                 </div>
                 {atLimit ? (
-                  <div className="text-[11px] font-mono text-amber-600 leading-relaxed">
+                  <div className="text-[11px] font-mono text-amber-400 leading-relaxed">
                     Device limit reached — archive a device you no longer use to free a slot.
                     Self-hosted deployments can raise the limit with{' '}
                     <code className="font-mono">MT_MAX_DEVICES</code>.
                   </div>
                 ) : (
-                  <div className="text-[11px] font-mono text-gray-700 leading-relaxed">
+                  <div className="text-[11px] font-mono text-mag-text-muted leading-relaxed">
                     Magneetar is free and open source — there is no plan to upgrade to.
                   </div>
                 )}
               </div>
             ) : authMode === 'user' && profileUnavailable ? (
-              <div className="text-[11px] font-mono text-gray-700">
+              <div className="text-[11px] font-mono text-mag-text-muted">
                 Plan info unavailable — check your connection.
               </div>
             ) : (
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono text-gray-700 font-bold">Access</span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-100 border border-gray-200 text-[11px] font-mono font-bold text-gray-900 uppercase tracking-wider">
+                <span className="text-[11px] font-mono text-mag-text-muted font-bold">Access</span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-mag-surface-raised border border-mag-border text-[11px] font-mono font-bold text-mag-text uppercase tracking-wider">
                   <Shield size={12} />
                   ADMIN · UNLIMITED
                 </span>
@@ -444,20 +446,20 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
           {/* Security (user accounts only — API-key admins have no account row) */}
           {authMode === 'user' && (
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono text-gray-700 uppercase tracking-wider font-bold">
+            <div className="bg-mag-bg border border-mag-border rounded-xl p-4 space-y-3">
+              <div className="flex items-center gap-1.5 text-[11px] font-mono text-mag-text-muted uppercase tracking-wider font-bold">
                 <ShieldCheck size={12} />
                 Security
               </div>
 
               {securityMsg && (
-                <div className="text-[11px] font-mono text-gray-700 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 leading-relaxed">
+                <div className="text-[11px] font-mono text-mag-text-muted bg-mag-surface-raised border border-mag-border rounded-lg px-3 py-2 leading-relaxed">
                   {securityMsg}
                 </div>
               )}
               {securityError && (
                 <div
-                  className="text-[11px] font-mono text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 leading-relaxed"
+                  className="text-[11px] font-mono text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
                   role="alert"
                 >
                   {securityError}
@@ -465,19 +467,19 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               )}
 
               {/* Change password (P1.3) */}
-              <div className="rounded-lg border border-gray-200 p-3 space-y-2">
-                <div className="flex items-center gap-2 text-[11px] font-mono text-gray-900 font-bold">
-                  <KeyRound size={12} className="text-gray-700" />
+              <div className="rounded-lg border border-mag-border p-3 space-y-2">
+                <div className="flex items-center gap-2 text-[11px] font-mono text-mag-text font-bold">
+                  <KeyRound size={12} className="text-mag-text-muted" />
                   Password
                 </div>
                 {pwMsg && (
-                  <div className="text-[11px] font-mono text-gray-700 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 leading-relaxed">
+                  <div className="text-[11px] font-mono text-mag-text-muted bg-mag-surface-raised border border-mag-border rounded-lg px-3 py-2 leading-relaxed">
                     {pwMsg}
                   </div>
                 )}
                 {pwError && (
                   <div
-                    className="text-[11px] font-mono text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 leading-relaxed"
+                    className="text-[11px] font-mono text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
                     role="alert"
                   >
                     {pwError}
@@ -512,28 +514,28 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 <button
                   onClick={changePassword}
                   disabled={pwBusy}
-                  className="w-full py-2 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
+                  className="w-full py-2 rounded-lg bg-mag-primary hover:bg-mag-primary-dim disabled:opacity-50 text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
                 >
                   {pwBusy ? 'CHANGING...' : 'Change Password'}
                 </button>
               </div>
 
               {/* Email verification */}
-              <div className="rounded-lg border border-gray-200 p-3 space-y-2">
+              <div className="rounded-lg border border-mag-border p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-gray-900 font-bold">
-                    <Mail size={12} className="text-gray-700" />
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-mag-text font-bold">
+                    <Mail size={12} className="text-mag-text-muted" />
                     Email verified
                   </div>
                   {profile?.email_verified ? (
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-mono font-bold text-emerald-600 uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
                       VERIFIED
                     </span>
                   ) : (
                     <button
                       onClick={resendVerification}
                       disabled={securityBusy}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 text-[11px] font-mono font-bold text-gray-900 hover:bg-gray-100 hover:border-gray-300 transition-all disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-mag-border text-[11px] font-mono font-bold text-mag-text hover:bg-mag-surface-raised hover:border-mag-border-light transition-all disabled:opacity-50"
                     >
                       <RefreshCw size={12} />
                       {securityBusy ? 'SENDING...' : 'RESEND EMAIL'}
@@ -541,7 +543,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   )}
                 </div>
                 {!profile?.email_verified && (
-                  <div className="text-[11px] font-mono text-gray-700 leading-relaxed">
+                  <div className="text-[11px] font-mono text-mag-text-muted leading-relaxed">
                     Verifying your email unlocks account recovery — a reset link can only be sent to
                     a verified address.
                   </div>
@@ -549,21 +551,21 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               </div>
 
               {/* Two-factor authentication */}
-              <div className="rounded-lg border border-gray-200 p-3 space-y-2">
+              <div className="rounded-lg border border-mag-border p-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-gray-900 font-bold">
-                    <Smartphone size={12} className="text-gray-700" />
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-mag-text font-bold">
+                    <Smartphone size={12} className="text-mag-text-muted" />
                     Two-factor auth
                   </div>
                   {profile?.totp_enabled ? (
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-mono font-bold text-emerald-600 uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
                       ENABLED
                     </span>
                   ) : (
                     <button
                       onClick={startTwoFactorSetup}
                       disabled={securityBusy}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 text-[11px] font-mono font-bold text-gray-900 hover:bg-gray-100 hover:border-gray-300 transition-all disabled:opacity-50"
+                      className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-mag-border text-[11px] font-mono font-bold text-mag-text hover:bg-mag-surface-raised hover:border-mag-border-light transition-all disabled:opacity-50"
                     >
                       <ShieldCheck size={12} />
                       {securityBusy ? 'STARTING...' : 'ENABLE'}
@@ -573,7 +575,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
                 {twoFaStep === 'setup' && (
                   <div className="space-y-3 animate-fade-in">
-                    <div className="text-[11px] font-mono text-gray-700 leading-relaxed">
+                    <div className="text-[11px] font-mono text-mag-text-muted leading-relaxed">
                       Scan the QR code with Google Authenticator (or any TOTP app), then confirm
                       with your password + a fresh code.
                     </div>
@@ -583,12 +585,12 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         <img
                           src={qrDataUri}
                           alt="TOTP setup QR code"
-                          className="w-28 h-28 rounded-lg border border-gray-200 bg-white p-1"
+                          className="w-28 h-28 rounded-lg border border-mag-border bg-mag-surface p-1"
                         />
                       )}
-                      <div className="text-[11px] font-mono text-gray-700 leading-relaxed">
+                      <div className="text-[11px] font-mono text-mag-text-muted leading-relaxed">
                         Can&apos;t scan? Manual secret:
-                        <div className="mt-1 font-mono text-[11px] text-gray-900 font-bold break-all select-all">
+                        <div className="mt-1 font-mono text-[11px] text-mag-text font-bold break-all select-all">
                           {totpSecret}
                         </div>
                       </div>
@@ -613,7 +615,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       <button
                         onClick={confirmTwoFactorEnable}
                         disabled={securityBusy}
-                        className="flex-1 py-2 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
+                        className="flex-1 py-2 rounded-lg bg-mag-primary hover:bg-mag-primary-dim disabled:opacity-50 text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
                       >
                         {securityBusy ? 'CONFIRMING...' : 'Confirm & Enable'}
                       </button>
@@ -624,7 +626,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                           setQrDataUri('');
                           setSecurityError('');
                         }}
-                        className="px-3 py-2 rounded-lg border border-gray-200 text-gray-700 hover:text-gray-900 text-[11px] font-mono font-bold transition-all"
+                        className="px-3 py-2 rounded-lg border border-mag-border text-mag-text-muted hover:text-mag-text text-[11px] font-mono font-bold transition-all"
                       >
                         Cancel
                       </button>
@@ -634,7 +636,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
                 {profile?.totp_enabled && (
                   <div className="space-y-2 animate-fade-in">
-                    <div className="text-[11px] font-mono text-gray-700 leading-relaxed">
+                    <div className="text-[11px] font-mono text-mag-text-muted leading-relaxed">
                       Sign-in now requires a code from your authenticator app. Disabling requires
                       your account password.
                     </div>
@@ -650,7 +652,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       <button
                         onClick={disableTwoFactor}
                         disabled={securityBusy}
-                        className="px-4 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 text-[11px] font-mono font-bold uppercase tracking-wider transition-all whitespace-nowrap"
+                        className="px-4 py-2 rounded-lg border border-red-500/25 text-red-400 hover:bg-red-500/10 hover:border-red-500/40 text-[11px] font-mono font-bold uppercase tracking-wider transition-all whitespace-nowrap"
                       >
                         {securityBusy ? 'DISABLING...' : 'Disable'}
                       </button>
@@ -663,9 +665,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
           {/* Developer API keys (user accounts only — for third-party integrations) */}
           {authMode === 'user' && (
-            <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+            <div className="bg-mag-bg border border-mag-border rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-[11px] font-mono text-gray-700 uppercase tracking-wider font-bold">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono text-mag-text-muted uppercase tracking-wider font-bold">
                   <KeyRound size={12} />
                   Developer API Keys
                 </div>
@@ -677,27 +679,27 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     setKeyMsg('');
                     if (!apiKeys.length && !apiKeysLoading) loadApiKeys();
                   }}
-                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 text-[11px] font-mono font-bold text-gray-900 hover:bg-gray-100 hover:border-gray-300 transition-all"
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-mag-border text-[11px] font-mono font-bold text-mag-text hover:bg-mag-surface-raised hover:border-mag-border-light transition-all"
                 >
                   <Plus size={12} />
                   {apiKeys.length ? 'MANAGE' : 'CREATE KEY'}
                 </button>
               </div>
 
-              <div className="text-[11px] font-mono text-gray-700 leading-relaxed">
+              <div className="text-[11px] font-mono text-mag-text-muted leading-relaxed">
                 Scoped keys for external integrations (scripts, resellers, custom dashboards). Keys
                 can never exceed your account&apos;s own access — a viewer-shared device stays
                 read-only through a key too.
               </div>
 
               {keyMsg && (
-                <div className="text-[11px] font-mono text-gray-700 bg-gray-100 border border-gray-200 rounded-lg px-3 py-2 leading-relaxed">
+                <div className="text-[11px] font-mono text-mag-text-muted bg-mag-surface-raised border border-mag-border rounded-lg px-3 py-2 leading-relaxed">
                   {keyMsg}
                 </div>
               )}
               {keyError && (
                 <div
-                  className="text-[11px] font-mono text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 leading-relaxed"
+                  className="text-[11px] font-mono text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
                   role="alert"
                 >
                   {keyError}
@@ -705,28 +707,28 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               )}
 
               {showCreateKey && (
-                <div className="space-y-3 animate-fade-in rounded-lg border border-gray-200 p-3">
+                <div className="space-y-3 animate-fade-in rounded-lg border border-mag-border p-3">
                   {/* Full key — shown exactly once */}
                   {createdKey && (
-                    <div className="space-y-2 bg-white border border-gray-200 rounded-lg p-3">
+                    <div className="space-y-2 bg-mag-surface border border-mag-border rounded-lg p-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-mono text-gray-700 font-bold uppercase tracking-wider">
+                        <span className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
                           New key — copy it now, it won&apos;t be shown again
                         </span>
                         <button
                           onClick={copyFullKey}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-300 text-[11px] font-mono font-bold text-gray-900 hover:bg-gray-100 transition-all"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-mag-border-light text-[11px] font-mono font-bold text-mag-text hover:bg-mag-surface-raised transition-all"
                         >
                           {copiedKey ? <Check size={12} /> : <Copy size={12} />}
                           {copiedKey ? 'COPIED' : 'COPY'}
                         </button>
                       </div>
-                      <div className="text-[11px] font-mono text-gray-900 font-bold break-all select-all leading-relaxed">
+                      <div className="text-[11px] font-mono text-mag-text font-bold break-all select-all leading-relaxed">
                         {createdKey.key}
                       </div>
-                      <div className="text-[11px] font-mono text-gray-700">
-                        Prefix <span className="text-gray-700">{createdKey.key_prefix}…</span> ·
-                        {createdKey.key_type === 'readonly' ? ' read-only · ' : ' live · '}
+                      <div className="text-[11px] font-mono text-mag-text-muted">
+                        Prefix <span className="text-mag-text-muted">{createdKey.key_prefix}…</span>{' '}
+                        ·{createdKey.key_type === 'readonly' ? ' read-only · ' : ' live · '}
                         scopes {createdKey.scopes.join(', ')}
                       </div>
                     </div>
@@ -747,15 +749,15 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         onClick={() => setKeyType(t)}
                         className={`flex-1 py-1.5 rounded-md border text-[11px] font-mono font-bold uppercase tracking-wider transition-all ${
                           newKeyType === t
-                            ? 'border-gray-900 bg-gray-900 text-white'
-                            : 'border-gray-200 text-gray-700 hover:text-gray-700'
+                            ? 'border-mag-primary bg-mag-primary text-white'
+                            : 'border-mag-border text-mag-text-muted hover:text-mag-text-dim'
                         }`}
                       >
                         {t === 'readonly' ? 'Read-only' : 'Live'}
                       </button>
                     ))}
                   </div>
-                  <div className="text-[11px] font-mono text-gray-700 -mt-1">
+                  <div className="text-[11px] font-mono text-mag-text-muted -mt-1">
                     {newKeyType === 'readonly'
                       ? 'Read-only keys can never issue wipe/lock commands — enforced by the server even if leaked.'
                       : 'Live keys may carry write scopes (issue commands).'}
@@ -769,8 +771,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                           key={s.value}
                           className={`flex items-center gap-2 text-[11px] font-mono transition-colors ${
                             writeLocked
-                              ? 'cursor-not-allowed text-gray-700'
-                              : 'cursor-pointer text-gray-700 hover:text-gray-900'
+                              ? 'cursor-not-allowed text-mag-text-muted'
+                              : 'cursor-pointer text-mag-text-muted hover:text-mag-text'
                           }`}
                         >
                           <input
@@ -798,7 +800,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   <button
                     onClick={createApiKey}
                     disabled={keyBusy}
-                    className="w-full py-2 rounded-lg bg-gray-900 hover:bg-gray-800 disabled:opacity-50 text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
+                    className="w-full py-2 rounded-lg bg-mag-primary hover:bg-mag-primary-dim disabled:opacity-50 text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
                   >
                     {keyBusy ? 'CREATING...' : 'Create Key'}
                   </button>
@@ -806,7 +808,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               )}
 
               {apiKeysLoading && (
-                <div className="text-[11px] font-mono text-gray-700 animate-pulse">
+                <div className="text-[11px] font-mono text-mag-text-muted animate-pulse">
                   Loading keys…
                 </div>
               )}
@@ -814,28 +816,30 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               {apiKeys.length > 0 && (
                 <div className="space-y-2">
                   {apiKeys.map((k) => (
-                    <div key={k.id} className="rounded-lg border border-gray-200 p-3 space-y-1.5">
+                    <div key={k.id} className="rounded-lg border border-mag-border p-3 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="text-[11px] font-mono text-gray-900 font-bold truncate">
+                        <div className="text-[11px] font-mono text-mag-text font-bold truncate">
                           {k.name}
                         </div>
-                        <div className="text-[11px] font-mono text-gray-700">{k.key_prefix}…</div>
+                        <div className="text-[11px] font-mono text-mag-text-muted">
+                          {k.key_prefix}…
+                        </div>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span
                           className={`px-1.5 py-0.5 rounded text-[11px] font-mono font-bold uppercase tracking-wider ${
                             k.key_type === 'readonly'
-                              ? 'bg-gray-100 text-gray-700 border border-gray-200'
-                              : 'bg-gray-100 text-gray-700 border border-gray-200'
+                              ? 'bg-mag-surface-raised text-mag-text-muted border border-mag-border'
+                              : 'bg-mag-surface-raised text-mag-text-muted border border-mag-border'
                           }`}
                         >
                           {k.key_type === 'readonly' ? 'read-only' : 'live'}
                         </span>
-                        <span className="text-[11px] font-mono text-gray-700">
+                        <span className="text-[11px] font-mono text-mag-text-muted">
                           {k.request_count} req
                         </span>
                       </div>
-                      <div className="text-[11px] font-mono text-gray-700 break-all">
+                      <div className="text-[11px] font-mono text-mag-text-muted break-all">
                         {k.scopes.join(' · ')}
                         {k.expires_at &&
                           ` · expires ${new Date(k.expires_at).toLocaleDateString()}`}
@@ -846,7 +850,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         <button
                           onClick={() => rotateApiKey(k.id)}
                           disabled={keyBusy}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-gray-200 text-[11px] font-mono font-bold text-gray-700 hover:text-gray-900 hover:border-gray-300 transition-all disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-mag-border text-[11px] font-mono font-bold text-mag-text-muted hover:text-mag-text hover:border-mag-border-light transition-all disabled:opacity-50"
                         >
                           <RotateCcw size={12} />
                           Rotate
@@ -854,7 +858,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         <button
                           onClick={() => revokeApiKey(k.id)}
                           disabled={keyBusy}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-red-200 text-[11px] font-mono font-bold text-red-600 hover:bg-red-50 transition-all disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-red-500/25 text-[11px] font-mono font-bold text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-50"
                         >
                           <Ban size={12} />
                           Revoke
@@ -868,8 +872,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
           )}
 
           {/* Danger Zone */}
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-red-600 uppercase tracking-wider font-bold mb-2">
+          <div className="bg-red-500/10 border border-red-500/25 rounded-xl p-4">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-red-400 uppercase tracking-wider font-bold mb-2">
               <ShieldAlert size={12} />
               Danger Zone
             </div>
@@ -879,18 +883,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   setConfirmDelete(true);
                   setError('');
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-red-300 text-red-600 hover:bg-red-100 hover:border-red-400 text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-red-500/40 text-red-400 hover:bg-red-500/15 hover:border-red-500/40 text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
               >
                 <Trash2 size={14} />
                 Delete Account Permanently
               </button>
             ) : (
               <div className="space-y-2.5">
-                <div className="text-[11px] font-mono text-red-600 leading-relaxed">
+                <div className="text-[11px] font-mono text-red-400 leading-relaxed">
                   Permanently delete this account and ALL linked devices? Every location, media
                   file, evidence case, alert and recovery request is erased. This cannot be undone.
                 </div>
-                {error && <div className="text-[11px] font-mono text-red-600">{error}</div>}
+                {error && <div className="text-[11px] font-mono text-red-400">{error}</div>}
                 <div className="flex gap-2">
                   <button
                     onClick={handleDelete}
@@ -903,7 +907,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   <button
                     onClick={() => setConfirmDelete(false)}
                     disabled={deleting}
-                    className="px-4 py-2 rounded-lg border border-gray-200 text-gray-700 hover:text-gray-900 hover:bg-gray-50 text-[11px] font-bold transition-all"
+                    className="px-4 py-2 rounded-lg border border-mag-border text-mag-text-muted hover:text-mag-text hover:bg-mag-surface-raised text-[11px] font-bold transition-all"
                   >
                     Cancel
                   </button>

@@ -17,6 +17,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ProductPreview } from '@/components/landing/ProductPreview';
 
 const PERKS = [
   'Track unlimited smart devices under one email',
@@ -149,39 +150,22 @@ export default function SignupPage() {
             {' '}
             {PERKS.map((perk) => (
               <div key={perk} className="flex items-start gap-3.5">
-                <div className="w-6 h-6 rounded-full border-emerald-500/20 bg-emerald-500/10 flex items-center justify-center shrink-0 mt-0.5">
-                  <Check size={12} className="text-emerald-400" />
+                <div className="w-6 h-6 rounded-full border border-mag-primary/30 bg-mag-primary/[0.12] flex items-center justify-center shrink-0 mt-0.5">
+                  <Check size={12} className="text-mag-primary-bright" />
                 </div>
                 <span className="text-mag-text-dim text-[13.5px] leading-relaxed">{perk}</span>
               </div>
             ))}
           </div>
-          {/* Real product capture */}
+          {/* Interface preview — drawn from the live design tokens */}
           <figure
             className="relative mt-6 w-full max-w-[420px] animate-fade-slide"
             style={{ animationDelay: '0.2s' }}
           >
-            <div className="overflow-hidden rounded-xl border border-mag-border/50 bg-mag-landing shadow-elevation-4">
-              <div className="flex items-center gap-2 px-3 py-2 bg-mag-landing-chrome border-b border-mag-border/50">
-                <div className="flex gap-1.5" aria-hidden="true">
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                </div>
-                <span className="mx-auto px-3 py-0.5 rounded-md bg-mag-surface text-[11px] font-mono text-mag-text-dim">
-                  magneetar.me/dashboard
-                </span>
-                <div className="w-10" aria-hidden="true" />
-              </div>
-              <img
-                src="/screenshots/command-center.webp"
-                alt="Magneetar command center showing a device on a dark live map"
-                width={1440}
-                height={810}
-                loading="lazy"
-                className="block w-full h-auto"
-              />
-            </div>
+            <ProductPreview variant="command" />
+            <figcaption className="mt-3 text-center text-[11px] font-mono text-mag-text-muted">
+              Interface preview · white, wine, black
+            </figcaption>
           </figure>
         </div>
 
@@ -208,8 +192,8 @@ export default function SignupPage() {
             <div className="mb-8">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border-mag-border/50 bg-mag-surface mb-4">
                 <span className="relative flex w-1.5 h-1.5">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-                  <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-emerald-500" />
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-mag-primary-bright opacity-60 animate-ping" />
+                  <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-mag-primary-bright" />
                 </span>
                 <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
                   FREE · NO CARD REQUIRED
@@ -391,7 +375,7 @@ export default function SignupPage() {
               Already have an account?{' '}
               <Link
                 href="/login"
-                className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+                className="text-mag-primary-bright hover:text-mag-text font-semibold transition-colors"
               >
                 Sign in
               </Link>

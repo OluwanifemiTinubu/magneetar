@@ -1,512 +1,109 @@
-# Magneetar Dashboard Component Library
+# Magneetar Dashboard — UI Library
 
-A comprehensive UI component library for the Magneetar anti-tracking dashboard. Built with React, TypeScript, and Tailwind CSS.
+The dashboard UI for the Magneetar anti-theft product. Dark only, one brand
+accent, and status colours used only for status.
 
-## Overview
+## Source of truth
 
-This component library provides reusable UI components designed specifically for the Magneetar dashboard. The components follow a consistent design system with support for dark/light themes, responsive layouts, and accessibility.
+`src/lib/tokens.ts` holds the colour values. `tailwind.config.ts` mirrors them as
+`mag.*`, and `src/app/globals.css` holds the `:root` variables and the panel
+primitives. Change a colour in all three, or the platforms drift.
 
-## Design Principles
+| Token | Value | Use |
+|---|---|---|
+| `mag.bg` | `#300A24` | Page background (deep wine) |
+| `mag.surface` | `#3A0E2C` | Cards and panels |
+| `mag.surface-raised` | `#431334` | Hover and selected surfaces |
+| `mag.border` | `#5A1C46` | Hairlines and edges |
+| `mag.primary` | `#A8327F` | Primary buttons, active states, focus |
+| `mag.primary-bright` | `#E47CC0` | Links and small accents on dark |
+| `mag.text` | `#f9fafb` | Body and headings |
+| `mag.text-muted` | `#c4a3b8` | Secondary text (7.25:1 on surface) |
+| emerald / amber / red | `#10B981` / `#F59E0B` / `#FF6B6B` | Status only |
 
-### 1. Security-First Design
-Components that handle sensitive operations (commands, evidence) include confirmation dialogs and clear warnings.
+Rules:
 
-### 2. Real-time Updates
-Components are designed to work with WebSocket updates and live data streams.
+- Brand accent = primary actions, active navigation, focus rings, links.
+- Status colours are for real status (online, attention, threat), never decoration.
+- Every text tier clears WCAG AA on all three dark surfaces.
 
-### 3. Mobile-First Responsive
-All components work across desktop, tablet, and mobile viewports.
+## Primitives (`src/app/globals.css`)
 
-### 4. Accessibility (a11y)
-Components follow WCAG 2.1 guidelines with proper ARIA labels, keyboard navigation, and screen reader support.
+`mag-panel`, `mag-panel-elevated`, `mag-panel-header`, `mag-panel-label`,
+`mag-badge` (+ `-secure`, `-elevated`, `-danger`, `-muted`), `mag-stat`,
+`mag-stat-tile`, `mag-empty`, `mag-row`, `mag-field`, `mag-map-glass`,
+`mag-danger-block`, `mag-warning-block`, `mag-hairline`, `mag-focus`,
+`mag-eyebrow`, `btn-mag-primary`, `btn-mag-ghost`, `badge-dark`.
 
-## Design Tokens
+Use these before writing new surface, border or field classes.
 
-Design tokens are defined in `src/lib/tokens.ts` and provide consistent values across the application.
+## Components
 
-### Colors
+### `ui/Button`
 
-```typescript
-// Primary colors
-colors.primary.DEFAULT    // #3b82f6 (blue)
-colors.primary.foreground // #ffffff
+`variant`: `primary` | `secondary` | `danger` | `ghost` | `link`.
+`size`: `sm` | `md` | `lg`. Also `loading`, `icon`, `iconPosition`, `fullWidth`.
 
-// Status colors
-colors.success   // #22c55e (green)
-colors.warning   // #f59e0b (amber)
-colors.danger    // #ef4444 (red)
-colors.info      // #0ea5e9 (sky)
+### `ui/Card`
 
-// Background colors
-colors.background.DEFAULT    // #0a0a0a (dark)
-colors.background.card       // #1a1a2e
-colors.background.muted      // #27272a
-```
+Compound card: `Card`, `Card.Header`, `Card.Body`, `Card.Footer`.
+`variant`: `default` | `interactive` | `danger` | `success`.
 
-### Spacing
+### `ui/StatusIndicator`
 
-```typescript
-spacing.xs  // 4px
-spacing.sm  // 8px
-spacing.md  // 16px
-spacing.lg  // 24px
-spacing.xl  // 32px
-spacing.2xl // 48px
-```
+`isOnline`, `signal` (`strong` | `medium` | `weak` | `none`), optional
+`lastSeen`. Shows signal bars, a status dot and a label.
 
-### Typography
+### `ui/CommandButton`
 
-```typescript
-fontSize.xs   // 12px
-fontSize.sm   // 14px
-fontSize.base // 16px
-fontSize.lg   // 18px
-fontSize.xl   // 20px
-fontSize.2xl  // 24px
-fontSize.3xl  // 30px
-```
+`command`, `label`, `icon`, `tone` (`primary` | `accent` | `warning` | `danger`),
+`loading`, `disabled`, `onSend`. The caller owns confirmation.
 
-## Component Categories
+### `map/MapView`
 
-### UI Components (`components/ui/`)
+Reads its state from `useStore` and renders the Leaflet map, device marker,
+trail, accuracy circle and map overlays. Load it with `ssr: false`.
 
-#### Button
+### `panels/*`
 
-Versatile button component with multiple variants and states.
+`WaariPanel` (theft score), `EvidencePanel` (evidence locker),
+`GeofencePanel` (safe zones), `ErrorPanel`. All use `mag-panel` chrome.
 
-```tsx
-import { Button } from '@/components/ui/Button';
+### Other UI
 
-// Basic usage
-<Button>Click me</Button>
+`Tabs`, `Skeleton`, `BottomSheet`, `Toast`, `CoordDisplay`,
+`SkipNav`, `FocusIndicator`, `KeyboardShortcuts`, `MobileTabBar`,
+`PwaInstallPrompt`, plus the landing-only `AuroraBackground`, `Spotlight`,
+`MagneticButton`, `AnimatedCounter`.
 
-// Variants
-<Button variant="primary">Primary</Button>
-<Button variant="secondary">Secondary</Button>
-<Button variant="danger">Danger</Button>
-<Button variant="ghost">Ghost</Button>
-<Button variant="outline">Outline</Button>
+## State
 
-// Sizes
-<Button size="sm">Small</Button>
-<Button size="md">Medium</Button>
-<Button size="lg">Large</Button>
+`src/store/useStore.ts` (Zustand) is the single store: devices, selected device,
+locations, sidebar state and the active panel tab.
 
-// States
-<Button disabled>Disabled</Button>
-<Button loading>Loading...</Button>
-<Button fullWidth>Full Width</Button>
-```
+## Accessibility
 
-**Props:**
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `variant` | `'primary' \| 'secondary' \| 'danger' \| 'ghost' \| 'outline'` | `'primary'` | Visual style |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button size |
-| `disabled` | `boolean` | `false` | Disabled state |
-| `loading` | `boolean` | `false` | Loading spinner |
-| `fullWidth` | `boolean` | `false` | Full width |
-
----
-
-#### Card
-
-Container component for grouping related content.
-
-```tsx
-import { Card } from '@/components/ui/Card';
-
-// Basic card
-<Card>
-  <p>Content here</p>
-</Card>
-
-// Card with title
-<Card title="Device Status" subtitle="Last seen 5 min ago">
-  <p>Battery: 85%</p>
-</Card>
-
-// Variants
-<Card variant="default">Default</Card>
-<Card variant="elevated">Elevated</Card>
-<Card variant="outlined">Outlined</Card>
-<Card variant="interactive" hoverable>Interactive</Card>
-```
-
-**Props:**
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `title` | `string` | - | Card title |
-| `subtitle` | `string` | - | Card subtitle |
-| `variant` | `'default' \| 'elevated' \| 'outlined' \| 'interactive'` | `'default'` | Visual style |
-| `padding` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Internal padding |
-| `hoverable` | `boolean` | `false` | Hover effect |
-
----
-
-#### StatusIndicator
-
-Visual indicator for device/connection status.
-
-```tsx
-import { StatusIndicator } from '@/components/ui/StatusIndicator';
-
-// Statuses
-<StatusIndicator status="online" showLabel />
-<StatusIndicator status="offline" showLabel />
-<StatusIndicator status="stolen" showLabel pulse />
-<StatusIndicator status="warning" showLabel />
-
-// Sizes
-<StatusIndicator status="online" size="sm" />
-<StatusIndicator status="online" size="md" />
-<StatusIndicator status="online" size="lg" />
-```
+- Keyboard: Tab moves, Enter/Space activates, Escape closes overlays.
+- `mag-focus` gives every control a visible brand focus ring.
+- Motion is decorative: `prefers-reduced-motion` stops all animation.
+- Text contrast is tested in `src/__tests__/legibility.test.ts`.
 
-**Props:**
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `status` | `'online' \| 'offline' \| 'stolen' \| 'warning' \| 'unknown'` | - | Status to display |
-| `showLabel` | `boolean` | `false` | Show status text |
-| `pulse` | `boolean` | `false` | Pulse animation |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Indicator size |
-
----
-
-### Command Components (`components/commands/`)
-
-#### CommandButton
-
-Button for issuing anti-theft commands to devices.
-
-```tsx
-import { CommandButton } from '@/components/ui/CommandButton';
-
-// Lock device
-<CommandButton command="lock" deviceId="mt-1234" />
-
-// Sound alarm (with confirmation)
-<CommandButton
-  command="siren"
-  deviceId="mt-1234"
-  requiresConfirmation
-/>
-
-// Locate device
-<CommandButton command="locate" deviceId="mt-1234" />
-
-// Capture evidence
-<CommandButton command="capture_photo" deviceId="mt-1234" />
-<CommandButton command="capture_audio" deviceId="mt-1234" />
-
-// Factory reset (destructive - requires confirmation)
-<CommandButton
-  command="wipe"
-  deviceId="mt-1234"
-  requiresConfirmation
-/>
-```
-
-**Props:**
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `command` | `'lock' \| 'siren' \| 'locate' \| 'capture_photo' \| 'capture_audio' \| 'wipe'` | - | Command type |
-| `deviceId` | `string` | - | Target device ID |
-| `requiresConfirmation` | `boolean` | `false` | Show confirmation dialog |
-| `disabled` | `boolean` | `false` | Disabled state |
-| `loading` | `boolean` | `false` | Sending state |
-
----
-
-### Map Components (`components/map/`)
-
-#### MapView
-
-Interactive map showing device locations with real-time updates.
-
-```tsx
-import { MapView } from '@/components/map/MapView';
-
-// Basic usage
-<MapView devices={devices} />
-
-// With event handlers
-<MapView
-  devices={devices}
-  onDeviceClick={(deviceId) => navigate(`/devices/${deviceId}`)}
-  center={[6.5244, 3.3792]}  // Lagos, Nigeria
-  zoom={12}
-/>
-```
-
-#### LocationHeatmap
-
-Heatmap visualization of device location history.
-
-```tsx
-import { LocationHeatmap } from '@/components/map/LocationHeatmap';
-
-<LocationHeatmap
-  deviceId="mt-1234"
-  timeRange="7d"
-  showTrail
-  showHeatmap
-/>
-```
-
----
-
-### Panel Components (`components/panels/`)
-
-#### AnalyticsPanel
-
-Dashboard panel showing device analytics and metrics.
-
-```tsx
-import { AnalyticsPanel } from '@/components/panels/AnalyticsPanel';
-
-<AnalyticsPanel
-  deviceId="mt-1234"
-  timeRange="24h"
-/>
-```
-
-#### CoveragePanel
-
-Test coverage metrics display.
-
-```tsx
-import { CoveragePanel } from '@/components/panels/CoveragePanel';
-
-<CoveragePanel showDetails />
-```
-
----
-
-## State Management
-
-### Zustand Stores
-
-The dashboard uses Zustand for state management with dedicated stores:
-
-#### useDeviceStore
-
-```typescript
-import { useDeviceStore } from '@/store/useDeviceStore';
-
-// Get devices
-const devices = useDeviceStore(state => state.devices);
-
-// Add device
-useDeviceStore.getState().addDevice(newDevice);
-
-// Update device
-useDeviceStore.getState().updateDevice(deviceId, updates);
-
-// Remove device
-useDeviceStore.getState().removeDevice(deviceId);
-```
-
-#### useCommandStore
-
-```typescript
-import { useCommandStore } from '@/store/useCommandStore';
-
-// Get pending commands
-const commands = useCommandStore(state => state.pendingCommands);
-
-// Issue command
-useCommandStore.getState().issueCommand(deviceId, 'lock');
-
-// Acknowledge command
-useCommandStore.getState().acknowledgeCommand(commandId);
-```
-
----
-
-## Accessibility Guidelines
-
-### Keyboard Navigation
-
-All interactive components support keyboard navigation:
-
-- **Tab**: Move between interactive elements
-- **Enter/Space**: Activate buttons and links
-- **Escape**: Close modals and dialogs
-- **Arrow keys**: Navigate within components
-
-### ARIA Labels
-
-Components include proper ARIA labels:
-
-```tsx
-<Button aria-label="Lock device">Lock</Button>
-<StatusIndicator status="online" aria-label="Device is online" />
-<CommandButton command="lock" aria-describedby="lock-description" />
-```
-
-### Screen Reader Support
-
-Status changes are announced to screen readers:
-
-```tsx
-<div aria-live="polite">
-  {device.isOnline ? 'Device is online' : 'Device is offline'}
-</div>
-```
-
----
-
-## Theming
-
-### Dark Mode
-
-The dashboard defaults to dark mode. Light mode support is available via the DarkMode component:
-
-```tsx
-import { DarkMode } from '@/components/ui/DarkMode';
-
-<DarkMode />
-```
-
-### Custom Themes
-
-Extend the design tokens in `src/lib/tokens.ts`:
-
-```typescript
-export const tokens = {
-  colors: {
-    primary: {
-      DEFAULT: '#your-color',
-      foreground: '#your-foreground',
-    },
-  },
-};
-```
-
----
-
-## Performance Guidelines
-
-### Lazy Loading
-
-Use dynamic imports for heavy components:
-
-```tsx
-const MapView = dynamic(() => import('@/components/map/MapView'), {
-  loading: () => <Skeleton className="h-96" />,
-  ssr: false,
-});
-```
-
-### Memoization
-
-Memoize expensive computations:
-
-```tsx
-import { useMemo } from 'react';
-
-const filteredDevices = useMemo(() =>
-  devices.filter(d => d.isOnline),
-  [devices]
-);
-```
-
-### Virtual Scrolling
-
-For long lists, use virtual scrolling:
-
-```tsx
-import { useVirtualizer } from '@tanstack/react-virtual';
-
-// Virtualize device list
-const virtualizer = useVirtualizer({
-  count: devices.length,
-  getScrollElement: () => parentRef.current,
-  estimateSize: () => 80,
-});
-```
-
----
-
-## Testing
-
-### Unit Tests
-
-Run Jest tests:
+## Tests and Storybook
 
 ```bash
-npm test
-npm run test:watch
+npm test                 # unit tests (jest)
+npm run test:e2e         # Playwright
+npm run check:design-system
+npm run storybook        # http://localhost:6006
+npm run chromatic        # visual regression
 ```
 
-### E2E Tests
+`src/__tests__/mag-token-consistency.test.ts` fails the build when a component
+uses a hard-coded surface, border or text colour instead of a token.
 
-Run Playwright tests:
+## Adding a component
 
-```bash
-npm run test:e2e
-npm run test:e2e:ui  # Interactive mode
-```
-
-### Visual Regression
-
-Run Chromatic for visual testing:
-
-```bash
-npx chromatic --project-token=your-token
-```
-
----
-
-## Storybook
-
-Start Storybook for component development:
-
-```bash
-npm run storybook
-```
-
-View published Storybook:
-
-```bash
-npm run build-storybook
-```
-
----
-
-## Contributing
-
-### Adding a New Component
-
-1. Create component in `src/components/ui/` or appropriate category
-2. Add TypeScript props interface
-3. Create story file (`ComponentName.stories.tsx`)
-4. Add unit tests (`ComponentName.test.tsx`)
-5. Update this README
-
-### Component Checklist
-
-- [ ] TypeScript props interface
-- [ ] Default props
-- [ ] Accessibility (ARIA labels, keyboard nav)
-- [ ] Responsive design
-- [ ] Dark mode support
-- [ ] Storybook story
-- [ ] Unit tests
-- [ ] Documentation
-
----
-
-## Resources
-
-- [Storybook Documentation](https://storybook.js.org/docs)
-- [Tailwind CSS Documentation](https://tailwindcss.com/docs)
-- [React Aria Documentation](https://react-spectrum.adobe.com/react-aria/)
-- [Zustand Documentation](https://zustand-demo.pmnd.rs/)
-
----
-
-## License
-
-Proprietary - Magneetar © 2026
+1. Put it in `src/components/ui/` (or the closest folder).
+2. Use `mag.*` tokens or the `mag-*` primitives. No raw hex in JSX.
+3. Add a story and a unit test.
+4. Run `npm test` and `npx tsc --noEmit`.

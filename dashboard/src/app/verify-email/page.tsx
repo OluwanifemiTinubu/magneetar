@@ -69,7 +69,7 @@ function VerifyEmailForm() {
       <div className="absolute inset-0 landing-vignette pointer-events-none" />
       <div className="absolute inset-0 landing-grid opacity-20 pointer-events-none" />
       <div
-        className="absolute -top-40 left-1/3 w-[600px] h-[400px] rounded-full bg-emerald-500/[0.04] blur-[130px] animate-aurora pointer-events-none"
+        className="absolute -top-40 left-1/3 w-[600px] h-[400px] rounded-full bg-mag-primary/[0.10] blur-[130px] animate-aurora pointer-events-none"
         aria-hidden="true"
       />
 
@@ -116,7 +116,7 @@ function VerifyEmailForm() {
                 </p>
                 <a
                   href="/dashboard"
-                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors"
+                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text transition-colors"
                 >
                   Go to dashboard
                 </a>
@@ -138,7 +138,7 @@ function VerifyEmailForm() {
                 </p>
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors"
+                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text transition-colors"
                 >
                   <ArrowLeft size={14} />
                   Back to sign in
@@ -161,7 +161,7 @@ function VerifyEmailForm() {
                 </p>
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors"
+                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text transition-colors"
                 >
                   <ArrowLeft size={14} />
                   Back to sign in
@@ -183,7 +183,7 @@ function VerifyEmailForm() {
                 </p>
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300 transition-colors"
+                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text transition-colors"
                 >
                   <ArrowLeft size={14} />
                   Back to sign in

@@ -55,12 +55,12 @@ describe('Login Page', () => {
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
     // Integrity: no fabricated adoption claims (fake avatars, "1,200+"
-    // owners, invented star ratings) and no simulated device mockup — the
-    // visual is a real capture from the shipped dashboard.
+    // owners, invented star ratings). The visual is an interface preview
+    // drawn from the design tokens, not a fake live session.
     expect(screen.queryByText(/TRUSTED BY 1,200\+ DEVICE OWNERS/i)).not.toBeInTheDocument();
     expect(screen.queryByText('4.9')).not.toBeInTheDocument();
     expect(
-      screen.getByAltText(/Magneetar command center with theft detection/i),
+      screen.getByRole('img', { name: /Interface preview: Magneetar Theft Detection/i }),
     ).toBeInTheDocument();
     expect(screen.queryByText('DEMO')).not.toBeInTheDocument();
   });

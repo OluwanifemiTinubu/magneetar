@@ -13,18 +13,20 @@ const config: Config = {
     extend: {
       colors: {
         mag: {
-          // Dark-first palette — deep graphite rather than blue-black, so
-          // panels layer tonally instead of glowing out of a void.
+          // Dark-first palette — white, wine, black. Black is the field,
+          // wine is the surface, white is the text. The ratio is roughly
+          // 60 / 30 / 7, with the accent at 3% or less.
+          ink: '#0B0409',
+          'ink-raised': '#140711',
           bg: '#300A24',
           surface: '#3A0E2C',
           'surface-raised': '#431334',
           border: '#5A1C46',
           'border-light': '#7A2A60',
 
-          // Landing page — intentional nested-dark hierarchy for visual depth.
-          // These are deliberately lighter than mag.bg so landing cards pop
-          // against the page; they mirror the dashboard surface scale but sit
-          // between mag.bg and mag.surface for a lifted hero feel.
+          // Landing page — the same wine scale as the dashboard. One page
+          // background (mag.bg), one card surface (mag.landing), and one
+          // darker chrome (mag.landing-side). Black bands use mag.ink.
           landing: '#3A0E2C',
           'landing-chrome': '#2A0820',
           'landing-side': '#26071C',
@@ -50,12 +52,10 @@ const config: Config = {
           'warning-glow': 'rgba(245, 158, 11, 0.15)',
 
           // Text hierarchy — every tier clears WCAG AA (4.5:1) against mag.bg,
-          // mag.surface AND mag.surface-raised. The previous muted (#6b7280) and
-          // text-4 (#4b5563) failed on raised surfaces (3.04 and below), which
-          // made 9-10px mono labels genuinely unreadable. Measured 2026-09-20:
-          //   dim   #b6c0cd → 10.94 / 9.64 / 7.98
-          //   muted #94a3b8 →  7.85 / 6.92 / 5.72
-          //   text-4 #8b94a3 → 6.58 / 5.80 / 4.80
+          // mag.surface AND mag.surface-raised. Measured 2026-12-27:
+          //   dim    #e6cfe0 → 12.03 / 11.23 / 10.40
+          //   muted  #c4a3b8 →  7.77 /  7.25 /  6.72
+          //   text-4 #b08fa5 →  6.13 /  5.72 /  5.30
           text: '#f9fafb',
           'text-dim': '#e6cfe0',
           'text-muted': '#c4a3b8',

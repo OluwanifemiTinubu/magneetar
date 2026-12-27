@@ -100,7 +100,7 @@ export default function PrivacyPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden">
+    <div className="min-h-screen bg-mag-bg text-mag-text overflow-x-hidden">
       {/* Ambient background */}
       <div className="absolute inset-0 landing-vignette pointer-events-none" />
       <div className="absolute inset-0 landing-grid opacity-40 pointer-events-none" />
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
         aria-hidden="true"
       />
       <div
-        className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-[#06B6D4]/8 blur-[120px] animate-aurora pointer-events-none"
+        className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-mag-primary/[0.10] blur-[120px] animate-aurora pointer-events-none"
         style={{ animationDelay: '-6s' }}
         aria-hidden="true"
       />
@@ -128,8 +128,8 @@ export default function PrivacyPage() {
 
         {/* Header */}
         <header className="mt-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gray-200 bg-gray-50 mb-5">
-            <ShieldCheck size={12} className="text-gray-900" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-mag-border bg-mag-surface mb-5">
+            <ShieldCheck size={12} className="text-mag-text" />
             <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
               PRIVACY POLICY
             </span>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
             <span className="px-3 py-1.5 rounded-lg border-mag-border/50 bg-mag-surface text-[11px] font-mono text-mag-text-muted">
               VERSION 1.1
             </span>
-            <span className="px-3 py-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/[0.05] text-[11px] font-mono font-bold text-emerald-300 flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-lg border border-mag-primary/30 bg-mag-primary/[0.12] text-[11px] font-mono font-bold text-mag-primary-bright flex items-center gap-1.5">
               <CheckCircle2 size={12} />
               GDPR-ALIGNED CONTROLS
             </span>
@@ -164,15 +164,15 @@ export default function PrivacyPage() {
           {SECTIONS.map((section, i) => (
             <section
               key={section.title}
-              className="group rounded-2xl border border-gray-200 bg-white  p-7 sm:p-8 transition-all duration-300 hover:border-gray-300 hover:bg-gray-50"
+              className="group rounded-2xl border border-mag-border bg-mag-bg  p-7 sm:p-8 transition-all duration-300 hover:border-mag-border-light hover:bg-mag-surface-raised"
               style={{ animationDelay: `${i * 0.04}s` }}
             >
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 shrink-0 rounded-xl border border-gray-200 bg-gray-50 flex items-center justify-center">
-                  <section.icon size={18} className="text-gray-900" />
+                <div className="w-10 h-10 shrink-0 rounded-xl border border-mag-border bg-mag-surface flex items-center justify-center">
+                  <section.icon size={18} className="text-mag-text" />
                 </div>
                 <div className="flex-1">
-                  <h2 className="text-lg font-display font-bold tracking-tight text-gray-900">
+                  <h2 className="text-lg font-display font-bold tracking-tight text-mag-text">
                     {section.title}
                   </h2>
                   <ul className="mt-4 space-y-3">
@@ -182,7 +182,7 @@ export default function PrivacyPage() {
                         className="flex gap-3 text-[13.5px] leading-relaxed text-mag-text-muted"
                       >
                         <span
-                          className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-[#FFFFFF] to-[#06B6D4]"
+                          className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-mag-primary-bright to-mag-primary"
                           aria-hidden="true"
                         />
                         <span>{point}</span>
@@ -196,7 +196,7 @@ export default function PrivacyPage() {
         </div>
 
         {/* Contact block */}
-        <div className="mt-12 rounded-2xl border border-[#FFFFFF]/20 bg-gradient-to-br from-[#FFFFFF]/[0.06] to-[#06B6D4]/[0.04] p-8 text-center">
+        <div className="mt-12 rounded-2xl border border-mag-border/60 bg-gradient-to-br from-mag-primary/[0.10] to-transparent p-8 text-center">
           <Lock size={20} className="mx-auto text-[#FFFFFF]" />
           <h2 className="mt-3 text-xl font-display font-bold tracking-tight">
             Questions about your privacy?
@@ -205,7 +205,7 @@ export default function PrivacyPage() {
             Email our data protection contact at{' '}
             <a
               href="mailto:privacy@magneetar.me"
-              className="text-gray-900 hover:text-[#22D3EE] font-semibold transition-colors"
+              className="text-mag-text hover:text-mag-primary-bright font-semibold transition-colors"
             >
               privacy@magneetar.me
             </a>{' '}

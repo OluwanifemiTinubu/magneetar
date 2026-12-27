@@ -162,28 +162,6 @@ load-test-cloud-global: ## Run k6 Cloud with equal global distribution
 k6-login: ## Login to k6 Cloud
 	k6 cloud login
 
-# ─── Design Tokens ──────────────────────────────────────────────────────────
-
-tokens-sync: ## Sync Figma tokens to Tailwind config
-	cd dashboard && node scripts/sync-figma-tokens.js
-
-tokens-build: ## Build design tokens (CSS variables + Tailwind)
-	cd dashboard && node config/style-dictionary.js
-
-tokens-watch: ## Watch for token changes and rebuild
-	cd dashboard && nodemon --watch src/styles/tokens -e json --exec "npm run tokens:build"
-
-# ─── Figma Code Connect ──────────────────────────────────────────────────────
-
-figma-connect: ## Connect Figma components to React code
-	cd dashboard && npx @figma/code-connect
-
-figma-connect-dry: ## Preview Figma connections without updating
-	cd dashboard && npx @figma/code-connect --dry-run
-
-figma-connect-status: ## Show Figma connection status
-	cd dashboard && npx @figma/code-connect --status
-
 # ─── Storybook ──────────────────────────────────────────────────────────────
 
 storybook: ## Start Storybook dev server (port 6006)

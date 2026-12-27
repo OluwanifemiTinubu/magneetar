@@ -3,14 +3,16 @@
 import { ReactNode } from 'react';
 
 /**
- * AuroraBackground — flowing aurora gradient background.
- * Pure CSS animation, zero dependencies, zero bundle cost.
- * Inspired by Aceternity UI's Aurora Background but simplified for performance.
+ * AuroraBackground — a slow wine glow behind a section.
+ *
+ * Pure CSS, zero dependencies. The glow is always brand wine: emerald is a
+ * status colour and must never appear as decoration. Black stays behind the
+ * glow so wine reads as light, not as a second page background.
  */
 export function AuroraBackground({
   children,
   className = '',
-  colors = ['emerald', 'teal', 'cyan'],
+  colors = ['rgba(168, 50, 127, 0.20)', 'rgba(90, 28, 70, 0.26)', 'rgba(228, 124, 192, 0.10)'],
 }: {
   children: ReactNode;
   className?: string;
@@ -23,19 +25,19 @@ export function AuroraBackground({
         <div
           className="aurora-blob aurora-blob-1"
           style={{
-            background: `radial-gradient(ellipse at center, var(--aurora-color-1, rgba(16,185,129,0.15)) 0%, transparent 70%)`,
+            background: `radial-gradient(ellipse at center, ${colors[0]} 0%, transparent 70%)`,
           }}
         />
         <div
           className="aurora-blob aurora-blob-2"
           style={{
-            background: `radial-gradient(ellipse at center, var(--aurora-color-2, rgba(20,184,166,0.12)) 0%, transparent 70%)`,
+            background: `radial-gradient(ellipse at center, ${colors[1]} 0%, transparent 70%)`,
           }}
         />
         <div
           className="aurora-blob aurora-blob-3"
           style={{
-            background: `radial-gradient(ellipse at center, var(--aurora-color-3, rgba(6,182,212,0.10)) 0%, transparent 70%)`,
+            background: `radial-gradient(ellipse at center, ${colors[2]} 0%, transparent 70%)`,
           }}
         />
       </div>

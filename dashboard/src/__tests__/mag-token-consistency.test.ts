@@ -124,7 +124,7 @@ function collectSourceFiles(root: string): string[] {
  *
  * Every authored UI file in dashboard/src must use mag tokens
  * (bg-mag-*, border-mag-*, text-mag-*) or the globals.css primitives
- * (glass-card, mag-panel, mag-badge, btn-emerald, btn-ghost, badge-dark,
+ * (glass-card, mag-panel, mag-badge, btn-mag-primary, btn-mag-ghost, badge-dark,
  * section-dark, etc.) as its source of truth. There is no separate
  * "landing has its own chrome" exemption anymore — the landing family and
  * auth routes were unified onto the same token system this phase, so the

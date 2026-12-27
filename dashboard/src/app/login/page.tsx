@@ -16,6 +16,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ProductPreview } from '@/components/landing/ProductPreview';
 
 type LoginMode = 'account' | 'apikey';
 
@@ -202,31 +203,11 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Real product capture */}
+          {/* Interface preview — drawn from the live design tokens */}
           <figure className="relative my-10 animate-fade-slide" style={{ animationDelay: '0.15s' }}>
-            <div className="overflow-hidden rounded-xl border border-mag-border/50 bg-mag-landing shadow-elevation-4">
-              <div className="flex items-center gap-2 px-3 py-2 bg-mag-landing-chrome border-b border-mag-border/50">
-                <div className="flex gap-1.5" aria-hidden="true">
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-                </div>
-                <span className="mx-auto px-3 py-0.5 rounded-md bg-mag-surface text-[11px] font-mono text-mag-text-dim">
-                  magneetar.me/dashboard
-                </span>
-                <div className="w-10" aria-hidden="true" />
-              </div>
-              <img
-                src="/screenshots/theft-detection.webp"
-                alt="Magneetar command center with theft detection open beside a dark live map"
-                width={1440}
-                height={810}
-                loading="eager"
-                className="block w-full h-auto"
-              />
-            </div>
+            <ProductPreview variant="waari" />
             <figcaption className="mt-3 text-center text-[11px] font-mono text-mag-text-muted">
-              Real capture from the shipped dashboard — not a mockup
+              Interface preview · white, wine, black
             </figcaption>
           </figure>
         </div>
@@ -256,8 +237,8 @@ export default function LoginPage() {
             <div className="mb-8">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border-mag-border/50 bg-mag-surface mb-4">
                 <span className="relative flex w-1.5 h-1.5">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-                  <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-emerald-500" />
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-mag-primary-bright opacity-60 animate-ping" />
+                  <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-mag-primary-bright" />
                 </span>
                 <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
                   SECURE ACCESS
@@ -282,7 +263,7 @@ export default function LoginPage() {
                   <div className="animate-fade-in">
                     <div className="flex items-center gap-3 mb-2">
                       <div className="w-10 h-10 rounded-xl bg-mag-surface border-mag-border flex items-center justify-center">
-                        <ShieldCheck size={18} className="text-emerald-400" />
+                        <ShieldCheck size={18} className="text-mag-primary-bright" />
                       </div>
                       <div>
                         <h3 className="text-[15px] font-display font-extrabold tracking-tight text-mag-text">
@@ -543,7 +524,7 @@ export default function LoginPage() {
               New to Magneetar?{' '}
               <Link
                 href="/signup"
-                className="text-emerald-400 hover:text-emerald-300 font-semibold transition-colors"
+                className="text-mag-primary-bright hover:text-mag-text font-semibold transition-colors"
               >
                 Create an account
               </Link>

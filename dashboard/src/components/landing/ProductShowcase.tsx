@@ -2,186 +2,138 @@
 
 import { useState } from 'react';
 import { Shield, Camera, Lock, ChevronRight, Monitor } from 'lucide-react';
+import { ProductPreview, type PreviewVariant } from './ProductPreview';
 
 /**
- * ProductShowcase — shows what the real dashboard looks like.
+ * ProductShowcase — the four faces of the command center.
  *
- * These are REAL logged-in captures of the shipped dashboard
- * (design/stitch/captures → dashboard/public/screenshots), not mockups.
- * The chrome around them is honest: a plain window frame and a URL pill,
- * no fake video controls, no simulated "live" data.
+ * The pictures are drawn by ProductPreview from the same tokens as the
+ * shipped dashboard, so this section cannot show a stale palette again.
  */
 
-const SCREENSHOTS = [
+const SCREENSHOTS: Array<{
+  id: PreviewVariant;
+  label: string;
+  description: string;
+}> = [
   {
-    id: 'dashboard',
+    id: 'command',
     label: 'Command Center',
-    description: 'Full-screen dark map with the device sidebar, live status, and trail history',
-    src: '/screenshots/command-center.webp',
-    alt: 'Magneetar dashboard: full-screen dark map tracking a device, with the device sidebar open',
+    description: 'Black map, wine panels, one white pin — the live device, at a glance',
   },
   {
     id: 'waari',
     label: 'Theft Detection',
-    description: 'Automatic theft scoring across 8 signals',
-    src: '/screenshots/theft-detection.webp',
-    alt: 'Magneetar dashboard: Waari theft-detection panel scoring device signals',
+    description: 'A single threat score across SIM, movement and unlock signals',
   },
   {
     id: 'evidence',
     label: 'Evidence Capture',
-    description: 'One-click recovery dossier with a tamper-evident integrity chain',
-    src: '/screenshots/evidence-capture.webp',
-    alt: 'Magneetar dashboard: evidence locker showing a case ID, item counts, and integrity chain',
+    description: 'A case file with a tamper-evident integrity chain',
   },
   {
     id: 'commands',
     label: 'Remote Commands',
-    description: 'Lock, siren, wipe, lost mode — one click execution',
-    src: '/screenshots/remote-commands.webp',
-    alt: 'Magneetar dashboard: remote commands panel with lock, siren, and wipe actions',
+    description: 'Lock, siren and wipe — one click each',
   },
-] as const;
+];
 
-/* ── Honest window frame ─────────────────────────────────────────────── */
-
-function ScreenshotFrame({ src, alt }: { src: string; alt: string }) {
-  return (
-    <figure className="bg-mag-landing rounded-xl overflow-hidden border border-mag-border/50 shadow-elevation-4">
-      {/* Window chrome — deliberately plain, no fake controls */}
-      <div className="flex items-center gap-2 px-3 py-2 bg-mag-landing-chrome border-b border-mag-border/50">
-        <div className="flex gap-1.5" aria-hidden="true">
-          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-          <div className="w-2.5 h-2.5 rounded-full bg-mag-text-muted/40" />
-        </div>
-        <span className="mx-auto px-3 py-0.5 rounded-md bg-mag-surface text-[11px] font-mono text-mag-text-dim">
-          magneetar.me/dashboard
-        </span>
-        {/* Spacer to keep the URL pill centered */}
-        <div className="w-10" aria-hidden="true" />
-      </div>
-
-      {/* The real capture. Intrinsic 1440×810 — attrs reserve space, no CLS. */}
-      <img
-        src={src}
-        alt={alt}
-        width={1440}
-        height={810}
-        loading="lazy"
-        decoding="async"
-        className="block w-full h-auto"
-      />
-    </figure>
-  );
-}
-
-/* ── Section ─────────────────────────────────────────────────────────── */
+const TAB_ICONS = [Monitor, Shield, Camera, Lock];
 
 export function ProductShowcase() {
   const [activeTab, setActiveTab] = useState(0);
   const active = SCREENSHOTS[activeTab];
 
   return (
-    <section className="py-28 sm:py-36 bg-black relative overflow-hidden">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
+    <section className="relative overflow-hidden bg-mag-bg py-28 sm:py-36">
+      {/* One wine glow, no second background */}
+      <div className="pointer-events-none absolute left-1/2 top-0 h-[380px] w-[720px] -translate-x-1/2 rounded-full bg-mag-primary/[0.07] blur-[120px]" />
+
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         {/* Section header */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-mag-border/50 bg-mag-surface mb-5">
-            <Monitor size={12} className="text-emerald-400" />
-            <span className="text-xs font-mono font-bold tracking-[0.2em] text-mag-text-muted">
-              THE PRODUCT
+        <div className="mb-12 text-center">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-mag-border/50 bg-mag-surface px-3 py-1">
+            <Monitor size={12} className="text-mag-primary-bright" />
+            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-mag-text-muted">
+              The product
             </span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
+          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             What you actually get.
           </h2>
-          <p className="text-mag-text-muted text-base max-w-lg mx-auto">
-            No mockups. No concept art. This is the real Magneetar command center, captured from a
-            logged-in session.
+          <p className="mx-auto max-w-lg text-base text-mag-text-muted">
+            Four views of the command center. Every view is drawn from the same design tokens the
+            dashboard ships with — white, wine, black, one accent.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-5 gap-6 items-start">
-          {/* Screenshot — takes 3 columns */}
+        <div className="grid items-start gap-6 lg:grid-cols-5">
+          {/* Preview — takes 3 columns */}
           <div className="lg:col-span-3">
             <div className="transition-all duration-500">
-              <ScreenshotFrame src={active.src} alt={active.alt} />
-              <figcaption className="mt-3 text-xs font-mono text-mag-text-muted text-center">
-                Live capture from the shipped dashboard — not a rendering.
-              </figcaption>
+              <ProductPreview variant={active.id} />
+              <p className="mt-3 text-center font-mono text-[11px] text-mag-text-muted">
+                Interface preview · no live account data shown
+              </p>
             </div>
           </div>
 
           {/* Tab selector — takes 2 columns */}
-          <div className="lg:col-span-2 space-y-2">
-            {SCREENSHOTS.map((s, i) => (
-              <button
-                key={s.id}
-                onClick={() => setActiveTab(i)}
-                aria-pressed={i === activeTab}
-                className={
-                  'w-full text-left p-3.5 rounded-xl border transition-all duration-300 ' +
-                  (i === activeTab
-                    ? 'bg-mag-surface-raised border-emerald-500/20 shadow-glow-sm'
-                    : 'border-mag-border/25 hover:bg-mag-surface hover:border-mag-border/50')
-                }
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`w-9 h-9 rounded-lg flex items-center justify-center transition-all ${
-                      i === activeTab
-                        ? 'bg-emerald-500/10 border border-emerald-500/20'
-                        : 'bg-mag-surface border border-mag-border'
-                    }`}
-                  >
-                    {i === 0 ? (
-                      <Monitor
-                        size={16}
-                        className={i === activeTab ? 'text-emerald-400' : 'text-mag-text-muted'}
-                      />
-                    ) : i === 1 ? (
-                      <Shield
-                        size={16}
-                        className={i === activeTab ? 'text-emerald-400' : 'text-mag-text-muted'}
-                      />
-                    ) : i === 2 ? (
-                      <Camera
-                        size={16}
-                        className={i === activeTab ? 'text-emerald-400' : 'text-mag-text-muted'}
-                      />
-                    ) : (
-                      <Lock
-                        size={16}
-                        className={i === activeTab ? 'text-emerald-400' : 'text-mag-text-muted'}
-                      />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <span
-                      className={`text-sm font-bold transition-colors ${
-                        i === activeTab ? 'text-white' : 'text-mag-text-muted'
+          <div className="space-y-2 lg:col-span-2">
+            {SCREENSHOTS.map((s, i) => {
+              const Icon = TAB_ICONS[i];
+              const selected = i === activeTab;
+              return (
+                <button
+                  key={s.id}
+                  onClick={() => setActiveTab(i)}
+                  aria-pressed={selected}
+                  className={
+                    'w-full rounded-xl border p-3.5 text-left transition-all duration-300 ' +
+                    (selected
+                      ? 'border-mag-primary/40 bg-mag-surface-raised shadow-glow-sm'
+                      : 'border-mag-border/25 hover:border-mag-border/50 hover:bg-mag-surface')
+                  }
+                >
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${
+                        selected
+                          ? 'border-mag-primary/40 bg-mag-primary/[0.14]'
+                          : 'border-mag-border bg-mag-surface'
                       }`}
                     >
-                      {s.label}
-                    </span>
-                    {i === activeTab && (
-                      <p className="text-xs text-mag-text-muted mt-0.5 leading-relaxed">
-                        {s.description}
-                      </p>
+                      <Icon
+                        size={16}
+                        className={selected ? 'text-mag-primary-bright' : 'text-mag-text-muted'}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`text-sm font-bold transition-colors ${
+                          selected ? 'text-white' : 'text-mag-text-muted'
+                        }`}
+                      >
+                        {s.label}
+                      </span>
+                      {selected && (
+                        <p className="mt-0.5 text-xs leading-relaxed text-mag-text-muted">
+                          {s.description}
+                        </p>
+                      )}
+                    </div>
+                    {selected && (
+                      <ChevronRight size={14} className="shrink-0 text-mag-primary-bright" />
                     )}
                   </div>
-                  {i === activeTab && (
-                    <ChevronRight size={14} className="text-emerald-400 shrink-0" />
-                  )}
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
 
             {/* Trust badges */}
-            <div className="flex items-center gap-4 pt-4 border-t border-mag-border mt-3">
+            <div className="mt-3 flex items-center gap-4 border-t border-mag-border pt-4">
               {['Uninstall-resistant', 'Encrypted', 'Source-available'].map((label) => (
-                <span key={label} className="text-xs font-mono text-mag-text-muted">
+                <span key={label} className="font-mono text-xs text-mag-text-muted">
                   {label}
                 </span>
               ))}

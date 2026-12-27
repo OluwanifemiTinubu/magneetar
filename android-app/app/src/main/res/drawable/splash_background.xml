@@ -3,7 +3,7 @@
     <!-- Black background -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#000000" />
+            <solid android:color="@color/md_theme_background" />
         </shape>
     </item>
     <!-- Centred brand mark. Rendered from branding/magneetar-mark.svg by

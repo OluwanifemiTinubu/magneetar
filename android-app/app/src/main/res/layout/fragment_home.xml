@@ -79,7 +79,7 @@
                 android:background="@drawable/circle_avatar"
                 android:gravity="center"
                 android:text="ME"
-                android:textColor="#0B1120"
+                android:textColor="@color/md_theme_onPrimary"
                 android:textSize="12sp"
                 android:textStyle="bold"/>
         </LinearLayout>

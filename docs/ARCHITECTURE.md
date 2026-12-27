@@ -202,7 +202,7 @@ Superseded — keep for history, do not cite, do not update:
 Surviving set, target eight:
 `docs/ARCHITECTURE.md` (this) · `docs/SYSTEM_PLAN.md` ·
 `docs/adr/0006-play-submission-gated-on-real-world-validation.md` ·
-`docs/REAL_WORLD_VALIDATION_PLAN.md` · `docs/PRIVACY_POLICY.md` · `docs/DESIGN_TOKENS.md` ·
+`docs/REAL_WORLD_VALIDATION_PLAN.md` · `docs/PRIVACY_POLICY.md` · `docs/BRAND.md` ·
 `docs/DEVELOPER_SETUP.md` · `docs/runbook.md`
 
 ---

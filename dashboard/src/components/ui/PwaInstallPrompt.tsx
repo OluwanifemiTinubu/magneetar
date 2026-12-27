@@ -70,7 +70,7 @@ export function PwaInstallPrompt() {
 
   return (
     <div className="fixed bottom-4 left-4 right-4 z-50 sm:left-auto sm:right-4 sm:w-80 animate-slide-up">
-      <div className="bg-gray-900 border border-gray-700 rounded-2xl shadow-2xl p-4 flex items-start gap-3">
+      <div className="bg-mag-surface border border-mag-border rounded-2xl shadow-2xl p-4 flex items-start gap-3">
         {/* Icon */}
         <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shrink-0">
           <Download size={18} className="text-white" />

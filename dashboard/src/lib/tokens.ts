@@ -5,12 +5,16 @@
  * complement the black/white launcher icon and read "serious security
  * tool" on pure black surfaces.
  *
- * COLOR CONTRACT:
- *  - Brand accent (aubergine) = primary buttons, active nav/states,
- *    focus rings, links, armed states. The ONLY brand color.
+ * COLOR CONTRACT (2026-12-27):
+ *  - White  = headline text, key numbers, primary text. About 7% of pixels.
+ *  - Wine   = surfaces and brand weight. About 30% of pixels.
+ *  - Black  = page field, footer, inset wells, map. About 60% of pixels.
+ *  - Accent = aubergine magenta. About 3% of pixels: primary buttons,
+ *    active nav/states, focus rings, links, armed states. The ONE brand
+ *    color; never use it for body text (2.87:1 on the page background).
  *  - Status colors are STATUS ONLY and must never be repurposed as
  *    decoration: emerald = online/protected/success, amber = attention,
- *    red = threat/destructive.
+ *    red = threat/destructive. They are the only other hues on screen.
  *  - Consumers:
  *      web    → tailwind.config.ts `mag.primary` family (keep in sync)
  *               globals.css `:root { --mag-accent* }` (keep in sync)
@@ -41,14 +45,32 @@ export const STATUS = {
   danger: '#FF6B6B',
 } as const;
 
-/** Surfaces — wine scale shared by web dashboard and app. */
+/**
+ * Ink — the black end of the palette. Reserve it for the page field and
+ * inset wells; cards sit above it in wine. Never put ink and wine on the
+ * same layer without a border or a shadow between them.
+ */
+export const INK = {
+  /** Deepest field — hero base, footer, CTA band, map canvas. */
+  base: '#0B0409',
+  /** Raised black — window chrome, code blocks, inset wells. */
+  raised: '#140711',
+} as const;
+
+/** Surfaces — the wine scale shared by the web dashboard and the app. */
 export const SURFACE = {
   /** Page background (deep wine). */
   webBg: '#300A24',
   /** Android background. */
   androidBg: '#300A24',
+  /** Secondary surface, one step above the page. */
+  base: '#3A0E2C',
   /** Elevated card (wine). */
   raised: '#431334',
+  /** Border between surfaces. */
+  line: '#5A1C46',
+  /** Border on hover / focus. */
+  lineBright: '#7A2A60',
 } as const;
 
 /** Radii + spacing rhythm shared across platforms (dp == px at 1x). */

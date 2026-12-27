@@ -153,8 +153,8 @@ async function initIcons() {
           </circle>
           <defs>
             <linearGradient id="deviceGrad" x1="4" y1="2" x2="40" y2="48" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#111827"/>
-              <stop offset="100%" stop-color="#374151"/>
+              <stop offset="0%" stop-color="#26071C"/>
+              <stop offset="100%" stop-color="#5A1C46"/>
             </linearGradient>
           </defs>
         </svg>
@@ -167,14 +167,14 @@ async function initIcons() {
   userIcon = L.divIcon({
     className: '',
     html: `
-      <div style="position:relative;width:28px;height:28px;filter:drop-shadow(0 2px 6px rgba(6,182,212,0.4));">
+      <div style="position:relative;width:28px;height:28px;filter:drop-shadow(0 2px 6px rgba(228,124,192,0.4));">
         <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="14" cy="14" r="13" stroke="#06B6D4" stroke-width="2" fill="rgba(6,182,212,0.1)"/>
-          <circle cx="14" cy="14" r="5" fill="#06B6D4"/>
-          <line x1="14" y1="0" x2="14" y2="6" stroke="#06B6D4" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="14" y1="22" x2="14" y2="28" stroke="#06B6D4" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="0" y1="14" x2="6" y2="14" stroke="#06B6D4" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="22" y1="14" x2="28" y2="14" stroke="#06B6D4" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="14" cy="14" r="13" stroke="#E47CC0" stroke-width="2" fill="rgba(228,124,192,0.1)"/>
+          <circle cx="14" cy="14" r="5" fill="#E47CC0"/>
+          <line x1="14" y1="0" x2="14" y2="6" stroke="#E47CC0" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="14" y1="22" x2="14" y2="28" stroke="#E47CC0" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="0" y1="14" x2="6" y2="14" stroke="#E47CC0" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="22" y1="14" x2="28" y2="14" stroke="#E47CC0" stroke-width="1.5" stroke-linecap="round"/>
         </svg>
       </div>
     `,
@@ -815,8 +815,8 @@ export function MapView() {
               center={effectiveUserPos}
               radius={userAccuracy}
               pathOptions={{
-                color: '#06B6D4',
-                fillColor: '#06B6D4',
+                color: '#E47CC0',
+                fillColor: '#E47CC0',
                 fillOpacity: 0.08,
                 weight: 1,
               }}
@@ -864,7 +864,7 @@ export function MapView() {
             <Polyline
               positions={navigationRoute.geometry.map((p: [number, number]) => [p[0], p[1]])}
               pathOptions={{
-                color: '#3B82F6',
+                color: '#E47CC0',
                 weight: 4,
                 opacity: 0.8,
                 lineCap: 'round',
@@ -1065,7 +1065,7 @@ export function MapView() {
                 }}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all ${
                   showPathTracker
-                    ? 'bg-blue-500/15 text-blue-400 border border-blue-500/20'
+                    ? 'bg-mag-primary/15 text-mag-primary-bright border border-mag-primary/25'
                     : 'bg-mag-surface-raised backdrop-blur text-mag-text-muted border-mag-border hover:bg-mag-surface hover:text-mag-text-dim'
                 }`}
                 title={showPathTracker ? 'Close replay' : 'Replay trail'}

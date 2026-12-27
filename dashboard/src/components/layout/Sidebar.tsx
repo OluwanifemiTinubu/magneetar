@@ -580,7 +580,7 @@ export function Sidebar() {
                                     device.access_role === 'admin'
                                       ? 'border-emerald-500/25 text-emerald-400 bg-emerald-500/[0.08]'
                                       : device.access_role === 'viewer'
-                                        ? 'border-blue-500/25 text-blue-400 bg-blue-500/[0.08]'
+                                        ? 'border-mag-primary/30 text-mag-primary-bright bg-mag-primary/[0.08]'
                                         : 'border-mag-border text-mag-text-muted bg-mag-surface-raised',
                                   )}
                                   title={`Shared access — ${device.access_role} role`}
