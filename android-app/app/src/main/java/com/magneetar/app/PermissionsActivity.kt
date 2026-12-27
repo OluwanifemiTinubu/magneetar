@@ -156,10 +156,9 @@ class PermissionsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // When returning from Settings, re-check current step
-        if (steps.isNotEmpty() && currentStep < steps.size) {
-            if (steps[currentStep].isGranted()) {
-                onStepResult(true)
-            }
+        steps.removeAll { it.isGranted() }
+        if (currentStep < steps.size) {
+            showCurrentStep()
         }
     }
 
@@ -351,10 +350,9 @@ class PermissionsActivity : AppCompatActivity() {
     // ── UI ─────────────────────────────────────────────────────────────
 
     private fun showCurrentStep() {
-        // Skip already-granted steps
-        while (currentStep < steps.size && steps[currentStep].isGranted()) {
-            currentStep++
-        }
+        // Keep only outstanding steps so the counter ("Step X of Y")
+        // matches the steps the user still has to do.
+        steps.removeAll { it.isGranted() }
 
         if (currentStep >= steps.size) {
             // All done — check if critical permissions are missing
@@ -409,13 +407,13 @@ class PermissionsActivity : AppCompatActivity() {
                     .setMessage("This permission is important for device protection.\n\n" +
                         "Without it, ${getSkipImpact(step.title)}")
                     .setPositiveButton("Skip Anyway") { _, _ ->
-                        currentStep++
+                        steps.removeAt(currentStep)
                         showCurrentStep()
                     }
                     .setNegativeButton("Grant Permission", null)
                     .show()
             } else {
-                currentStep++
+                steps.removeAt(currentStep)
                 showCurrentStep()
             }
         }
@@ -464,11 +462,15 @@ class PermissionsActivity : AppCompatActivity() {
             tvStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
         }
 
-        // Auto-advance after brief feedback
+        // Auto-advance after brief feedback: the step that just
+        // resolved is removed from the list, so the next
+        // outstanding step is shown at the same index.
         tvStatus.postDelayed({
-            currentStep++
+            if (currentStep < steps.size) {
+                steps.removeAt(currentStep)
+            }
             showCurrentStep()
-        }, 1200)
+        }, 2500)
     }
 
     // ── Rationale Dialogs ──────────────────────────────────────────────

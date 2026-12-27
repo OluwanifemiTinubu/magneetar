@@ -51,14 +51,12 @@ object SessionManager {
         graceMs: Long = BACKGROUND_GRACE_MS,
     ): Boolean {
         if (locked) return true
-        // If the lock screen is currently up, it stored its own background_at
-        // and is about to clear it on unlock. During that short window the app
-        // must still ask again, so treat a present background_at as locked.
-        if (backgroundAt > 0L) return true
-        // Once the lock screen has cleared background_at (backgroundAt==0), a
-        // leave longer than the grace locks the unlocked app. A quick return
-        // inside the grace stays open.
-        return now - backgroundAt > graceMs
+        // A present background_at is a transient "lock screen is up"
+        // signal: only a leave longer than the grace keeps the lock.
+        if (backgroundAt > 0L && now - backgroundAt > graceMs) return true
+        // Once the lock screen has cleared background_at (backgroundAt==0),
+        // an unlocked app in the foreground stays open.
+        return false
     }
 
     /**
