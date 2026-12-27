@@ -183,7 +183,7 @@ function Sidebar() {
               <div className="flex items-center gap-1.5">
                 <Smartphone
                   size={12}
-                  className={device.active ? 'text-mag-primary-bright' : 'text-mag-text-muted'}
+                  className={`shrink-0 ${device.active ? 'text-mag-primary-bright' : 'text-mag-text-muted'}`}
                 />
                 <span className="truncate text-[11px] font-semibold text-mag-text">
                   {device.name}
@@ -199,7 +199,7 @@ function Sidebar() {
 
       <div className="mt-auto border-t border-mag-border/50 px-3 py-3">
         <div className="flex items-center gap-2 font-mono text-[11px] text-mag-text-muted">
-          <ShieldCheck size={12} className="text-emerald-400" />
+          <ShieldCheck size={12} className="shrink-0 text-emerald-400" />
           Protected
         </div>
       </div>
@@ -220,7 +220,7 @@ function Panel({ variant }: { variant: PreviewVariant }) {
             key={stat.label}
             className="flex items-center gap-2 rounded-lg border border-mag-border/50 bg-mag-ink/80 px-2.5 py-1.5 backdrop-blur-sm"
           >
-            <stat.icon size={12} className="text-mag-text-muted" />
+            <stat.icon size={12} className="shrink-0 text-mag-text-muted" />
             <div className="leading-tight">
               <div className="font-mono text-[11px] uppercase tracking-wider text-mag-text-muted">
                 {stat.label}
@@ -237,7 +237,7 @@ function Panel({ variant }: { variant: PreviewVariant }) {
     return (
       <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[54%] max-w-[220px] rounded-xl border border-mag-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
         <div className="flex items-center gap-2">
-          <Brain size={12} className="text-mag-primary-bright" />
+          <Brain size={12} className="shrink-0 text-mag-primary-bright" />
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-text-muted">
             Waari
           </span>
@@ -275,7 +275,7 @@ function Panel({ variant }: { variant: PreviewVariant }) {
     return (
       <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[56%] max-w-[230px] rounded-xl border border-mag-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
         <div className="flex items-center gap-2">
-          <Camera size={12} className="text-mag-primary-bright" />
+          <Camera size={12} className="shrink-0 text-mag-primary-bright" />
           <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-text-muted">
             Evidence
           </span>
@@ -289,7 +289,7 @@ function Panel({ variant }: { variant: PreviewVariant }) {
               key={i}
               className="flex aspect-[4/3] items-center justify-center rounded-md border border-mag-border/50 bg-mag-surface-raised"
             >
-              <Camera size={12} className="text-mag-text-muted" />
+              <Camera size={12} className="shrink-0 text-mag-text-muted" />
             </div>
           ))}
         </div>
@@ -308,22 +308,22 @@ function Panel({ variant }: { variant: PreviewVariant }) {
   return (
     <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[58%] max-w-[235px] rounded-xl border border-mag-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
       <div className="flex items-center gap-2">
-        <Lock size={12} className="text-mag-primary-bright" />
+        <Lock size={12} className="shrink-0 text-mag-primary-bright" />
         <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-text-muted">
           Commands
         </span>
       </div>
       <div className="mt-2.5 space-y-1.5">
         <div className="flex items-center gap-2 rounded-lg border border-mag-primary/35 bg-mag-primary/[0.14] px-2 py-1.5">
-          <Lock size={12} className="text-mag-primary-bright" />
+          <Lock size={12} className="shrink-0 text-mag-primary-bright" />
           <span className="font-mono text-[11px] font-bold text-mag-text">Lock screen</span>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-mag-border/50 bg-mag-surface/50 px-2 py-1.5">
-          <Volume2 size={12} className="text-mag-text-muted" />
+          <Volume2 size={12} className="shrink-0 text-mag-text-muted" />
           <span className="font-mono text-[11px] font-semibold text-mag-text-dim">Sound siren</span>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-red-500/25 bg-red-500/[0.08] px-2 py-1.5">
-          <Trash2 size={12} className="text-red-400" />
+          <Trash2 size={12} className="shrink-0 text-red-400" />
           <span className="font-mono text-[11px] font-semibold text-red-400">Wipe data</span>
         </div>
       </div>
@@ -384,7 +384,7 @@ export function ProductPreview({
 
           {/* Coordinates */}
           <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 hidden sm:flex items-center gap-1.5 rounded-md border border-mag-border/40 bg-mag-ink/80 px-2 py-1 font-mono text-[11px] text-mag-text-muted backdrop-blur-sm">
-            <MapPin size={12} className="text-mag-primary-bright" />
+            <MapPin size={12} className="shrink-0 text-mag-primary-bright" />
             6.5244° N, 3.3792° E
           </div>
         </div>
