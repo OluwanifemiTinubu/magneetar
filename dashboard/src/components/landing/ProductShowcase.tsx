@@ -68,7 +68,7 @@ export function ProductShowcase() {
             <div className="transition-all duration-500">
               <ProductPreview variant={active.id} />
               <p className="mt-3 text-center font-mono text-[11px] text-mag-text-muted">
-                Interface preview · no live account data shown
+                Interface preview · demo account data
               </p>
             </div>
           </div>

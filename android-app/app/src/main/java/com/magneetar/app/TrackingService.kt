@@ -6,6 +6,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import android.location.Location
 import android.location.LocationListener
@@ -348,7 +350,37 @@ class TrackingService : Service() {
         super.onCreate()
         connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
         createNotificationChannel()
-        startForeground(NOTIF_ID, buildNotification("Initializing..."))
+
+        // Android 14+ throws SecurityException when a location-type foreground
+        // service starts without the location grant. That killed the process
+        // and looped on every watchdog restart before the permission screens
+        // had run. When the grant is missing, come up as a data-sync service
+        // (commands and heartbeat keep working) and add location after the
+        // owner grants it. The type is always explicit: the manifest declares
+        // two types, and startForeground() without one asks for all of them.
+        val canUseLocation = PermissionHelper.hasLocation(this)
+        try {
+            if (canUseLocation) {
+                ServiceCompat.startForeground(
+                    this,
+                    NOTIF_ID,
+                    buildNotification("Initializing..."),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
+                )
+            } else {
+                ServiceCompat.startForeground(
+                    this,
+                    NOTIF_ID,
+                    buildNotification("Waiting for location permission"),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+                )
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("TrackingService", "startForeground failed: ${e.message}")
+            isRunning = false
+            stopSelf()
+            return
+        }
         isRunning = true
 
         // SCREEN_ON / SCREEN_OFF / USER_PRESENT are NEVER delivered to
@@ -390,7 +422,14 @@ class TrackingService : Service() {
         scope.launch {
             registerDevice()
             if (isRegistered) {
-                startLocationUpdates()
+                if (canUseLocation) {
+                    startLocationUpdates()
+                } else {
+                    android.util.Log.w(
+                        "TrackingService",
+                        "Running without location — commands only until the permission is granted",
+                    )
+                }
                 launch { commandLoop() }
                 launch { heartbeatLoop() }
             }

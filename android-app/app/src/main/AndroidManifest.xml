@@ -256,11 +256,15 @@
             android:theme="@style/AppTheme" />
 
         <!-- ─── Background Tracking Service ─────────────────────────────── -->
+        <!-- location|dataSync: location tracking needs the location grant, but
+             commands and heartbeat must work before the owner grants it (a
+             location-only service crashes on Android 14+ without the grant).
+             The service picks one type explicitly when it starts. -->
         <service
             android:name=".TrackingService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="location"
+            android:foregroundServiceType="location|dataSync"
             android:stopWithTask="false" />
 
         <!-- ─── Dual-Service Persistence Layer ──────────────────────────── -->

@@ -50,10 +50,14 @@ class MainActivity : AppCompatActivity() {
                 // protect the phone. A reinstall or "clear data" resets the
                 // runtime grants, and starting the dashboard without them
                 // left tracking dead with no prompt at all.
-                startServicesSafe()
                 val skippedPermissions = prefs.getBoolean("permission_skip_acknowledged", false)
                 val hasCore =
                     PermissionHelper.hasLocation(this) && PermissionHelper.hasNotifications(this)
+                // Start tracking only when the grants it needs are present. A
+                // location-type foreground service throws SecurityException on
+                // Android 14+ without the location grant, and that crash looped
+                // the app on a fresh install.
+                if (hasCore) startServicesSafe()
                 if (hasCore || skippedPermissions) {
                     // Cold start counts as a lock: the app asks for the
                     // fingerprint/PIN before it shows anything, like a bank

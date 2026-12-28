@@ -207,7 +207,7 @@ export default function LoginPage() {
           <figure className="relative my-10 animate-fade-slide" style={{ animationDelay: '0.15s' }}>
             <ProductPreview variant="waari" />
             <figcaption className="mt-3 text-center text-[11px] font-mono text-mag-text-muted">
-              Interface preview · no live account data shown
+              Interface preview · demo account data
             </figcaption>
           </figure>
         </div>

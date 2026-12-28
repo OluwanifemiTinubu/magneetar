@@ -90,7 +90,7 @@ def _handle_waari_reply(from_number: str, label: str):
                 WHERE a.device_id = ?
                   AND a.alert_type IN ({types})
                   AND datetime(a.sent_at) >= datetime(?)
-                GROUP BY substr(datetime(a.sent_at), 1, 16)
+                GROUP BY substr(CAST(a.sent_at AS TEXT), 1, 16)
                 ORDER BY sent_at DESC
                 LIMIT 1""",
             (device_id, *THEFT_CLASS_ALERT_TYPES, cutoff),

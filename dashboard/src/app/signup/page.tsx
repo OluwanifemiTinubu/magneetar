@@ -166,7 +166,7 @@ export default function SignupPage() {
           >
             <ProductPreview variant="command" />
             <figcaption className="mt-3 text-center text-[11px] font-mono text-mag-text-muted">
-              Interface preview · no live account data shown
+              Interface preview · demo account data
             </figcaption>
           </figure>
         </div>

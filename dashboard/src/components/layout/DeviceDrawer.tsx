@@ -20,6 +20,9 @@ export function DeviceDrawer() {
 
   const activeDevices = devices.filter((d) => !d.archived_at);
   const archivedDevices = devices.filter((d) => !!d.archived_at);
+  // "Active" means linked and not archived; it does not mean online. Show the
+  // online count next to it so the two numbers cannot be confused.
+  const onlineNow = activeDevices.filter((d) => isOnline(d.last_seen)).length;
 
   const handleSelect = useCallback(
     (deviceId: string) => {
@@ -92,7 +95,7 @@ export function DeviceDrawer() {
         <div className="px-5 py-2 border-b border-mag-border">
           <div className="flex items-center gap-2 text-[11px] font-mono font-bold text-mag-text-muted uppercase tracking-wider">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            {activeDevices.length} active
+            {onlineNow} online · {activeDevices.length} devices
             {archivedDevices.length > 0 && (
               <span className="text-amber-700">· {archivedDevices.length} archived</span>
             )}

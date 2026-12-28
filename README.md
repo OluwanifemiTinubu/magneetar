@@ -35,6 +35,19 @@ Magneetar solves this by making the phone fight back — even after it's stolen.
 | **Family / guardian circles** | _In development_ — shared location tracking is planned but not live in this release |
 | **IMEI vault** | _In development_ — secure IMEI storage and police-report helper is planned but not live in this release |
 
+## Screenshots
+
+These are real screens from the demo account (`demo@magneetar.me`), not mock-ups.
+
+| Command center | Remote commands |
+|---|---|
+| ![Dashboard, Waari panel](docs/screenshots/dashboard-waari.jpg) | ![Dashboard, Commands panel](docs/screenshots/dashboard-commands.jpg) |
+| **Evidence locker** | **Phone layout** |
+| ![Dashboard, Evidence panel](docs/screenshots/dashboard-evidence.jpg) | <img src="docs/screenshots/dashboard-mobile.jpg" width="300" alt="Dashboard on a phone"> |
+
+To make the same account and the same pictures, run `scripts/seed_demo_account.py`
+and `dashboard/scripts/capture-demo-shots.js`. See [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+
 ## Free & open source
 
 Magneetar is **free software, forever**. There are no paid plans, no device

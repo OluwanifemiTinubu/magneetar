@@ -57,7 +57,7 @@ class AppLockActivity : AppCompatActivity() {
         // No screenshots, no recents preview of what is behind this screen.
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = true
 
         // Back must not skip the lock (and must not leave the app either).
         // The deprecated onBackPressed override is not always called on

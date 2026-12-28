@@ -93,7 +93,7 @@ export function Hero({ authed }: { authed: boolean }) {
               <ProductPreview variant="command" />
               <figcaption className="mt-3 flex items-center justify-center gap-2 font-mono text-[11px] text-mag-text-muted">
                 <span className="h-1.5 w-1.5 rounded-full bg-mag-primary" />
-                Interface preview · no live account data shown
+                Interface preview · demo account data
               </figcaption>
             </figure>
           </div>

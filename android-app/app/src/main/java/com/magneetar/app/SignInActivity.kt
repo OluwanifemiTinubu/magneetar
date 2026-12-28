@@ -55,7 +55,7 @@ class SignInActivity : AppCompatActivity() {
 
         // Premium: edge-to-edge with dark status bar
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = true
 
         etEmail = findViewById(R.id.et_email)
         etPassword = findViewById(R.id.et_password)

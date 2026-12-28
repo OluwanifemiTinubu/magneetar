@@ -3,7 +3,6 @@
 import {
   BarChart3,
   Camera,
-  ClipboardList,
   Link2,
   Lock,
   MapPin,
@@ -23,6 +22,12 @@ import { cn } from '@/lib/utils';
  *
  * It is an illustration, not a claim of live data. Copy around it says
  * "interface preview", never "real capture".
+ *
+ * Every value below comes from the demo account that
+ * `scripts/seed_demo_account.py` creates (demo@magneetar.me): three phones, one
+ * Lagos route, a theft case. When that account changes, change these values in
+ * the same commit so the picture stays true. Real screenshots of the same
+ * account live in `docs/screenshots/`.
  */
 
 export type PreviewVariant = 'command' | 'waari' | 'evidence' | 'commands';
@@ -189,7 +194,7 @@ function Sidebar() {
           <div className="flex items-end justify-between">
             <div>
               <div className="font-mono text-lg font-bold leading-none text-mag-text tabular-nums">
-                1
+                3
               </div>
               <div className="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-mag-text-muted">
                 Linked
@@ -197,10 +202,10 @@ function Sidebar() {
             </div>
             <div className="text-right">
               <div className="font-mono text-[11px] font-bold leading-none text-mag-text-muted tabular-nums">
-                0
+                2
               </div>
               <div className="mt-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-mag-text-muted">
-                Stolen
+                Active
               </div>
             </div>
           </div>
@@ -218,21 +223,40 @@ function Sidebar() {
         </span>
       </div>
 
+      {/* Selected device — Nifemi's Pixel 8, high risk, online */}
       <div className="border-b border-mag-border border-l-2 border-l-mag-primary bg-mag-surface-raised px-2.5 py-2">
         <div className="flex items-center justify-between gap-1">
-          <span className="truncate text-[11px] font-bold text-mag-text">Samsung SM-A037F</span>
+          <span className="truncate text-[11px] font-bold text-mag-text">
+            Nifemi&apos;s Pixel 8
+          </span>
           <ShieldCheck size={12} className="shrink-0 text-mag-text-muted" aria-hidden="true" />
         </div>
-        <div className="mt-0.5 font-mono text-[11px] text-mag-text-muted">16h ago</div>
+        <div className="mt-0.5 font-mono text-[11px] text-mag-text-muted">21s ago</div>
+        <div className="mt-1 flex items-center gap-1">
+          <span className="rounded border border-red-600/25 bg-red-500/[0.08] px-1 py-0.5 font-mono text-[11px] font-bold uppercase text-red-600">
+            High
+          </span>
+          <span className="font-mono text-[11px] font-bold text-mag-text-dim tabular-nums">72</span>
+        </div>
+      </div>
+
+      <div className="border-b border-mag-border px-2.5 py-2">
+        <div className="flex items-center justify-between gap-1">
+          <span className="truncate text-[11px] font-bold text-mag-text">Family Galaxy A54</span>
+          <ShieldCheck size={12} className="shrink-0 text-mag-text-muted" aria-hidden="true" />
+        </div>
+        <div className="mt-0.5 font-mono text-[11px] text-mag-text-muted">2m ago</div>
         <div className="mt-1 flex items-center gap-1">
           <span className="rounded border border-emerald-600/25 bg-emerald-500/[0.08] px-1 py-0.5 font-mono text-[11px] font-bold uppercase text-emerald-700">
             Safe
           </span>
-          <span className="font-mono text-[11px] font-bold text-mag-text-dim tabular-nums">0</span>
+          <span className="font-mono text-[11px] font-bold text-mag-text-dim tabular-nums">12</span>
         </div>
       </div>
 
-      <div className="mt-auto flex items-center gap-1.5 whitespace-nowrap border-t border-mag-border px-2.5 py-1.5 font-mono text-[11px] font-bold text-mag-text-muted">
+      <div className="mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-0.5 border-t border-mag-border px-2.5 py-1.5 font-mono text-[11px] font-bold leading-tight text-mag-text-muted">
+        <span className="text-emerald-700">2 online</span>
+        <span aria-hidden="true">·</span>
         <span>1 offline</span>
       </div>
     </aside>
@@ -242,49 +266,58 @@ function Sidebar() {
 function WaariTab() {
   return (
     <div className="space-y-2 p-2.5">
-      <div className="rounded-lg border border-mag-border bg-mag-surface-raised p-2">
-        <div className="flex items-center justify-between">
-          <span className="truncate text-[11px] font-bold text-mag-text">Samsung SM-A037F</span>
-          <span className="rounded border border-emerald-600/25 bg-emerald-500/[0.08] px-1 py-0.5 font-mono text-[11px] font-bold uppercase text-emerald-700">
-            Safe
-          </span>
+      {/* Score hero — the same KPI block as the real Waari panel */}
+      <div className="rounded-lg border border-red-600/20 bg-red-500/[0.06] p-2 text-center">
+        <div className="flex items-center justify-center gap-1 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-red-600">
+          <ShieldCheck size={12} aria-hidden="true" />
+          High risk
         </div>
-        <div className="mt-1 font-mono text-[11px] text-mag-text-muted">16h ago · last known</div>
-        <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="font-mono text-[11px] text-mag-text-muted">Waari</span>
-          <span className="font-mono text-[11px] font-bold text-mag-text tabular-nums">0</span>
-          <span className="h-1 flex-1 overflow-hidden rounded-full bg-mag-border">
-            <span className="block h-full w-0 rounded-full bg-emerald-500" />
-          </span>
+        <div className="mt-0.5 font-mono text-2xl font-bold leading-none text-red-600 tabular-nums">
+          72
+        </div>
+        <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-mag-border">
+          <span className="block h-full w-[72%] rounded-full bg-red-500/70" />
+        </div>
+        <div className="mt-1 font-mono text-[11px] uppercase tracking-wider text-mag-text-muted">
+          Waari score
         </div>
       </div>
 
-      <div className="space-y-1">
+      <div className="grid grid-cols-2 gap-1">
         {[
-          ['SIM', 'Unchanged', 'ok'],
-          ['Movement', 'Normal', 'ok'],
-          ['Unlocks', '1 failed', 'warn'],
-        ].map(([label, value, tone]) => (
-          <div
-            key={label}
-            className="flex items-center justify-between gap-1 rounded border border-mag-border px-1.5 py-1"
-          >
-            <span className="font-mono text-[11px] text-mag-text-muted">{label}</span>
-            <span
-              className={cn(
-                'font-mono text-[11px] font-bold',
-                tone === 'warn' ? 'text-amber-700' : 'text-mag-text-dim',
-              )}
-            >
+          ['Battery', '58%'],
+          ['Speed', '45 km/h'],
+          ['Accuracy', '±6m'],
+          ['Last seen', '21s ago'],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded border border-mag-border px-1.5 py-1">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-mag-text-muted">
+              {label}
+            </div>
+            <div className="font-mono text-[11px] font-bold text-mag-text tabular-nums">
               {value}
-            </span>
+            </div>
           </div>
         ))}
       </div>
 
-      <p className="font-mono text-[11px] leading-relaxed text-mag-text-muted">
-        Scored from on-device signals.
-      </p>
+      <div className="rounded-lg border border-amber-600/25 bg-amber-500/[0.06] p-2">
+        <div className="flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider text-amber-700">
+          <span>Was this you?</span>
+          <span className="text-mag-text-muted">21m ago</span>
+        </div>
+        <div className="mt-0.5 font-mono text-[11px] text-mag-text-muted">
+          Nifemi&apos;s Pixel 8 · sim_changed
+        </div>
+        <div className="mt-1.5 flex gap-1">
+          <span className="rounded border border-emerald-600/25 bg-emerald-500/[0.08] px-1 py-0.5 font-mono text-[11px] font-bold uppercase text-emerald-700">
+            False alarm
+          </span>
+          <span className="rounded border border-amber-600/25 bg-amber-500/[0.08] px-1 py-0.5 font-mono text-[11px] font-bold uppercase text-amber-700">
+            Not me
+          </span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -305,7 +338,7 @@ function CommandsTab() {
         <span className="font-mono text-[11px] font-semibold text-red-600">Wipe data</span>
       </div>
       <p className="font-mono text-[11px] leading-relaxed text-mag-text-muted">
-        Signed commands. Expire after 24h.
+        Signed commands. Recent: lock, photo, audio · executed.
       </p>
     </div>
   );
@@ -314,12 +347,39 @@ function CommandsTab() {
 function EvidenceTab() {
   return (
     <div className="p-2.5">
-      <div className="rounded-lg border border-mag-border bg-mag-surface-raised p-2.5 text-center">
-        <ClipboardList size={16} className="mx-auto text-mag-text-muted" aria-hidden="true" />
-        <div className="mt-1.5 text-[11px] font-bold text-mag-text">No active case</div>
-        <p className="mt-0.5 font-mono text-[11px] leading-relaxed text-mag-text-muted">
-          Evidence is created when theft is detected.
-        </p>
+      <div className="rounded-lg border border-mag-border bg-mag-surface-raised p-2.5">
+        <div className="flex items-start justify-between gap-1">
+          <div className="min-w-0">
+            <div className="font-mono text-[11px] uppercase tracking-wider text-mag-text-muted">
+              Case ID
+            </div>
+            <div className="truncate font-mono text-[11px] font-bold text-mag-text">
+              #evc-demo-0001
+            </div>
+          </div>
+          <span className="shrink-0 rounded border border-amber-600/25 bg-amber-500/[0.08] px-1 py-0.5 font-mono text-[11px] font-bold uppercase text-amber-700">
+            Active
+          </span>
+        </div>
+        <div className="mt-2 grid grid-cols-3 gap-1 text-center">
+          {[
+            ['48', 'Locations'],
+            ['3', 'Photos'],
+            ['1', 'Audio'],
+          ].map(([count, label]) => (
+            <div key={label} className="rounded border border-mag-border py-1">
+              <div className="font-mono text-[11px] font-bold text-mag-text tabular-nums">
+                {count}
+              </div>
+              <div className="font-mono text-[11px] uppercase tracking-wider text-mag-text-muted">
+                {label}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 truncate font-mono text-[11px] text-mag-text-muted">
+          Integrity chain: 9f2c14b7d0e5a638
+        </div>
       </div>
       <div className="mt-1.5 flex items-center justify-center gap-1 rounded bg-mag-primary px-1.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white">
         <Camera size={12} aria-hidden="true" />
@@ -363,8 +423,9 @@ export function ProductPreview({
         <span className="w-10" aria-hidden="true" />
       </div>
 
-      {/* App body — same three columns as the desktop shell */}
-      <div className="grid aspect-[16/10] grid-cols-1 sm:grid-cols-[24%_1fr_34%]">
+      {/* App body — same three columns as the desktop shell. The height follows
+          the tallest column, so no row is cut at the bottom. */}
+      <div className="grid min-h-[300px] grid-cols-1 sm:grid-cols-[24%_1fr_34%]">
         <Sidebar />
 
         <div className="relative min-w-0 overflow-hidden">
@@ -377,12 +438,12 @@ export function ProductPreview({
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
             </span>
             <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-mag-ink-text">
-              Live · 3s ago
+              Live · 21s ago
             </span>
           </div>
 
           {/* Map controls — the same set as the real map */}
-          <div className="absolute bottom-2 right-2 grid grid-cols-2 gap-1">
+          <div className="absolute bottom-8 right-2 grid grid-cols-2 gap-1">
             {MAP_CONTROLS.map((label) => (
               <span
                 key={label}
@@ -397,9 +458,9 @@ export function ProductPreview({
           </div>
 
           {/* Coordinates, bottom left */}
-          <div className="absolute bottom-2 left-2 hidden items-center gap-1 rounded border border-mag-ink-border/70 bg-mag-ink/90 px-1.5 py-1 font-mono text-[11px] text-mag-ink-text-muted backdrop-blur-sm md:flex">
+          <div className="absolute bottom-2 left-2 flex items-center gap-1 rounded border border-mag-ink-border/70 bg-mag-ink/90 px-1.5 py-1 font-mono text-[11px] text-mag-ink-text-muted backdrop-blur-sm">
             <MapPin size={12} className="shrink-0 text-mag-primary-bright" aria-hidden="true" />
-            6.5244° N, 3.3792° E
+            6.4413° N, 3.4700° E
           </div>
         </div>
 

@@ -223,7 +223,7 @@ async def list_waari_asks(
         f"""SELECT a.device_id,
                    a.alert_type,
                    MIN(a.id) AS alert_id,
-                   MAX(a.delivered) AS delivered,
+                   (SUM(CASE WHEN a.delivered THEN 1 ELSE 0 END) > 0) AS delivered,
                    MIN(a.sent_at) AS first_sent_at,
                    MAX(a.message) AS message,
                    d.alias AS device_alias,
@@ -233,7 +233,8 @@ async def list_waari_asks(
             JOIN devices d ON d.id = a.device_id
             WHERE a.alert_type IN ({types})
               AND datetime(a.sent_at) >= datetime(?)
-            GROUP BY a.device_id, a.alert_type, substr(datetime(a.sent_at), 1, 16)
+            GROUP BY a.device_id, a.alert_type, substr(CAST(a.sent_at AS TEXT), 1, 16),
+                     d.alias, d.model, d.is_stolen
             ORDER BY first_sent_at DESC
             LIMIT 200""",
         (*THEFT_CLASS_ALERT_TYPES, cutoff),
