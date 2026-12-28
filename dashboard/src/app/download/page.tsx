@@ -26,6 +26,7 @@ import {
 import {
   APK_DOWNLOAD_URL,
   APK_CHECKSUM_URL,
+  GITHUB_REPO_URL,
   SOURCE_TARBALL_URL,
   SOURCE_CHECKSUM_URL,
 } from '@/lib/utils';
@@ -224,7 +225,7 @@ export default function DownloadPage() {
         clearTimeout(timer);
         setLoading(false);
       });
-    // Source tarball checksum (per-release open source — repo is private).
+    // Source tarball checksum — the same public code, pinned to this release.
     fetch(SOURCE_CHECKSUM_URL, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((data: ChecksumInfo) => {
@@ -367,7 +368,7 @@ export default function DownloadPage() {
         </header>
 
         {/* ═══ Download Section ═══ */}
-        <section className="mt-16 rounded-2xl border-mag-border bg-mag-surface mb-6 relative">
+        <section className="mt-16 rounded-2xl border border-mag-border bg-mag-surface p-6 sm:p-8 mb-6 relative">
           {loading && (
             <div className="space-y-4">
               <div className="flex items-center gap-4">
@@ -402,8 +403,9 @@ export default function DownloadPage() {
                   Download Magneetar
                 </h2>
                 <div className="text-[11px] font-mono text-mag-text-muted uppercase tracking-[0.15em] font-bold mt-0.5">
-                  Android 8.0+ • {checksum ? formatBytes(checksum.size_bytes) : '...'} • v
-                  {checksum?.version || '...'}
+                  Android 8.0+ • v
+                  {checksum?.version || process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'}
+                  {checksum ? ` • ${formatBytes(checksum.size_bytes)}` : ''}
                 </div>
               </div>
             </div>
@@ -428,7 +430,7 @@ export default function DownloadPage() {
                   key={f.text}
                   className="flex items-center gap-3 text-[13px] text-mag-text-dim group"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-mag-surface border-mag-border flex items-center justify-center group-hover:border-mag-primary/20 group-hover:bg-mag-primary/10 transition-all duration-300">
+                  <div className="w-8 h-8 rounded-lg bg-mag-surface-raised border border-mag-border flex items-center justify-center group-hover:border-mag-primary/20 group-hover:bg-mag-primary/10 transition-all duration-300">
                     <f.icon size={14} className="text-mag-text-dim" />
                   </div>
                   <span className="text-mag-text-dim group-hover:text-mag-text transition-colors">
@@ -461,7 +463,7 @@ export default function DownloadPage() {
               {[
                 { icon: ShieldCheck, text: 'SHA-256 verified' },
                 { icon: Check, text: 'No ads, no tracking' },
-                { icon: Zap, text: 'Source released per version' },
+                { icon: Zap, text: 'Open source on GitHub' },
               ].map((item) => (
                 <div key={item.text} className="flex items-center gap-2">
                   <item.icon size={12} className="text-mag-primary" />
@@ -527,7 +529,7 @@ export default function DownloadPage() {
             {INSTALL_STEPS.map((step, i) => (
               <div
                 key={step.title}
-                className="rounded-2xl border-mag-border bg-mag-surface mb-4 group cursor-default"
+                className="rounded-2xl border border-mag-border bg-mag-surface p-5 group cursor-default"
               >
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 shrink-0 rounded-xl bg-mag-primary/10 border border-mag-primary/20 flex items-center justify-center group-hover:border-mag-primary/30 transition-all duration-300">
@@ -569,7 +571,10 @@ export default function DownloadPage() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             {OEM_NOTES.map((oem) => (
-              <div key={oem.brand} className="rounded-2xl border-mag-border bg-mag-surface p-6">
+              <div
+                key={oem.brand}
+                className="rounded-2xl border border-mag-border bg-mag-surface p-6"
+              >
                 <div className="text-mag-text font-bold text-[15px] mb-3">{oem.brand}</div>
                 <ul className="space-y-2.5">
                   {oem.steps.map((s) => (
@@ -602,7 +607,7 @@ export default function DownloadPage() {
             {INSTALL_FAQ.map((item) => (
               <details
                 key={item.q}
-                className="group rounded-2xl border-mag-border bg-mag-surface p-5 open:border-mag-primary/25 open:bg-mag-primary/[0.03] transition-all duration-300"
+                className="group rounded-2xl border border-mag-border bg-mag-surface p-5 open:border-mag-primary/25 open:bg-mag-primary/[0.03] transition-all duration-300"
               >
                 <summary className="flex items-center justify-between gap-4 cursor-pointer select-none list-none">
                   <span className="text-[14px] font-bold text-mag-text group-hover:text-mag-primary-dim transition-colors">
@@ -633,24 +638,21 @@ export default function DownloadPage() {
                 icon: MapPin,
                 title: 'Live tracking',
                 body: 'Real-time GPS location with turn-by-turn navigation to your device.',
-                color: '#10b981',
               },
               {
                 icon: Camera,
                 title: 'Evidence capture',
                 body: 'Remote photo and audio capture with chain of custody for law enforcement.',
-                color: '#FFFFFF',
               },
               {
                 icon: ShieldCheck,
                 title: 'Theft detection',
-                body: 'AI-powered detection of movement, SIM swaps, and suspicious activity.',
-                color: '#10B981',
+                body: 'Behaviour signals that flag movement, SIM swaps, and suspicious activity.',
               },
             ].map((card) => (
               <div
                 key={card.title}
-                className="rounded-2xl border-mag-border bg-mag-surface mb-4 group cursor-default"
+                className="rounded-2xl border border-mag-border bg-mag-surface p-5 group cursor-default"
               >
                 <div className="w-12 h-12 rounded-xl bg-mag-primary/10 border border-mag-primary/20 flex items-center justify-center mb-4 group-hover:border-mag-primary/30 transition-all duration-300">
                   <card.icon size={24} className="text-mag-primary" />
@@ -664,7 +666,7 @@ export default function DownloadPage() {
 
         {/* ═══ Verify Section ═══ */}
         <Reveal delay={300} className="mt-20 space-y-4">
-          <div className="rounded-2xl border-mag-border bg-mag-surface p-6">
+          <div className="rounded-2xl border border-mag-border bg-mag-surface p-6">
             <div className="flex items-center justify-between gap-4 flex-wrap">
               <div>
                 <div className="text-[11px] font-mono text-mag-text-muted tracking-widest font-bold mb-2">
@@ -675,12 +677,14 @@ export default function DownloadPage() {
                     {checksum.sha256}
                   </code>
                 ) : (
-                  <span className="text-[13px] font-mono text-mag-text-muted">Loading...</span>
+                  <span className="text-[13px] font-mono text-mag-text-muted">
+                    {loading ? 'Loading...' : 'Checksum could not load — refresh the page.'}
+                  </span>
                 )}
               </div>
               <button
                 onClick={copyChecksum}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300"
               >
                 {copied ? <Check size={14} className="text-mag-primary" /> : <Copy size={14} />}
                 {copied ? 'Copied' : 'Copy'}
@@ -688,7 +692,7 @@ export default function DownloadPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border-mag-border bg-mag-surface p-6">
+          <div className="rounded-2xl border border-mag-border bg-mag-surface p-6">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div className="min-w-0">
                 <div className="text-[11px] font-mono text-mag-text-muted tracking-widest font-bold mb-2">
@@ -699,12 +703,16 @@ export default function DownloadPage() {
                     {sourceChecksum.sha256}
                   </code>
                 ) : (
-                  <span className="text-[13px] font-mono text-mag-text-muted">Loading...</span>
+                  <span className="text-[13px] font-mono text-mag-text-muted">
+                    {loading
+                      ? 'Loading...'
+                      : 'Source checksum could not load — see the GitHub releases.'}
+                  </span>
                 )}
               </div>
               <button
                 onClick={copySourceChecksum}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300 shrink-0"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300 shrink-0"
               >
                 {sourceCopied ? (
                   <Check size={14} className="text-emerald-700" />
@@ -717,15 +725,24 @@ export default function DownloadPage() {
                 href={SOURCE_TARBALL_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300 shrink-0"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300 shrink-0"
               >
                 <Download size={14} />
                 Source (.tar.gz)
               </a>
             </div>
-            <p className="mt-3 text-[11px] text-mag-text-muted leading-relaxed">
-              The git repository is private; the full source of this exact release ships as a
-              tarball so every claim stays verifiable. Compare the hash of your downloaded tarball
+            <p className="mt-3 text-[13px] text-mag-text-muted leading-relaxed">
+              The full source is public on{' '}
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-mag-primary-dim underline underline-offset-2 hover:text-mag-primary"
+              >
+                GitHub
+              </a>
+              . Each release also ships this tarball, so the exact code behind your APK stays
+              verifiable after the repository moves on. Compare the hash of your downloaded tarball
               to the one above — they must match.
             </p>
           </div>
@@ -733,15 +750,15 @@ export default function DownloadPage() {
 
         {/* ═══ CTA Section ═══ */}
         <Reveal delay={400} className="mt-20 text-center">
-          <div className="rounded-2xl border-mag-border bg-mag-surface p-12 relative overflow-hidden">
-            {/* Decorative gradient */}
-            <div className="absolute inset-0 bg-gradient-to-br from-mag-primary via-transparent to-mag-primary-dim pointer-events-none" />
+          <div className="rounded-2xl border border-mag-border bg-mag-surface p-12 relative overflow-hidden">
+            {/* Light wine wash — must never darken the text */}
+            <div className="absolute inset-0 bg-gradient-to-br from-mag-primary/[0.07] via-transparent to-mag-primary/[0.04] pointer-events-none" />
 
             <div className="relative">
               <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-mag-text">
-                Ready to protect <span className="text-mag-text-muted">your phone?</span>
+                Ready to protect <span className="text-mag-primary">your phone?</span>
               </h2>
-              <p className="mt-4 text-mag-text-muted text-[15px] max-w-lg mx-auto">
+              <p className="mt-4 text-mag-text-dim text-[15px] max-w-lg mx-auto">
                 Create your account in 30 seconds, then link your device during setup.
               </p>
               <Link

@@ -59,16 +59,16 @@ const config: Config = {
           // Text on light surfaces — every tier clears WCAG AA on mag.bg,
           // mag.surface and mag.surface-raised. Measured 2026-12-27:
           //   dim    #3B2C33 → 12.7 / 13.7 / 12.4
-          //   muted  #6A5560 →  7.1 /  7.6 /  6.9
-          //   text-4 #7D6772 →  4.9 /  5.3 /  4.8
+          //   muted  #524049 →  8.6 /  9.2 /  8.3
+          //   text-4 #6A5560 →  7.1 /  7.6 /  6.9
           text: '#161013',
           'text-dim': '#3B2C33',
-          'text-muted': '#6A5560',
+          'text-muted': '#524049',
           // Text hierarchy levels (for panel/stat typography)
           'text-1': '#161013',
           'text-2': '#3B2C33',
-          'text-3': '#6A5560',
-          'text-4': '#7D6772',
+          'text-3': '#524049',
+          'text-4': '#6A5560',
         },
       },
       fontFamily: {

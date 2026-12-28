@@ -30,9 +30,9 @@ The audit found the same causes the first pass tried to fix:
 | Border lift | `mag.border-light` | `#D6C4BE` | — | Hover border |
 | Text | `mag.text` | `#161013` | ~25% | Headlines, numbers, body |
 | Text 2 | `mag.text-dim` | `#3B2C33` | — | Strong body |
-| Text 3 | `mag.text-muted` | `#6A5560` | — | Body, labels |
-| Text 4 | `mag.text-4` | `#7D6772` | — | Small labels only |
-| Black field | `mag.ink` | `#0D0710` | — | Sidebar, footer, dark bands |
+| Text 3 | `mag.text-muted` | `#524049` | — | Body, labels |
+| Text 4 | `mag.text-4` | `#6A5560` | — | Small labels only |
+| Black field | `mag.ink` | `#0D0710` | — | Footer, dark bands, map chrome |
 | Black raised | `mag.ink-raised` | `#191020` | — | Chrome on black |
 | Black card | `mag.ink-surface` | `#221726` | — | Cards on black |
 | Black border | `mag.ink-border` | `#3A2B3A` | — | Border on black |
@@ -50,8 +50,8 @@ Measured contrast (2026-12-27, against `#FAF7F5` / `#FFFFFF` / `#F3EDEA`):
 
 - `#161013` 17.6 / 18.8 / 16.2
 - `#3B2C33` 12.4 / 13.2 / 11.4
+- `#524049` 8.6 / 9.2 / 8.3
 - `#6A5560` 6.4 / 6.8 / 5.9
-- `#7D6772` 4.9 / 5.2 / 4.5
 - `#A8327F` 5.7 / 6.1 / 5.3 — safe for links and small accents on light
 - `#8A2868` 7.6 / 8.1 / 7.0
 - White on `#A8327F` 6.1
@@ -64,8 +64,10 @@ Status text on light surfaces uses the dark tones: `emerald-700`,
 
 1. **White is the page, black is the text, wine is the accent.** Wine is never
    a page or panel background. The only wine field allowed is the brand mark.
-2. **Black is a band, not the page.** The sidebar, footer and one CTA band use
-   `mag.ink`. Text inside them uses the `mag-ink-text*` family.
+2. **Black is a band, not the page.** The footer, one CTA band and the map
+   chrome use `mag.ink`. The dashboard sidebar and right panel are white, so
+   the two side panels read as one surface. Text inside black areas uses the
+   `mag-ink-text*` family.
 3. **One accent.** Wine owns primary buttons, links, focused fields and active
    states. Nothing else is wine, and bright wine is only used on black.
 4. **Status colours report status.** Emerald, amber and red may label a real

@@ -191,7 +191,9 @@ class AlertsFragment : Fragment() {
         chip?.setTextColor(
             ContextCompat.getColor(
                 requireContext(),
-                if (active) R.color.text_primary else R.color.text_secondary
+                // Active chips sit on the wine fill, so their label must be
+                // white; inactive chips sit on the paper field.
+                if (active) R.color.md_theme_onPrimary else R.color.text_secondary
             )
         )
     }

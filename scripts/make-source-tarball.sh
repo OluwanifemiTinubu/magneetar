@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Build a clean source tarball for a tagged Magneetar release.
 #
-# Purpose: Magneetar's repo is private (commit diary not exposed) but the
-# "open source" claim on the site stays honest — each tagged release ships
-# a verifiable source tarball + SHA-256, the same way many security tools
-# publish. The tarball is a snapshot of the TREE at the tag, not the .git
-# history, so the S-ID/fix-timeline diary never leaves the private repo.
+# Purpose: pin the exact code behind each release. The repository is public,
+# and each tagged release also ships a verifiable source tarball + SHA-256,
+# the same way many security tools publish. The tarball is a snapshot of the
+# TREE at the tag, not the .git history, so release notes stay reproducible.
 #
 # Usage:
 #   scripts/make-source-tarball.sh [tag] [output-dir]

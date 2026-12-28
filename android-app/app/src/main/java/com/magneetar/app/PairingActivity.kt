@@ -47,21 +47,23 @@ class PairingActivity : Activity() {
     }
 
     private fun buildUi() {
+        val primaryText = getColor(R.color.text_primary)
+        val secondaryText = getColor(R.color.text_secondary)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 64, 48, 48)
-            setBackgroundColor(Color.rgb(18, 18, 18))
+            setBackgroundColor(getColor(R.color.md_theme_background))
         }
 
         root.addView(TextView(this).apply {
             text = "Pair a device"
-            setTextColor(Color.WHITE)
+            setTextColor(primaryText)
             textSize = 20f
         })
 
         root.addView(TextView(this).apply {
             text = "Pair two of YOUR devices to control them offline (no internet needed)."
-            setTextColor(Color.GRAY)
+            setTextColor(secondaryText)
             textSize = 13f
             setPadding(0, 12, 0, 24)
         })
@@ -74,7 +76,7 @@ class PairingActivity : Activity() {
 
         root.addView(TextView(this).apply {
             text = "This device starts the pairing. Show the code to your other device."
-            setTextColor(Color.GRAY)
+            setTextColor(secondaryText)
             textSize = 12f
             setPadding(0, 8, 0, 24)
         })
@@ -83,8 +85,8 @@ class PairingActivity : Activity() {
         codeInput = EditText(this).apply {
             hint = "Enter 8-char code from your other device"
             inputType = android.text.InputType.TYPE_CLASS_TEXT
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.GRAY)
+            setTextColor(primaryText)
+            setHintTextColor(secondaryText)
         }
         root.addView(codeInput)
 
@@ -94,7 +96,7 @@ class PairingActivity : Activity() {
         })
 
         statusText = TextView(this).apply {
-            setTextColor(Color.WHITE)
+            setTextColor(primaryText)
             textSize = 14f
             setPadding(0, 16, 0, 16)
         }
@@ -103,13 +105,13 @@ class PairingActivity : Activity() {
         // ── Paired devices ───────────────────────────────────────────────
         root.addView(TextView(this).apply {
             text = "Paired devices"
-            setTextColor(Color.WHITE)
+            setTextColor(primaryText)
             textSize = 16f
             setPadding(0, 24, 0, 8)
         })
 
         pairList = TextView(this).apply {
-            setTextColor(Color.GRAY)
+            setTextColor(secondaryText)
             textSize = 13f
         }
         root.addView(pairList)

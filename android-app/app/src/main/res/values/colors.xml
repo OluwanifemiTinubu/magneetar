@@ -1,90 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ═══ Magneetar Premium Dark Palette ═══
-         Brand accent: deep aubergine magenta. Single source of truth is
-         dashboard/src/lib/tokens.ts (ACCENT). Keep in sync with:
-           - tailwind.config.ts (mag.primary family)
-           - globals.css (:root mag-accent properties)
-           - the black/white launcher icon                      -->
+    <!-- ═══ Magneetar Light Palette ═══
+         One palette across web and Android: warm paper page, white cards,
+         near-black text, wine accent. Single source of truth is
+         dashboard/src/lib/tokens.ts. Keep this file, tailwind.config.ts and
+         globals.css in sync.
+
+         Rules:
+           - White / paper = page and cards.
+           - Near-black     = text.
+           - Wine           = accent only (buttons, links, active states).
+           - Status colours = status only (never decoration).
+           - Every text tier below clears WCAG AA on the paper and white. -->
 
     <!-- Backgrounds -->
-    <color name="md_theme_background">#300A24</color>
-    <color name="md_theme_surface">#3A0E2C</color>
-    <color name="md_theme_surfaceVariant">#431334</color>
-    <color name="md_theme_surfaceContainerLow">#2A0820</color>
-    <color name="md_theme_surfaceContainer">#3A0E2C</color>
-    <color name="md_theme_surfaceContainerHigh">#431334</color>
+    <color name="md_theme_background">#FAF7F5</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_surfaceVariant">#F3EDEA</color>
+    <color name="md_theme_surfaceContainerLow">#FFFFFF</color>
+    <color name="md_theme_surfaceContainer">#F3EDEA</color>
+    <color name="md_theme_surfaceContainerHigh">#FFFFFF</color>
 
     <!-- Text -->
-    <color name="md_theme_onSurface">#F1F5F9</color>
-    <color name="md_theme_onSurfaceVariant">#D9C7D3</color>
-    <color name="md_theme_onBackground">#F1F5F9</color>
+    <color name="md_theme_onSurface">#161013</color>
+    <color name="md_theme_onSurfaceVariant">#524049</color>
+    <color name="md_theme_onBackground">#161013</color>
 
-    <!-- Primary — Aubergine magenta accent (the ONE brand color) -->
+    <!-- Primary — wine accent (the ONE brand colour) -->
     <color name="md_theme_primary">#A8327F</color>
     <color name="md_theme_onPrimary">#FFFFFF</color>
     <color name="md_theme_primaryDark">#8A2868</color>
-    <color name="md_theme_primaryBright">#E47CC0</color>
-    <color name="md_theme_primaryContainer">#2A0820</color>
-    <color name="md_theme_onPrimaryContainer">#E47CC0</color>
+    <color name="md_theme_primaryBright">#8A2868</color>
+    <color name="md_theme_primaryContainer">#F6E4EF</color>
+    <color name="md_theme_onPrimaryContainer">#8A2868</color>
 
-    <!-- Secondary -->
-    <color name="md_theme_secondary">#C4A3B8</color>
-    <color name="md_theme_onSecondary">#300A24</color>
+    <!-- Secondary — quiet body text -->
+    <color name="md_theme_secondary">#524049</color>
+    <color name="md_theme_onSecondary">#FFFFFF</color>
 
     <!-- Error -->
-    <color name="md_theme_error">#FF6B6B</color>
-    <color name="md_theme_errorContainer">#1C0A0A</color>
+    <color name="md_theme_error">#B91C1C</color>
+    <color name="md_theme_errorContainer">#FDECEC</color>
     <color name="md_theme_onError">#FFFFFF</color>
-    <color name="md_theme_onErrorContainer">#FCA5A5</color>
+    <color name="md_theme_onErrorContainer">#991B1B</color>
 
     <!-- Warning — Amber (status only) -->
-    <color name="alert_warning">#F59E0B</color>
-    <color name="alert_warningContainer">#1C1507</color>
+    <color name="alert_warning">#B45309</color>
+    <color name="alert_warningContainer">#FEF3E2</color>
 
     <!-- Outline -->
-    <color name="md_theme_outline">#5A1C46</color>
-    <color name="md_theme_outlineVariant">#7A2A60</color>
+    <color name="md_theme_outline">#D6C4BE</color>
+    <color name="md_theme_outlineVariant">#E7DCD7</color>
 
-    <!-- Status (status colors are STATUS ONLY, never decoration) -->
-    <color name="status_online">#10B981</color>
-    <color name="status_offline">#B08FA5</color>
+    <!-- Status (status colours are STATUS ONLY, never decoration) -->
+    <color name="status_online">#047857</color>
+    <color name="status_offline">#6A5560</color>
 
     <!-- Alert severity -->
-    <color name="alert_critical">#FF6B6B</color>
-    <color name="alert_criticalBg">#2A0820</color>
-    <color name="alert_warningBg">#1C1507</color>
-    <color name="alert_error">#FF6B6B</color>
+    <color name="alert_critical">#B91C1C</color>
+    <color name="alert_criticalBg">#FDECEC</color>
+    <color name="alert_warningBg">#FEF3E2</color>
+    <color name="alert_error">#B91C1C</color>
     <color name="alert_info">#A8327F</color>
-    <color name="alert_infoBg">#2A0820</color>
+    <color name="alert_infoBg">#F6E4EF</color>
 
     <!-- Quick action cards — accent-bordered, tinted by state -->
-    <color name="action_lock">#2A0820</color>
+    <color name="action_lock">#F6E4EF</color>
     <color name="action_lockBorder">#A8327F</color>
-    <color name="action_alarm">#1C1507</color>
-    <color name="action_alarmBorder">#F59E0B</color>
-    <color name="action_location">#2A0820</color>
-    <color name="action_locationBorder">#E47CC0</color>
-    <color name="action_sos">#1C0A0A</color>
-    <color name="action_sosBorder">#EF4444</color>
+    <color name="action_alarm">#FEF3E2</color>
+    <color name="action_alarmBorder">#B45309</color>
+    <color name="action_location">#F6E4EF</color>
+    <color name="action_locationBorder">#A8327F</color>
+    <color name="action_sos">#FDECEC</color>
+    <color name="action_sosBorder">#B91C1C</color>
 
     <!-- Security score ring -->
-    <color name="score_protected">#10B981</color>
-    <color name="score_track">#5A1C46</color>
+    <color name="score_protected">#059669</color>
+    <color name="score_track">#E7DCD7</color>
 
     <!-- Bottom nav — active item carries the brand accent -->
     <color name="nav_active">#A8327F</color>
-    <color name="nav_activeBright">#E47CC0</color>
-    <color name="nav_inactive">#B08FA5</color>
+    <color name="nav_activeBright">#A8327F</color>
+    <color name="nav_inactive">#6A5560</color>
 
     <!-- Aliases for permission and general UI -->
-    <color name="background">#300A24</color>
-    <color name="text_primary">#F1F5F9</color>
-    <color name="text_secondary">#D9C7D3</color>
+    <color name="background">#FAF7F5</color>
+    <color name="text_primary">#161013</color>
+    <color name="text_secondary">#524049</color>
     <color name="accent_aubergine">#A8327F</color>
 
     <!-- Additional aliases -->
-    <color name="background_dark">#300A24</color>
-    <color name="status_yellow">#F59E0B</color>
-    <color name="status_green">#10B981</color>
+    <color name="background_dark">#F3EDEA</color>
+    <color name="status_yellow">#B45309</color>
+    <color name="status_green">#047857</color>
 </resources>

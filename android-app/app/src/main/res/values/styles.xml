@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ═══════════════════════════════════════════════════════════════════
-         Magneetar Material Design 3 Dark Theme
+         Magneetar Material Design 3 Light Theme — white, black, wine.
+         The DayNight parent used to follow the system into a dark theme that
+         the palette was not built for. The app is light-only now.
          ═══════════════════════════════════════════════════════════════════ -->
-    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+    <style name="AppTheme" parent="Theme.MaterialComponents.Light.NoActionBar">
         <!-- Primary -->
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorPrimaryDark">@color/md_theme_primaryContainer</item>
@@ -36,8 +38,9 @@
         <item name="android:windowBackground">@color/md_theme_background</item>
         <item name="android:navigationBarColor">@color/md_theme_background</item>
         <item name="android:statusBarColor">@color/md_theme_background</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
 
         <!-- Typography — using system sans-serif -->
         <item name="textAppearanceHeadline1">@style/TextAppearance.Magneetar.Headline1</item>
@@ -176,7 +179,7 @@
 
     <!-- Card -->
     <style name="Widget.Magneetar.Card" parent="Widget.MaterialComponents.CardView">
-        <item name="cardBackgroundColor">@color/md_theme_surfaceContainerLow</item>
+        <item name="cardBackgroundColor">@color/md_theme_surface</item>
         <item name="cardCornerRadius">16dp</item>
         <item name="cardElevation">0dp</item>
         <item name="strokeWidth">1dp</item>

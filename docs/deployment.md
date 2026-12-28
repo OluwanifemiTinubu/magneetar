@@ -422,5 +422,6 @@ docker compose up -d
 
 ---
 
-> **Need help?** Contact the maintainers — the repo is private; the per-release
-> source tarball + checksum ships from the download page (`/apk/source`).
+> **Need help?** Contact the maintainers on
+> [GitHub](https://github.com/OluwanifemiTinubu/magneetar). Each release also
+> publishes a source tarball + checksum at `/apk/source`.

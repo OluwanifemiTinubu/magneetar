@@ -65,7 +65,7 @@ class LostModeActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(48, 48, 48, 48)
-            setBackgroundColor(Color.parseColor("#0B0B12"))
+            setBackgroundColor(getColor(R.color.md_theme_background))
         }
 
         root.addView(TextView(this).apply {
@@ -77,7 +77,7 @@ class LostModeActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "This device is in Lost Mode"
             textSize = 22f
-            setTextColor(Color.WHITE)
+            setTextColor(getColor(R.color.text_primary))
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             setPadding(0, 24, 0, 8)
@@ -86,7 +86,7 @@ class LostModeActivity : Activity() {
         root.addView(TextView(this).apply {
             text = message
             textSize = 16f
-            setTextColor(Color.parseColor("#C9C9D6"))
+            setTextColor(getColor(R.color.text_secondary))
             gravity = Gravity.CENTER
             setPadding(0, 8, 0, 32)
         })
@@ -107,7 +107,7 @@ class LostModeActivity : Activity() {
         root.addView(TextView(this).apply {
             text = "This is my phone — enter the pairing code from the Magneetar app"
             textSize = 13f
-            setTextColor(Color.parseColor("#8B8B9E"))
+            setTextColor(getColor(R.color.text_secondary))
             gravity = Gravity.CENTER
             setPadding(0, 36, 0, 6)
         })
@@ -116,8 +116,8 @@ class LostModeActivity : Activity() {
             hint = "8-character code"
             textSize = 18f
             letterSpacing = 0.15f
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.parseColor("#5A5A6E"))
+            setTextColor(getColor(R.color.text_primary))
+            setHintTextColor(getColor(R.color.text_secondary))
             gravity = Gravity.CENTER
             inputType = android.text.InputType.TYPE_CLASS_TEXT or
                 android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
@@ -130,7 +130,7 @@ class LostModeActivity : Activity() {
 
         pairingError = TextView(this).apply {
             textSize = 12f
-            setTextColor(Color.parseColor("#FF6B6B"))
+            setTextColor(getColor(R.color.alert_critical))
             gravity = Gravity.CENTER
             visibility = android.view.View.GONE
             setPadding(0, 8, 0, 0)

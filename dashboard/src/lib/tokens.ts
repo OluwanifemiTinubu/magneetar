@@ -7,15 +7,16 @@
  *
  * COLOR CONTRACT (2026-12-27):
  *  - White  = page field and card surfaces. About 70% of pixels.
- *  - Black  = text, the sidebar, the footer and one or two bands. About 25%.
+ *  - Black  = text, the footer and one or two bands. About 25%.
  *  - Wine   = the brand accent and the one colour band. About 3% of pixels:
  *    primary buttons, links, active states, focus rings, small details.
  *    Wine is never a page background.
  *  - Status colors are STATUS ONLY and must never be repurposed as
  *    decoration: emerald = online/protected/success, amber = attention,
  *    red = threat/destructive.
- *  - On black surfaces (sidebar, footer, CTA band, product preview) use the
- *    ink* tokens below, never the light text tokens.
+ *  - On black surfaces (footer, CTA band, map chrome, product preview) use
+ *    the ink* tokens below, never the light text tokens. The dashboard
+ *    sidebar and right panel are white, not black.
  *  - Consumers:
  *      web    → tailwind.config.ts `mag.*` family (keep in sync)
  *               globals.css `:root { --mag-accent* }` (keep in sync)
@@ -55,7 +56,7 @@ export const SURFACE = {
   webBg: '#FAF7F5',
   /** Android background follows the same paper field. */
   androidBg: '#FAF7F5',
-  /** Cards, panels, sidebar-free content. */
+  /** Cards, panels, the dashboard sidebar and right panel. */
   base: '#FFFFFF',
   /** Inset wells, hover rows, quiet sections. */
   raised: '#F3EDEA',
@@ -72,18 +73,18 @@ export const TEXT = {
   /** Strong body text. */
   dim: '#3B2C33',
   /** Body text. */
-  muted: '#6A5560',
+  muted: '#524049',
   /** Small labels only. */
-  faint: '#7D6772',
+  faint: '#6A5560',
 } as const;
 
 /**
- * Ink — the black end of the palette. Use it for the sidebar, the footer,
- * the one dark CTA band and the product preview. Text on ink uses the ink*
+ * Ink — the black end of the palette. Use it for the footer, the one dark CTA
+ * band, the dark map canvas and the product preview. Text on ink uses the ink*
  * text tokens, not the light text tokens.
  */
 export const INK = {
-  /** Deepest field — sidebar, footer, dark bands, map chrome. */
+  /** Deepest field — footer, dark bands, map chrome. */
   base: '#0D0710',
   /** Raised black — window chrome, inset wells on black. */
   raised: '#191020',

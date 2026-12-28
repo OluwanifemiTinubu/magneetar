@@ -19,7 +19,7 @@ interface TabsProps {
 
 export function Tabs({ tabs, activeTab, onTabChange }: TabsProps) {
   return (
-    <div className="px-2 pt-2 pb-0 border-b border-mag-border/50 bg-mag-bg shrink-0">
+    <div className="px-2 pt-2 pb-0 border-b border-mag-border bg-mag-surface shrink-0">
       <div className="flex gap-1 overflow-x-auto scrollbar-hide pb-2">
         {tabs.map((tab) => {
           const Icon = tab.icon;

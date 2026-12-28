@@ -274,17 +274,17 @@ async def apk_checksum():
     }
 
 
-# ─── Source Tarball (per-release open source — repo is private) ─────────────
+# ─── Source Tarball (public repo; exact release pinned as a tarball) ───────
 
 
 @router.get("/apk/source")
 async def source_tarball():
     """Download the source of THIS release as a clean tarball.
 
-    The git repo is private (commit diary not exposed), so "open source" is
-    honored per-release: each tagged release ships its tree snapshot + SHA-256
-    here, verifiable against the checksum below — the same way many security
-    tools publish. No signed ticket needed: this is deliberately public.
+    The repository is public. Each tagged release also ships its tree snapshot
+    plus a SHA-256 here, so the exact code behind an APK stays verifiable after
+    the repository moves on. No signed ticket needed: this is deliberately
+    public.
     """
     path = _source_tarball_path()
     if path is None:

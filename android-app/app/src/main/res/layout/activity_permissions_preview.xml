@@ -149,7 +149,7 @@
         android:layout_height="48dp"
         android:stateListAnimator="@null"
         android:text="Allow location"
-        android:textColor="@color/text_primary"
+        android:textColor="@color/md_theme_onPrimary"
         android:textSize="15sp"
         android:textStyle="bold"
         android:background="@drawable/btn_primary"
