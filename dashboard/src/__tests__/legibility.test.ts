@@ -120,7 +120,7 @@ describe('Legibility floor', () => {
       throw new Error(
         `Translucent text colour found:\n${offenders.join('\n')}\n\n` +
           'Alpha on a foreground is what dropped contrast below AA. Use a full-opacity ' +
-          'token (text-mag-text / -dim / -muted, text-emerald-400, text-red-400, ...) and ' +
+          'token (text-mag-text / -dim / -muted, text-emerald-700, text-red-600, ...) and ' +
           'put the subtlety on the container background/border instead. See the text scale ' +
           'in tailwind.config.ts for verified ratios.',
       );

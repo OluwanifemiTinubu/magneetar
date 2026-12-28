@@ -273,13 +273,13 @@ export function Sidebar() {
     <>
       {isMobile && sidebarVisible && (
         <div
-          className="fixed inset-0 z-30 bg-mag-bg/80 backdrop-blur-md md:hidden"
+          className="fixed inset-0 z-30 bg-mag-ink/60 backdrop-blur-md md:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
       <aside
         className={cn(
-          'bg-mag-landing-side border-r border-mag-border/70 flex h-full flex-col transition-all duration-300 ease-out relative overflow-hidden',
+          'bg-mag-ink border-r border-mag-ink-border/70 flex h-full flex-col transition-all duration-300 ease-out relative overflow-hidden',
           isMobile
             ? cn(
                 'fixed top-0 left-0 bottom-0 z-40',
@@ -291,18 +291,18 @@ export function Sidebar() {
         {/* Toggle */}
         <button
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="h-10 flex items-center justify-center border-b border-mag-border hover:bg-mag-surface-raised transition-colors group shrink-0"
+          className="h-10 flex items-center justify-center border-b border-mag-ink-border hover:bg-mag-ink-surface transition-colors group shrink-0"
           aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
         >
           {sidebarOpen ? (
             <ChevronLeft
               size={12}
-              className="text-mag-text-muted group-hover:text-mag-text-dim transition-colors"
+              className="text-mag-ink-text-muted group-hover:text-mag-ink-text-dim transition-colors"
             />
           ) : (
             <ChevronRight
               size={12}
-              className="text-mag-text-muted group-hover:text-mag-text-dim transition-colors"
+              className="text-mag-ink-text-muted group-hover:text-mag-ink-text-dim transition-colors"
             />
           )}
         </button>
@@ -319,7 +319,7 @@ export function Sidebar() {
                 onClick={() => revealSection(id)}
                 title={label}
                 aria-label={`Expand sidebar and show ${label}`}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-mag-text-muted hover:text-mag-text hover:bg-mag-surface-raised transition-colors"
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-mag-ink-text-muted hover:text-mag-ink-text hover:bg-mag-ink-surface transition-colors"
               >
                 {Icon ? <Icon size={16} aria-hidden="true" /> : <CirclesMark size={16} />}
               </button>
@@ -328,7 +328,7 @@ export function Sidebar() {
               onClick={logout}
               title="Disconnect"
               aria-label="Disconnect"
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-mag-text-muted hover:text-red-400 hover:bg-red-500/[0.06] transition-colors"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-mag-ink-text-muted hover:text-red-400 hover:bg-red-500/[0.06] transition-colors"
             >
               <LogOut size={16} aria-hidden="true" />
             </button>
@@ -346,10 +346,10 @@ export function Sidebar() {
                   className="w-9 h-9 rounded-xl ring-1 ring-white/10 shrink-0"
                 />
                 <div className="min-w-0">
-                  <div className="text-[13px] font-bold tracking-[0.18em] text-mag-text leading-none">
+                  <div className="text-[13px] font-bold tracking-[0.18em] text-mag-ink-text leading-none">
                     MAGNEETAR
                   </div>
-                  <div className="mt-1.5 text-[11px] font-mono uppercase tracking-[0.22em] text-mag-text-muted">
+                  <div className="mt-1.5 text-[11px] font-mono uppercase tracking-[0.22em] text-mag-ink-text-muted">
                     Command center
                   </div>
                 </div>
@@ -360,13 +360,13 @@ export function Sidebar() {
                     'inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider',
                     isConnected
                       ? 'border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-400'
-                      : 'border-mag-border bg-mag-surface text-mag-text-muted',
+                      : 'border-mag-ink-border bg-mag-ink-surface text-mag-ink-text-muted',
                   )}
                 >
                   <span
                     className={cn(
                       'w-1.5 h-1.5 rounded-full',
-                      isConnected ? 'bg-emerald-500' : 'bg-mag-surface-raised',
+                      isConnected ? 'bg-emerald-500' : 'bg-mag-ink-surface',
                     )}
                   />
                   {isConnected ? 'Live' : 'Offline'}
@@ -380,10 +380,10 @@ export function Sidebar() {
             </div>
             {/* Quick Nav — a compact segmented control, not two loose links */}
             <div className="px-3 py-2.5 border-b mag-hairline shrink-0">
-              <div className="flex gap-0.5 rounded-lg border border-mag-border bg-mag-surface p-0.5">
+              <div className="flex gap-0.5 rounded-lg border border-mag-ink-border bg-mag-ink-surface p-0.5">
                 <Link
                   href="/dashboard"
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider transition-colors bg-mag-surface-raised text-mag-text"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider transition-colors bg-mag-ink-surface text-mag-ink-text"
                   title="Command Center"
                 >
                   <Smartphone size={12} />
@@ -392,7 +392,7 @@ export function Sidebar() {
                 {isAdmin && (
                   <Link
                     href="/admin"
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400 transition-colors hover:bg-mag-surface-raised"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400 transition-colors hover:bg-mag-ink-surface"
                     title="Admin Panel"
                   >
                     <Shield size={12} />
@@ -410,24 +410,24 @@ export function Sidebar() {
               {stats && (
                 <div
                   id="sidebar-overview"
-                  className="px-3 py-3 border-b border-mag-border shrink-0"
+                  className="px-3 py-3 border-b border-mag-ink-border shrink-0"
                 >
                   <div className="flex items-center gap-1.5 mb-3">
-                    <BarChart3 size={12} className="text-mag-text-muted" />
-                    <span className="text-[11px] font-mono text-mag-text-muted uppercase tracking-[0.15em] font-bold">
+                    <BarChart3 size={12} className="text-mag-ink-text-muted" />
+                    <span className="text-[11px] font-mono text-mag-ink-text-muted uppercase tracking-[0.15em] font-bold">
                       Overview
                     </span>
                   </div>
 
                   {/* Hero metric — neutral surface, status colour only on the
                     live count and the fill that measures it. */}
-                  <div className="rounded-xl border border-mag-border bg-mag-surface/60 p-3 mb-2">
+                  <div className="rounded-xl border border-mag-ink-border bg-mag-ink-surface/60 p-3 mb-2">
                     <div className="flex items-end justify-between">
                       <div>
-                        <div className="font-mono text-3xl font-bold text-mag-text tabular-nums leading-none">
+                        <div className="font-mono text-3xl font-bold text-mag-ink-text tabular-nums leading-none">
                           {stats.total_devices}
                         </div>
-                        <div className="mt-1.5 text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
+                        <div className="mt-1.5 text-[11px] font-mono text-mag-ink-text-muted font-bold uppercase tracking-wider">
                           Device{stats.total_devices !== 1 ? 's' : ''} linked
                         </div>
                       </div>
@@ -438,12 +438,12 @@ export function Sidebar() {
                             {stats.active_devices}
                           </span>
                         </div>
-                        <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider mt-0.5">
+                        <div className="text-[11px] font-mono text-mag-ink-text-muted font-bold uppercase tracking-wider mt-0.5">
                           Active
                         </div>
                       </div>
                     </div>
-                    <div className="mt-3 h-1 rounded-full bg-mag-surface-raised overflow-hidden">
+                    <div className="mt-3 h-1 rounded-full bg-mag-ink-surface overflow-hidden">
                       <div
                         className="h-full rounded-full bg-emerald-500 transition-all duration-500"
                         style={{
@@ -461,18 +461,18 @@ export function Sidebar() {
                       'rounded-xl p-2 text-center border',
                       stats.stolen_devices > 0
                         ? 'bg-red-500/[0.06] border-red-500/15'
-                        : 'bg-mag-surface border-mag-border',
+                        : 'bg-mag-ink-surface border-mag-ink-border',
                     )}
                   >
                     <div
                       className={cn(
                         'font-mono text-sm font-bold tabular-nums',
-                        stats.stolen_devices > 0 ? 'text-red-400' : 'text-mag-text',
+                        stats.stolen_devices > 0 ? 'text-red-400' : 'text-mag-ink-text',
                       )}
                     >
                       {stats.stolen_devices}
                     </div>
-                    <div className="text-[11px] font-mono text-mag-text-muted font-bold uppercase tracking-wider">
+                    <div className="text-[11px] font-mono text-mag-ink-text-muted font-bold uppercase tracking-wider">
                       Stolen
                     </div>
                   </div>
@@ -480,10 +480,13 @@ export function Sidebar() {
               )}
               {/* Circles hidden until the feature ships */}
               {/* Devices Section Header */}
-              <div id="sidebar-devices" className="px-4 py-2.5 border-b border-mag-border shrink-0">
+              <div
+                id="sidebar-devices"
+                className="px-4 py-2.5 border-b border-mag-ink-border shrink-0"
+              >
                 <div className="flex items-center gap-2">
-                  <Smartphone size={12} className="text-mag-text-muted" />
-                  <span className="text-[11px] font-mono text-mag-text-2 uppercase tracking-[0.2em] font-bold">
+                  <Smartphone size={12} className="text-mag-ink-text-muted" />
+                  <span className="text-[11px] font-mono text-mag-ink-text-dim uppercase tracking-[0.2em] font-bold">
                     Devices
                   </span>
                   {/* The plain device count used to appear here, in the Overview card
@@ -512,14 +515,14 @@ export function Sidebar() {
                   <SidebarSkeleton />
                 ) : devices.length === 0 ? (
                   <div className="p-6 text-center">
-                    <Smartphone size={20} className="mx-auto text-mag-text-muted mb-3" />
+                    <Smartphone size={20} className="mx-auto text-mag-ink-text-muted mb-3" />
                     {/* This branch only renders when isConnected is true, so the old
                     "Connect to server first." told a connected user to do the one
                     thing they had already done. Say what is actually left to do. */}
-                    <div className="text-mag-text-dim text-sm font-bold">
+                    <div className="text-mag-ink-text-dim text-sm font-bold">
                       No devices linked yet.
                     </div>
-                    <div className="text-mag-text-muted text-[11px] font-mono mt-1">
+                    <div className="text-mag-ink-text-muted text-[11px] font-mono mt-1">
                       Install the app on a phone and link it to see it here.
                     </div>
                   </div>
@@ -555,16 +558,16 @@ export function Sidebar() {
                           onClick={() => selectDevice(device.id)}
                           className={cn(
                             'w-full text-left px-4 py-3.5 border-b mag-hairline transition-colors duration-200',
-                            'hover:bg-mag-surface-raised/70 group',
+                            'hover:bg-mag-ink-surface/70 group',
                             selectedDeviceId === device.id
-                              ? 'bg-mag-surface-raised border-l-2 border-l-mag-primary-bright'
+                              ? 'bg-mag-ink-surface border-l-2 border-l-mag-primary-bright'
                               : 'border-l-2 border-l-transparent',
                             archived && 'opacity-45 hover:opacity-70',
                           )}
                         >
                           {/* Top row: Name + Status */}
                           <div className="flex items-center justify-between mb-1.5">
-                            <span className="text-[13px] font-bold text-mag-text truncate group-hover:text-mag-text transition-colors max-w-[65%]">
+                            <span className="text-[13px] font-bold text-mag-ink-text truncate group-hover:text-mag-ink-text transition-colors max-w-[65%]">
                               {deviceDisplayName(device)}
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -581,7 +584,7 @@ export function Sidebar() {
                                       ? 'border-emerald-500/25 text-emerald-400 bg-emerald-500/[0.08]'
                                       : device.access_role === 'viewer'
                                         ? 'border-mag-primary/30 text-mag-primary-bright bg-mag-primary/[0.08]'
-                                        : 'border-mag-border text-mag-text-muted bg-mag-surface-raised',
+                                        : 'border-mag-ink-border text-mag-ink-text-muted bg-mag-ink-surface',
                                   )}
                                   title={`Shared access — ${device.access_role} role`}
                                 >
@@ -602,7 +605,7 @@ export function Sidebar() {
 
                           {/* Middle row: Device ID + Online status */}
                           <div className="flex items-center gap-2 mb-1.5">
-                            <span className="font-mono text-[11px] text-mag-text-muted truncate font-bold">
+                            <span className="font-mono text-[11px] text-mag-ink-text-muted truncate font-bold">
                               {device.id}
                             </span>
                             <span className="flex items-center gap-1">
@@ -611,10 +614,10 @@ export function Sidebar() {
                                   'w-1.5 h-1.5 rounded-full',
                                   online
                                     ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.5)]'
-                                    : 'bg-mag-surface-raised',
+                                    : 'bg-mag-ink-surface',
                                 )}
                               />
-                              <span className="font-mono text-[11px] text-mag-text-muted font-bold">
+                              <span className="font-mono text-[11px] text-mag-ink-text-muted font-bold">
                                 {relativeTime(device.last_seen)}
                               </span>
                             </span>
@@ -656,14 +659,14 @@ export function Sidebar() {
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   {onlineCount} online
                 </span>
-                <span className="flex items-center gap-1 text-[11px] font-mono font-bold text-mag-text-muted">
-                  <span className="w-1.5 h-1.5 rounded-full bg-mag-surface-raised" />
+                <span className="flex items-center gap-1 text-[11px] font-mono font-bold text-mag-ink-text-muted">
+                  <span className="w-1.5 h-1.5 rounded-full bg-mag-ink-surface" />
                   {offlineCount} offline
                 </span>
               </div>
               <button
                 onClick={logout}
-                className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-mag-text-muted hover:text-red-400 hover:bg-red-500/[0.06] transition-all active:scale-95 border border-transparent hover:border-red-500/15"
+                className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-mag-ink-text-muted hover:text-red-400 hover:bg-red-500/[0.06] transition-all active:scale-95 border border-transparent hover:border-red-500/15"
                 title="Disconnect"
               >
                 <LogOut size={12} />
@@ -676,14 +679,14 @@ export function Sidebar() {
         {/* Circle Create/Join Modal */}
         {showCircleModal && (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div className="w-full max-w-sm rounded-2xl border-mag-border bg-mag-surface shadow-2xl p-5 space-y-4 animate-fade-in">
+            <div className="w-full max-w-sm rounded-2xl border-mag-ink-border bg-mag-ink-surface shadow-2xl p-5 space-y-4 animate-fade-in">
               <div className="flex items-center justify-between">
-                <h3 className="text-[13px] font-mono font-bold text-mag-text uppercase tracking-wider">
+                <h3 className="text-[13px] font-mono font-bold text-mag-ink-text uppercase tracking-wider">
                   {showCircleModal === 'create' ? 'Create Circle' : 'Join Circle'}
                 </h3>
                 <button
                   onClick={() => setShowCircleModal(null)}
-                  className="text-mag-text-muted hover:text-mag-text-dim"
+                  className="text-mag-ink-text-muted hover:text-mag-ink-text-dim"
                 >
                   <X size={14} />
                 </button>
@@ -691,7 +694,7 @@ export function Sidebar() {
               {showCircleModal === 'create' ? (
                 <div className="space-y-3">
                   <div>
-                    <label className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider font-bold block mb-1.5">
+                    <label className="text-[11px] font-mono text-mag-ink-text-muted uppercase tracking-wider font-bold block mb-1.5">
                       Circle Name
                     </label>
                     <input
@@ -699,7 +702,7 @@ export function Sidebar() {
                       onChange={(e) => setCircleName(e.target.value)}
                       placeholder="e.g. Family, Roommates"
                       autoFocus
-                      className="w-full bg-mag-surface border-mag-border rounded-xl px-3 py-2.5 text-xs font-mono text-mag-text placeholder:text-mag-text-muted focus:outline-none focus:border-mag-primary-bright transition-colors"
+                      className="w-full bg-mag-ink-surface border-mag-ink-border rounded-xl px-3 py-2.5 text-xs font-mono text-mag-ink-text placeholder:text-mag-ink-text-muted focus:outline-none focus:border-mag-primary-bright transition-colors"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !circleLoading) handleCreateCircle();
                       }}
@@ -719,7 +722,7 @@ export function Sidebar() {
               ) : (
                 <div className="space-y-3">
                   <div>
-                    <label className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider font-bold block mb-1.5">
+                    <label className="text-[11px] font-mono text-mag-ink-text-muted uppercase tracking-wider font-bold block mb-1.5">
                       Invite Code
                     </label>
                     <input
@@ -728,7 +731,7 @@ export function Sidebar() {
                       placeholder="Enter 6-char code"
                       autoFocus
                       maxLength={6}
-                      className="w-full bg-mag-surface border-mag-border rounded-xl px-3 py-2.5 text-sm font-mono text-mag-text text-center tracking-[0.3em] placeholder:text-mag-text-muted placeholder:tracking-normal focus:outline-none focus:border-mag-primary-bright transition-colors"
+                      className="w-full bg-mag-ink-surface border-mag-ink-border rounded-xl px-3 py-2.5 text-sm font-mono text-mag-ink-text text-center tracking-[0.3em] placeholder:text-mag-ink-text-muted placeholder:tracking-normal focus:outline-none focus:border-mag-primary-bright transition-colors"
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' && !circleLoading) handleJoinCircle();
                       }}
@@ -756,7 +759,7 @@ export function Sidebar() {
         {/* Purge confirm */}
         {confirmPurge && (
           <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-            <div className="w-full max-w-sm rounded-2xl border-mag-border bg-mag-surface shadow-2xl p-4 space-y-3 animate-fade-in">
+            <div className="w-full max-w-sm rounded-2xl border-mag-ink-border bg-mag-ink-surface shadow-2xl p-4 space-y-3 animate-fade-in">
               <div className="flex items-start gap-2">
                 <AlertTriangle size={14} className="text-amber-400 shrink-0 mt-0.5" />
                 <div>
@@ -764,7 +767,7 @@ export function Sidebar() {
                     Delete {archivedDevices.length} archived device
                     {archivedDevices.length !== 1 ? 's' : ''}
                   </div>
-                  <div className="text-[11px] font-mono text-mag-text-muted mt-1 leading-relaxed">
+                  <div className="text-[11px] font-mono text-mag-ink-text-muted mt-1 leading-relaxed">
                     All their data is erased permanently. Cannot be undone.
                   </div>
                 </div>
@@ -782,7 +785,7 @@ export function Sidebar() {
                     confirmPurgeArchived();
                   }
                 }}
-                className="w-full bg-mag-surface border-mag-border rounded-xl px-3 py-2 text-xs font-mono text-mag-text placeholder:text-mag-text-muted focus:outline-none focus:border-mag-border/50 transition-colors"
+                className="w-full bg-mag-ink-surface border-mag-ink-border rounded-xl px-3 py-2 text-xs font-mono text-mag-ink-text placeholder:text-mag-ink-text-muted focus:outline-none focus:border-mag-ink-border/50 transition-colors"
               />
               {purgeError && <div className="text-[11px] font-mono text-red-400">{purgeError}</div>}
               <div className="flex gap-2">
@@ -801,7 +804,7 @@ export function Sidebar() {
                     setPurgeError('');
                   }}
                   disabled={purging}
-                  className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-mag-border text-mag-text-muted hover:text-mag-text-dim hover:bg-mag-surface-raised text-[11px] font-bold transition-all"
+                  className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-mag-ink-border text-mag-ink-text-muted hover:text-mag-ink-text-dim hover:bg-mag-ink-surface text-[11px] font-bold transition-all"
                 >
                   <X size={12} />
                   Cancel

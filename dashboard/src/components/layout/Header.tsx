@@ -21,7 +21,7 @@ export function Header() {
         <span
           className={cn(
             'text-[11px] font-mono uppercase tracking-widest font-bold transition-colors',
-            isConnected ? 'text-emerald-400' : 'text-mag-text-muted',
+            isConnected ? 'text-emerald-700' : 'text-mag-text-muted',
           )}
         >
           {isConnected ? 'LIVE' : 'OFFLINE'}
@@ -33,7 +33,7 @@ export function Header() {
       {/* Admin Badge */}
       {isAdmin && (
         <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-amber-500/[0.06] border border-amber-500/15">
-          <span className="text-[11px] font-mono text-amber-400 uppercase tracking-wider font-bold">
+          <span className="text-[11px] font-mono text-amber-700 uppercase tracking-wider font-bold">
             ADMIN
           </span>
         </div>
@@ -44,7 +44,7 @@ export function Header() {
       {/* Disconnect — Minimal */}
       <button
         onClick={logout}
-        className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-mag-text-muted hover:text-red-400 hover:bg-red-500/[0.06] border border-transparent hover:border-red-500/15 transition-all duration-200 active:scale-95"
+        className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-mono font-bold text-mag-text-muted hover:text-red-600 hover:bg-red-500/[0.06] border border-transparent hover:border-red-500/15 transition-all duration-200 active:scale-95"
       >
         <LogOut size={12} />
         EXIT

@@ -1,36 +1,36 @@
 /**
- * Magneetar Brand Tokens — single source of truth (2026-09-09)
+ * Magneetar Brand Tokens — single source of truth (2026-12-27)
  *
- * ONE brand accent across web + Android: aubergine magenta. Chosen to
- * complement the black/white launcher icon and read "serious security
- * tool" on pure black surfaces.
+ * ONE brand accent across web + Android: wine. Chosen to sit between a warm
+ * white page and a deep black, and to read "serious security tool" without
+ * the heavy, muddy wine field of the earlier dark theme.
  *
  * COLOR CONTRACT (2026-12-27):
- *  - White  = headline text, key numbers, primary text. About 7% of pixels.
- *  - Wine   = surfaces and brand weight. About 30% of pixels.
- *  - Black  = page field, footer, inset wells, map. About 60% of pixels.
- *  - Accent = aubergine magenta. About 3% of pixels: primary buttons,
- *    active nav/states, focus rings, links, armed states. The ONE brand
- *    color; never use it for body text (2.87:1 on the page background).
+ *  - White  = page field and card surfaces. About 70% of pixels.
+ *  - Black  = text, the sidebar, the footer and one or two bands. About 25%.
+ *  - Wine   = the brand accent and the one colour band. About 3% of pixels:
+ *    primary buttons, links, active states, focus rings, small details.
+ *    Wine is never a page background.
  *  - Status colors are STATUS ONLY and must never be repurposed as
  *    decoration: emerald = online/protected/success, amber = attention,
- *    red = threat/destructive. They are the only other hues on screen.
+ *    red = threat/destructive.
+ *  - On black surfaces (sidebar, footer, CTA band, product preview) use the
+ *    ink* tokens below, never the light text tokens.
  *  - Consumers:
- *      web    → tailwind.config.ts `mag.primary` family (keep in sync)
+ *      web    → tailwind.config.ts `mag.*` family (keep in sync)
  *               globals.css `:root { --mag-accent* }` (keep in sync)
  *      android→ res/values/colors.xml `md_theme_primary` family (keep in sync)
- *      stitch → the seed prompts reference these exact hex values
  *
- * If you change a value here, change it in all four places or the
- * platforms drift (which is exactly what this file exists to prevent).
+ * If you change a value here, change it in all places or the platforms drift
+ * (which is exactly what this file exists to prevent).
  */
 
 export const ACCENT = {
   /** Deep wine — the brand accent (primary button). */
   base: '#A8327F',
-  /** Brighter wine — links, pressed states, on-dark small accents / focus. */
+  /** Bright wine — hover/link accent on BLACK surfaces only. */
   bright: '#E47CC0',
-  /** Dimmed wine — hover/active fills on primary buttons. */
+  /** Dimmed wine — pressed states, link text on light surfaces. */
   dim: '#8A2868',
   /** RGB triplet of base, for rgba() composition. */
   rgb: '168, 50, 127',
@@ -43,34 +43,62 @@ export const STATUS = {
   warn: '#F59E0B',
   /** Threat / destructive. */
   danger: '#FF6B6B',
+  /** Status text on a light surface (4.5:1 or better on white). */
+  okText: '#047857',
+  warnText: '#B45309',
+  dangerText: '#B91C1C',
+} as const;
+
+/** Light surfaces: the page is warm paper, cards are white. */
+export const SURFACE = {
+  /** Page field (warm paper). */
+  webBg: '#FAF7F5',
+  /** Android background follows the same paper field. */
+  androidBg: '#FAF7F5',
+  /** Cards, panels, sidebar-free content. */
+  base: '#FFFFFF',
+  /** Inset wells, hover rows, quiet sections. */
+  raised: '#F3EDEA',
+  /** Border between surfaces. */
+  line: '#E7DCD7',
+  /** Border on hover / focus. */
+  lineBright: '#D6C4BE',
+} as const;
+
+/** Text on light surfaces — every tier clears WCAG AA on white. */
+export const TEXT = {
+  /** Headlines and key numbers. */
+  base: '#161013',
+  /** Strong body text. */
+  dim: '#3B2C33',
+  /** Body text. */
+  muted: '#6A5560',
+  /** Small labels only. */
+  faint: '#7D6772',
 } as const;
 
 /**
- * Ink — the black end of the palette. Reserve it for the page field and
- * inset wells; cards sit above it in wine. Never put ink and wine on the
- * same layer without a border or a shadow between them.
+ * Ink — the black end of the palette. Use it for the sidebar, the footer,
+ * the one dark CTA band and the product preview. Text on ink uses the ink*
+ * text tokens, not the light text tokens.
  */
 export const INK = {
-  /** Deepest field — hero base, footer, CTA band, map canvas. */
-  base: '#0B0409',
-  /** Raised black — window chrome, code blocks, inset wells. */
-  raised: '#140711',
-} as const;
-
-/** Surfaces — the wine scale shared by the web dashboard and the app. */
-export const SURFACE = {
-  /** Page background (deep wine). */
-  webBg: '#300A24',
-  /** Android background. */
-  androidBg: '#300A24',
-  /** Secondary surface, one step above the page. */
-  base: '#3A0E2C',
-  /** Elevated card (wine). */
-  raised: '#431334',
-  /** Border between surfaces. */
-  line: '#5A1C46',
-  /** Border on hover / focus. */
-  lineBright: '#7A2A60',
+  /** Deepest field — sidebar, footer, dark bands, map chrome. */
+  base: '#0D0710',
+  /** Raised black — window chrome, inset wells on black. */
+  raised: '#191020',
+  /** Card on black. */
+  surface: '#221726',
+  /** Border on black. */
+  border: '#3A2B3A',
+  /** Border on hover, on black. */
+  borderBright: '#553D53',
+  /** Headlines on black. */
+  text: '#FBF7FA',
+  /** Strong body text on black. */
+  textDim: '#E3D2DD',
+  /** Body text on black. */
+  textMuted: '#B9A2B0',
 } as const;
 
 /** Radii + spacing rhythm shared across platforms (dp == px at 1x). */
@@ -82,11 +110,7 @@ export const RHYTHM = {
 
 /**
  * Icon size scale — the only values an icon may be rendered at.
- *
- * Icons previously shipped at seventeen distinct sizes, including the
- * near-duplicates 13/14, 15/16, 17/18 and 8/9/10/11/12. With no scale, two icons
- * of the same kind rendered at different weights on the same screen, which is
- * what made the iconography read as unfinished. Guarded by legibility.test.ts.
+ * Guarded by legibility.test.ts and e2e/design-system.spec.ts.
  *
  *  12 → inline glyph beside 11px text    |  20 → prominent control
  *  14 → compact control                   |  24 → feature / modal mark

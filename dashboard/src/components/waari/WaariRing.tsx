@@ -151,14 +151,14 @@ export function WaariRing({ score, threatLevel, anomalies = [] }: WaariRingProps
             )}
             {shownLearned.length > 0 && (
               <>
-                <div className="text-[11px] font-mono text-mag-primary-bright uppercase tracking-wider mb-1.5 font-bold">
+                <div className="text-[11px] font-mono text-mag-primary uppercase tracking-wider mb-1.5 font-bold">
                   Learned Signals
                 </div>
                 <div className="space-y-1">
                   {shownLearned.map((anomaly, idx) => (
                     <div
                       key={idx}
-                      className="flex items-start gap-1.5 text-[11px] font-mono text-mag-primary-bright bg-mag-primary/[0.08] border border-mag-primary/25 rounded-lg px-2.5 py-1.5 font-bold"
+                      className="flex items-start gap-1.5 text-[11px] font-mono text-mag-primary bg-mag-primary/[0.08] border border-mag-primary/25 rounded-lg px-2.5 py-1.5 font-bold"
                     >
                       <Brain size={12} className="shrink-0 mt-0.5" aria-hidden="true" />
                       {anomaly.replace(/^learned:\s*/, '')}

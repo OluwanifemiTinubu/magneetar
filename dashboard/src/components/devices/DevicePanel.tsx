@@ -442,7 +442,7 @@ export function DevicePanel() {
             </>
           )}
         </div>
-        {nameError && <div className="text-xs font-mono text-red-400 mb-2">{nameError}</div>}
+        {nameError && <div className="text-xs font-mono text-red-600 mb-2">{nameError}</div>}
 
         <div className="space-y-2">
           <MagRow align="between">
@@ -472,9 +472,9 @@ export function DevicePanel() {
             {device.capture_armed == null ? (
               <span className="text-xs font-mono text-mag-text-4 font-bold">Unknown</span>
             ) : device.capture_armed ? (
-              <span className="text-xs font-mono text-emerald-400 font-bold">Armed</span>
+              <span className="text-xs font-mono text-emerald-700 font-bold">Armed</span>
             ) : (
-              <span className="text-xs font-mono text-amber-400 font-bold">Unarmed</span>
+              <span className="text-xs font-mono text-amber-700 font-bold">Unarmed</span>
             )}
           </MagRow>
         </div>
@@ -611,10 +611,10 @@ export function DevicePanel() {
                     {shareSaving ? 'Sharing...' : 'Share device'}
                   </MagButton>
                   {shareError && (
-                    <div className="text-[11px] font-mono text-red-400">{shareError}</div>
+                    <div className="text-[11px] font-mono text-red-600">{shareError}</div>
                   )}
                   {shareMsg && (
-                    <div className="flex items-start gap-1.5 text-[11px] font-mono text-emerald-400 leading-relaxed">
+                    <div className="flex items-start gap-1.5 text-[11px] font-mono text-emerald-700 leading-relaxed">
                       <ShieldCheck size={12} className="shrink-0 mt-0.5" />
                       {shareMsg}
                     </div>
@@ -798,7 +798,7 @@ export function DevicePanel() {
                 >
                   {saving ? 'SAVING...' : saved ? 'SAVED ✓' : 'Save Alert Settings'}
                 </MagButton>
-                {error && <div className="text-[11px] font-mono text-red-400">{error}</div>}
+                {error && <div className="text-[11px] font-mono text-red-600">{error}</div>}
               </div>
             </div>
           )}
@@ -855,7 +855,7 @@ export function DevicePanel() {
               >
                 {smsSaving ? 'SAVING...' : smsSaved ? 'SAVED ✓' : 'Save SMS Settings'}
               </MagButton>
-              {smsError && <div className="text-[11px] font-mono text-red-400">{smsError}</div>}
+              {smsError && <div className="text-[11px] font-mono text-red-600">{smsError}</div>}
             </div>
           )}
         </MagPanel>
@@ -915,10 +915,10 @@ export function DevicePanel() {
                 </div>
               )}
               {releaseDone && (
-                <div className="text-[11px] font-mono text-emerald-400">{releaseDone}</div>
+                <div className="text-[11px] font-mono text-emerald-700">{releaseDone}</div>
               )}
               {releaseError && (
-                <div className="text-[11px] font-mono text-red-400">{releaseError}</div>
+                <div className="text-[11px] font-mono text-red-600">{releaseError}</div>
               )}
               <div className="flex gap-2">
                 <MagButton
@@ -956,7 +956,7 @@ export function DevicePanel() {
                 </div>
               )}
               {transferError && (
-                <div className="text-[11px] font-mono text-red-400">{transferError}</div>
+                <div className="text-[11px] font-mono text-red-600">{transferError}</div>
               )}
             </div>
           )}
@@ -976,7 +976,7 @@ export function DevicePanel() {
             </MagButton>
           ) : (
             <div className="space-y-3">
-              <div className="text-xs font-mono text-red-400 font-bold">
+              <div className="text-xs font-mono text-red-600 font-bold">
                 Confirm device deletion — this is irreversible.
               </div>
               <MagInput
@@ -989,7 +989,7 @@ export function DevicePanel() {
                 variant="danger"
               />
               {deleteError && (
-                <div className="text-[11px] font-mono text-red-400">{deleteError}</div>
+                <div className="text-[11px] font-mono text-red-600">{deleteError}</div>
               )}
               <div className="flex gap-2">
                 <MagButton variant="danger" onClick={confirmDeleteDevice} disabled={deleting}>

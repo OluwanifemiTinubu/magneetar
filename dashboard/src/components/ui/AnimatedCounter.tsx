@@ -69,7 +69,7 @@ export function AnimatedStats({ stats, className = '' }: AnimatedStatsProps) {
             value={stat.value}
             suffix={stat.suffix}
             prefix={stat.prefix}
-            className="text-3xl sm:text-4xl font-extrabold font-mono text-white"
+            className="text-3xl sm:text-4xl font-extrabold font-mono text-mag-text"
           />
           <div className="text-[11px] font-mono text-mag-text-dim uppercase tracking-wider mt-2 font-semibold">
             {stat.label}

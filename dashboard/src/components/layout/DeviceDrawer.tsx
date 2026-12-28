@@ -94,7 +94,7 @@ export function DeviceDrawer() {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             {activeDevices.length} active
             {archivedDevices.length > 0 && (
-              <span className="text-amber-400">· {archivedDevices.length} archived</span>
+              <span className="text-amber-700">· {archivedDevices.length} archived</span>
             )}
           </div>
         </div>

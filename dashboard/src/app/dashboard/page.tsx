@@ -164,14 +164,14 @@ function MobilePeekContent() {
           />
         </div>
         <div>
-          <div className="text-[13px] font-bold text-white/85">
+          <div className="text-[13px] font-bold text-mag-text">
             {deviceDisplayName(selectedDevice)}
           </div>
           <div className="flex items-center gap-2">
             <span
               className={cn(
                 'text-[11px] font-mono font-bold uppercase',
-                online ? 'text-emerald-400' : 'text-mag-text-muted',
+                online ? 'text-emerald-700' : 'text-mag-text-muted',
               )}
             >
               {online ? 'Online' : 'Offline'}
@@ -424,7 +424,7 @@ export default function DashboardPage() {
                 <span
                   className={cn(
                     'inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider',
-                    isConnected ? 'text-emerald-400' : 'text-mag-text-muted',
+                    isConnected ? 'text-emerald-700' : 'text-mag-text-muted',
                   )}
                 >
                   <span

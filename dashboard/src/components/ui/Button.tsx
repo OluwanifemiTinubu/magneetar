@@ -58,8 +58,7 @@ function Button({
             variant === 'danger',
           'bg-transparent text-mag-text-muted hover:bg-mag-surface-raised focus:ring-mag-border transition-colors':
             variant === 'ghost',
-          'bg-transparent text-mag-primary-bright hover:text-mag-text underline':
-            variant === 'link',
+          'bg-transparent text-mag-primary hover:text-mag-text underline': variant === 'link',
         },
         // Sizes
         {

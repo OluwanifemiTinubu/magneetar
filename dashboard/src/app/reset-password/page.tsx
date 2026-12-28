@@ -87,8 +87,8 @@ function ResetPasswordForm() {
   // here clears WCAG AA against mag.surface — see tailwind.config.ts text scale.
   const inputClass =
     'w-full pl-10 pr-4 py-3 bg-mag-surface border-mag-border rounded-xl text-mag-text text-sm ' +
-    'placeholder:text-mag-text-muted focus:outline-none focus:border-mag-primary-bright focus:bg-mag-surface-raised ' +
-    'focus:ring-1 focus:ring-mag-primary-bright transition-all duration-200';
+    'placeholder:text-mag-text-muted focus:outline-none focus:border-mag-primary ' +
+    'focus:ring-2 focus:ring-mag-primary/15 transition-all duration-200';
 
   return (
     <div className="min-h-screen bg-mag-bg text-mag-text relative overflow-hidden">
@@ -113,12 +113,12 @@ function ResetPasswordForm() {
             </div>
           </Link>
 
-          <div className="relative rounded-2xl border-mag-border/50 bg-mag-surface/80 backdrop-blur-xl p-7 sm:p-8 shadow-2xl shadow-black/50 spotlight-card">
+          <div className="relative rounded-2xl border border-mag-border bg-mag-surface p-7 shadow-elevation-3 sm:p-8 spotlight-card">
             {missingLink ? (
               <div className="animate-fade-in">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 rounded-xl bg-red-500/10 border border-red-500/25 flex items-center justify-center">
-                    <KeyRound size={18} className="text-red-400" />
+                    <KeyRound size={18} className="text-red-600" />
                   </div>
                   <h2 className="text-lg font-display font-extrabold tracking-tight text-mag-text">
                     Broken reset link
@@ -130,7 +130,7 @@ function ResetPasswordForm() {
                 </p>
                 <Link
                   href="/forgot-password"
-                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-primary-bright transition-colors"
+                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary hover:text-mag-primary transition-colors"
                 >
                   Request a new link
                   <KeyRound size={14} />
@@ -140,7 +140,7 @@ function ResetPasswordForm() {
               <div className="animate-fade-in">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center">
-                    <CheckCircle2 size={18} className="text-emerald-400" />
+                    <CheckCircle2 size={18} className="text-emerald-700" />
                   </div>
                   <h2 className="text-lg font-display font-extrabold tracking-tight text-mag-text">
                     Password updated
@@ -151,7 +151,7 @@ function ResetPasswordForm() {
                 </p>
                 <a
                   href="/dashboard"
-                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright transition-colors"
+                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary transition-colors"
                 >
                   Go to dashboard
                 </a>
@@ -160,7 +160,7 @@ function ResetPasswordForm() {
               <>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 rounded-xl bg-mag-primary/10 border border-mag-primary/25 flex items-center justify-center">
-                    <Lock size={18} className="text-mag-primary-bright" />
+                    <Lock size={18} className="text-mag-primary" />
                   </div>
                   <div>
                     <h2 className="text-lg font-display font-extrabold tracking-tight text-mag-text">
@@ -239,7 +239,7 @@ function ResetPasswordForm() {
                   {error && (
                     <div
                       key={error}
-                      className="flex items-center gap-3 text-red-400 text-[12px] font-mono bg-red-500/[0.05] border border-red-500/15 rounded-xl px-4 py-3 animate-shake"
+                      className="flex items-center gap-3 text-red-600 text-[12px] font-mono bg-red-500/[0.05] border border-red-500/15 rounded-xl px-4 py-3 animate-shake"
                       role="alert"
                     >
                       <span>{error}</span>

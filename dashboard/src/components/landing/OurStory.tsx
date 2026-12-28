@@ -1,27 +1,23 @@
 'use client';
 
-import { Heart, MapPin, Shield, GraduationCap } from 'lucide-react';
+import { Heart, Shield, GraduationCap } from 'lucide-react';
 
 export function OurStory() {
   return (
-    <section className="relative py-28 sm:py-36 overflow-hidden bg-mag-bg">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-mag-primary/[0.08] rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="relative max-w-4xl mx-auto px-5 sm:px-8 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-mag-border/60 bg-mag-surface mb-8">
-          <Heart size={12} className="text-mag-primary-bright" />
-          <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
-            OUR STORY
-          </span>
+    <section className="relative overflow-hidden bg-mag-bg py-20 sm:py-28">
+      <div className="relative mx-auto max-w-4xl px-5 text-center sm:px-8">
+        <div className="badge-dark mb-8">
+          <Heart size={12} className="text-mag-primary" />
+          <span>OUR STORY</span>
         </div>
 
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-tight">
+        <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-mag-text sm:text-4xl lg:text-5xl">
           We built this because
           <br />
-          <span className="text-mag-text-muted">existing solutions failed us.</span>
+          <span className="text-mag-primary">existing solutions failed us.</span>
         </h2>
 
-        <div className="mt-10 max-w-2xl mx-auto space-y-5 text-left">
+        <div className="mx-auto mt-10 max-w-2xl space-y-5 text-left">
           <p className="text-[15px] leading-relaxed text-mag-text-muted">
             At universities across Nigeria and Africa, your phone is how you stay connected to
             family. When it gets stolen, you learn fast that Google Find My Device does not work
@@ -35,38 +31,38 @@ export function OurStory() {
             where other trackers fail.
           </p>
 
-          <p className="text-[15px] leading-relaxed text-mag-text font-medium">
+          <p className="text-[15px] font-medium leading-relaxed text-mag-text">
             Free for your first device. Because everyone deserves to stay connected.
           </p>
         </div>
 
-        <div className="mt-14 grid sm:grid-cols-3 gap-6 max-w-3xl mx-auto">
+        <div className="mx-auto mt-14 grid max-w-3xl gap-6 sm:grid-cols-3">
           <div className="flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-xl bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center mb-4">
-              <GraduationCap size={20} className="text-mag-primary-bright" />
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-mag-primary/25 bg-mag-primary/[0.07]">
+              <GraduationCap size={20} className="text-mag-primary" />
             </div>
-            <div className="text-white font-semibold text-sm">Built by students</div>
-            <div className="text-[12px] text-mag-text-muted mt-1 leading-relaxed">
+            <div className="text-sm font-semibold text-mag-text">Built by students</div>
+            <div className="mt-1 text-[12px] leading-relaxed text-mag-text-muted">
               We live the problem. We built the solution.
             </div>
           </div>
 
           <div className="flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-xl bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center mb-4">
-              <Shield size={20} className="text-mag-primary-bright" />
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-mag-primary/25 bg-mag-primary/[0.07]">
+              <Shield size={20} className="text-mag-primary" />
             </div>
-            <div className="text-white font-semibold text-sm">Built for real failure</div>
-            <div className="text-[12px] text-mag-text-muted mt-1 leading-relaxed">
+            <div className="text-sm font-semibold text-mag-text">Built for real failure</div>
+            <div className="mt-1 text-[12px] leading-relaxed text-mag-text-muted">
               Offline, battery saving, SIM change — designed to keep working where others do not.
             </div>
           </div>
 
           <div className="flex flex-col items-center text-center">
-            <div className="w-12 h-12 rounded-xl bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center mb-4">
-              <Heart size={20} className="text-mag-primary-bright" />
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl border border-mag-primary/25 bg-mag-primary/[0.07]">
+              <Heart size={20} className="text-mag-primary" />
             </div>
-            <div className="text-white font-semibold text-sm">Free, forever</div>
-            <div className="text-[12px] text-mag-text-muted mt-1 leading-relaxed">
+            <div className="text-sm font-semibold text-mag-text">Free, forever</div>
+            <div className="mt-1 text-[12px] leading-relaxed text-mag-text-muted">
               Every feature is open source. No paywall, no tiers, no catch.
             </div>
           </div>

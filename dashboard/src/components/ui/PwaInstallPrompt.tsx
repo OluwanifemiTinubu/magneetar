@@ -72,13 +72,13 @@ export function PwaInstallPrompt() {
     <div className="fixed bottom-4 left-4 right-4 z-50 sm:left-auto sm:right-4 sm:w-80 animate-slide-up">
       <div className="bg-mag-surface border border-mag-border rounded-2xl shadow-2xl p-4 flex items-start gap-3">
         {/* Icon */}
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-mag-primary flex items-center justify-center shrink-0">
           <Download size={18} className="text-white" />
         </div>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <div className="text-xs font-bold text-white mb-0.5">Install Magneetar</div>
+          <div className="text-xs font-bold text-mag-text mb-0.5">Install Magneetar</div>
           <p className="text-[11px] text-mag-text-muted leading-relaxed">
             Add to your home screen for instant access and offline support.
           </p>

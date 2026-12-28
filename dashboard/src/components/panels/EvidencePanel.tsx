@@ -81,7 +81,7 @@ export function EvidencePanel() {
                 <div
                   className={cn(
                     'text-sm font-mono font-bold uppercase',
-                    evidence.status === 'active' ? 'text-amber-400' : 'text-mag-text',
+                    evidence.status === 'active' ? 'text-amber-700' : 'text-mag-text',
                   )}
                 >
                   {evidence.status?.toUpperCase()}
@@ -138,7 +138,7 @@ export function EvidencePanel() {
         </MagButton>
       )}
 
-      {error && <div className="text-[11px] font-mono text-red-400 break-words">{error}</div>}
+      {error && <div className="text-[11px] font-mono text-red-600 break-words">{error}</div>}
 
       <p className="text-[11px] font-mono text-mag-text-muted leading-relaxed">
         One-click PDF for police or insurers: device info, location trail, command timeline,

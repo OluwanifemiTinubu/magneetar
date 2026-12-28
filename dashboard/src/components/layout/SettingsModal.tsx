@@ -402,7 +402,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   <div className="flex items-center justify-between text-[11px] font-mono">
                     <span className="text-mag-text-muted font-bold">Devices</span>
                     <span
-                      className={atLimit ? 'text-amber-400 font-bold' : 'text-mag-text font-bold'}
+                      className={atLimit ? 'text-amber-700 font-bold' : 'text-mag-text font-bold'}
                     >
                       {profile.device_count} /{' '}
                       {profile.max_devices >= 999 ? '∞' : profile.max_devices}
@@ -418,7 +418,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   </div>
                 </div>
                 {atLimit ? (
-                  <div className="text-[11px] font-mono text-amber-400 leading-relaxed">
+                  <div className="text-[11px] font-mono text-amber-700 leading-relaxed">
                     Device limit reached — archive a device you no longer use to free a slot.
                     Self-hosted deployments can raise the limit with{' '}
                     <code className="font-mono">MT_MAX_DEVICES</code>.
@@ -459,7 +459,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               )}
               {securityError && (
                 <div
-                  className="text-[11px] font-mono text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
+                  className="text-[11px] font-mono text-red-600 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
                   role="alert"
                 >
                   {securityError}
@@ -479,7 +479,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 )}
                 {pwError && (
                   <div
-                    className="text-[11px] font-mono text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
+                    className="text-[11px] font-mono text-red-600 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
                     role="alert"
                   >
                     {pwError}
@@ -528,7 +528,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     Email verified
                   </div>
                   {profile?.email_verified ? (
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-emerald-700 uppercase tracking-wider">
                       VERIFIED
                     </span>
                   ) : (
@@ -558,7 +558,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     Two-factor auth
                   </div>
                   {profile?.totp_enabled ? (
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono font-bold text-emerald-700 uppercase tracking-wider">
                       ENABLED
                     </span>
                   ) : (
@@ -652,7 +652,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       <button
                         onClick={disableTwoFactor}
                         disabled={securityBusy}
-                        className="px-4 py-2 rounded-lg border border-red-500/25 text-red-400 hover:bg-red-500/10 hover:border-red-500/40 text-[11px] font-mono font-bold uppercase tracking-wider transition-all whitespace-nowrap"
+                        className="px-4 py-2 rounded-lg border border-red-500/25 text-red-600 hover:bg-red-500/10 hover:border-red-500/40 text-[11px] font-mono font-bold uppercase tracking-wider transition-all whitespace-nowrap"
                       >
                         {securityBusy ? 'DISABLING...' : 'Disable'}
                       </button>
@@ -699,7 +699,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               )}
               {keyError && (
                 <div
-                  className="text-[11px] font-mono text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
+                  className="text-[11px] font-mono text-red-600 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2 leading-relaxed"
                   role="alert"
                 >
                   {keyError}
@@ -858,7 +858,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         <button
                           onClick={() => revokeApiKey(k.id)}
                           disabled={keyBusy}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-red-500/25 text-[11px] font-mono font-bold text-red-400 hover:bg-red-500/10 transition-all disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-red-500/25 text-[11px] font-mono font-bold text-red-600 hover:bg-red-500/10 transition-all disabled:opacity-50"
                         >
                           <Ban size={12} />
                           Revoke
@@ -873,7 +873,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
           {/* Danger Zone */}
           <div className="bg-red-500/10 border border-red-500/25 rounded-xl p-4">
-            <div className="flex items-center gap-1.5 text-[11px] font-mono text-red-400 uppercase tracking-wider font-bold mb-2">
+            <div className="flex items-center gap-1.5 text-[11px] font-mono text-red-600 uppercase tracking-wider font-bold mb-2">
               <ShieldAlert size={12} />
               Danger Zone
             </div>
@@ -883,18 +883,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   setConfirmDelete(true);
                   setError('');
                 }}
-                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-red-500/40 text-red-400 hover:bg-red-500/15 hover:border-red-500/40 text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-red-500/40 text-red-600 hover:bg-red-500/15 hover:border-red-500/40 text-[11px] font-mono font-bold uppercase tracking-wider transition-all"
               >
                 <Trash2 size={14} />
                 Delete Account Permanently
               </button>
             ) : (
               <div className="space-y-2.5">
-                <div className="text-[11px] font-mono text-red-400 leading-relaxed">
+                <div className="text-[11px] font-mono text-red-600 leading-relaxed">
                   Permanently delete this account and ALL linked devices? Every location, media
                   file, evidence case, alert and recovery request is erased. This cannot be undone.
                 </div>
-                {error && <div className="text-[11px] font-mono text-red-400">{error}</div>}
+                {error && <div className="text-[11px] font-mono text-red-600">{error}</div>}
                 <div className="flex gap-2">
                   <button
                     onClick={handleDelete}

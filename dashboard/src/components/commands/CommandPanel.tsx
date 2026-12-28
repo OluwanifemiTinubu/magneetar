@@ -287,7 +287,7 @@ export function CommandPanel() {
 
       {/* Offline SMS relay notice */}
       {smsRelayActive && (
-        <div className="flex items-start gap-2.5 px-3 py-3 rounded-xl bg-mag-primary/[0.08] border border-mag-primary/20 text-mag-primary-bright animate-fade-in">
+        <div className="flex items-start gap-2.5 px-3 py-3 rounded-xl bg-mag-primary/[0.08] border border-mag-primary/20 text-mag-primary animate-fade-in">
           <MessageSquareText size={14} className="shrink-0 mt-0.5" />
           <div className="text-[11px] font-mono leading-relaxed">
             <span className="font-bold">Offline — SMS mode</span>
@@ -307,16 +307,16 @@ export function CommandPanel() {
               const open = openGroups.has(group.id);
               const GroupIcon = group.icon;
               const borderColor: Record<string, string> = {
-                emerald: 'border-l-emerald-500/50',
+                emerald: 'border-l-mag-primary/50',
                 blue: 'border-l-mag-primary/50',
-                amber: 'border-l-amber-500/50',
+                amber: 'border-l-mag-primary-dim/40',
                 red: 'border-l-red-500/50',
               };
               const iconBg: Record<string, string> = {
-                emerald: 'bg-emerald-500/10 text-emerald-400',
-                blue: 'bg-mag-primary/10 text-mag-primary-bright',
-                amber: 'bg-amber-500/10 text-amber-400',
-                red: 'bg-red-500/10 text-red-400',
+                emerald: 'bg-mag-primary/10 text-mag-primary',
+                blue: 'bg-mag-primary/10 text-mag-primary',
+                amber: 'bg-mag-primary/10 text-mag-primary-dim',
+                red: 'bg-red-500/10 text-red-600',
               };
               return (
                 <div
@@ -387,13 +387,13 @@ export function CommandPanel() {
 
           {/* Feedback strip */}
           {commandError && (
-            <div className="mt-3 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-red-500/[0.08] border border-red-500/15 text-red-400 text-[11px] font-mono font-bold animate-fade-in">
+            <div className="mt-3 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-red-500/[0.08] border border-red-500/15 text-red-600 text-[11px] font-mono font-bold animate-fade-in">
               <AlertTriangle size={12} className="shrink-0" />
               {commandError}
             </div>
           )}
           {!commandError && lastSent && (
-            <div className="mt-3 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/15 text-emerald-400 text-[11px] font-mono font-bold animate-fade-in">
+            <div className="mt-3 flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500/[0.08] border border-emerald-500/15 text-emerald-700 text-[11px] font-mono font-bold animate-fade-in">
               <CheckCircle2 size={12} className="shrink-0" />
               {getCommandLabel(lastSent)} command sent
             </div>
@@ -403,9 +403,9 @@ export function CommandPanel() {
           {confirmWipe && (
             <div className="mt-3 rounded-xl border border-red-500/15 bg-red-500/[0.04] p-4 space-y-3 animate-fade-in">
               <div className="flex items-start gap-2">
-                <AlertTriangle size={16} className="text-red-400 shrink-0 mt-0.5" />
+                <AlertTriangle size={16} className="text-red-600 shrink-0 mt-0.5" />
                 <div>
-                  <div className="text-[11px] font-mono text-red-400 font-bold uppercase tracking-wider">
+                  <div className="text-[11px] font-mono text-red-600 font-bold uppercase tracking-wider">
                     Permanent Wipe
                   </div>
                   <div className="text-[11px] font-mono text-mag-text-dim mt-1 leading-relaxed">
@@ -428,7 +428,7 @@ export function CommandPanel() {
                   }
                 }}
               />
-              {wipeError && <div className="text-[11px] font-mono text-red-400">{wipeError}</div>}
+              {wipeError && <div className="text-[11px] font-mono text-red-600">{wipeError}</div>}
               <div className="flex gap-2">
                 <button
                   onClick={() => {
@@ -475,7 +475,7 @@ export function CommandPanel() {
                   setDeleteTarget('all-finished');
                   setDeleteError('');
                 }}
-                className="flex items-center gap-1 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-text-muted hover:text-red-400 transition-colors"
+                className="flex items-center gap-1 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-text-muted hover:text-red-600 transition-colors"
                 title="Remove ALL finished commands"
               >
                 <Trash2 size={12} />
@@ -487,7 +487,7 @@ export function CommandPanel() {
         {/* Step-up confirm card */}
         {deleteTarget !== null && (
           <div className="mb-3 rounded-xl border border-red-500/15 bg-red-500/[0.04] p-3.5 space-y-2.5 animate-fade-in">
-            <div className="text-[11px] font-mono text-red-400 leading-relaxed">
+            <div className="text-[11px] font-mono text-red-600 leading-relaxed">
               {deleteTarget === 'all-finished'
                 ? 'Delete all finished commands? Pending kept. Cannot be undone.'
                 : `Delete this ${getCommandLabel(commands.find((c) => c.id === deleteTarget)?.command || '')} command? Cannot be undone.`}
@@ -507,7 +507,7 @@ export function CommandPanel() {
                 }
               }}
             />
-            {deleteError && <div className="text-[11px] font-mono text-red-400">{deleteError}</div>}
+            {deleteError && <div className="text-[11px] font-mono text-red-600">{deleteError}</div>}
             <div className="flex gap-2">
               <button
                 onClick={confirmDelete}
@@ -615,11 +615,11 @@ export function CommandPanel() {
                       className={cn(
                         'w-16 text-right text-[11px] font-mono font-bold uppercase shrink-0',
                         cmd.status === 'executed'
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-700'
                           : cmd.status === 'failed'
-                            ? 'text-red-400'
+                            ? 'text-red-600'
                             : cmd.status === 'pending'
-                              ? 'text-amber-400'
+                              ? 'text-amber-700'
                               : 'text-mag-text-muted line-through',
                       )}
                     >
@@ -638,7 +638,7 @@ export function CommandPanel() {
                       >
                         <Trash2
                           size={12}
-                          className="text-mag-text-muted hover:text-red-400 transition-colors"
+                          className="text-mag-text-muted hover:text-red-600 transition-colors"
                         />
                       </button>
                     )}

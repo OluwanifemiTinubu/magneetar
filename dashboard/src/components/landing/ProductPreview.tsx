@@ -29,8 +29,8 @@ import { cn } from '@/lib/utils';
 export type PreviewVariant = 'command' | 'waari' | 'evidence' | 'commands';
 
 const DEVICES = [
-  { name: 'TECNO SPARK 20', meta: '82% · just now', active: true },
-  { name: 'Redmi Note 13', meta: '64% · 4 min', active: false },
+  { name: 'TECNO', meta: '82% · just now', active: true },
+  { name: 'Redmi 13', meta: '64% · 4 min', active: false },
   { name: 'iPhone 13', meta: '91% · 1 h', active: false },
 ];
 
@@ -155,18 +155,18 @@ function MapCanvas() {
 
 function Sidebar() {
   return (
-    <aside className="hidden sm:flex flex-col border-r border-mag-border/60 bg-mag-ink-raised/90 min-w-0">
-      <div className="flex items-center gap-2 px-3 py-3 border-b border-mag-border/50">
+    <aside className="hidden sm:flex flex-col border-r border-mag-ink-border/60 bg-mag-ink-raised/90 min-w-0">
+      <div className="flex items-center gap-2 px-3 py-3 border-b border-mag-ink-border/50">
         <span className="flex h-5 w-5 items-center justify-center rounded-md bg-mag-primary text-[11px] font-black leading-none text-white">
           M
         </span>
-        <span className="text-[11px] font-mono font-bold tracking-[0.18em] text-mag-text-dim">
+        <span className="text-[11px] font-mono font-bold tracking-[0.18em] text-mag-ink-text-dim">
           MAGNEETAR
         </span>
       </div>
 
       <div className="px-3 py-3">
-        <div className="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-mag-text-muted">
+        <div className="text-[11px] font-mono font-bold uppercase tracking-[0.18em] text-mag-ink-text-muted">
           Devices
         </div>
         <div className="mt-2 space-y-1.5">
@@ -177,19 +177,19 @@ function Sidebar() {
                 'rounded-lg border px-2 py-2',
                 device.active
                   ? 'border-mag-primary/40 bg-mag-primary/[0.12]'
-                  : 'border-mag-border/40 bg-mag-surface/40',
+                  : 'border-mag-ink-border/40 bg-mag-ink-surface/60',
               )}
             >
               <div className="flex items-center gap-1.5">
                 <Smartphone
                   size={12}
-                  className={`shrink-0 ${device.active ? 'text-mag-primary-bright' : 'text-mag-text-muted'}`}
+                  className={`shrink-0 ${device.active ? 'text-mag-primary-bright' : 'text-mag-ink-text-muted'}`}
                 />
-                <span className="truncate text-[11px] font-semibold text-mag-text">
+                <span className="truncate text-[11px] font-semibold text-mag-ink-text">
                   {device.name}
                 </span>
               </div>
-              <div className="mt-0.5 pl-[18px] font-mono text-[11px] text-mag-text-muted">
+              <div className="mt-0.5 pl-[18px] font-mono text-[11px] text-mag-ink-text-muted">
                 {device.meta}
               </div>
             </div>
@@ -197,8 +197,8 @@ function Sidebar() {
         </div>
       </div>
 
-      <div className="mt-auto border-t border-mag-border/50 px-3 py-3">
-        <div className="flex items-center gap-2 font-mono text-[11px] text-mag-text-muted">
+      <div className="mt-auto border-t border-mag-ink-border/50 px-3 py-3">
+        <div className="flex items-center gap-2 font-mono text-[11px] text-mag-ink-text-muted">
           <ShieldCheck size={12} className="shrink-0 text-emerald-400" />
           Protected
         </div>
@@ -218,14 +218,14 @@ function Panel({ variant }: { variant: PreviewVariant }) {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="flex items-center gap-2 rounded-lg border border-mag-border/50 bg-mag-ink/80 px-2.5 py-1.5 backdrop-blur-sm"
+            className="flex items-center gap-2 rounded-lg border border-mag-ink-border/50 bg-mag-ink/80 px-2.5 py-1.5 backdrop-blur-sm"
           >
-            <stat.icon size={12} className="shrink-0 text-mag-text-muted" />
+            <stat.icon size={12} className="shrink-0 text-mag-ink-text-muted" />
             <div className="leading-tight">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-mag-text-muted">
+              <div className="font-mono text-[11px] uppercase tracking-wider text-mag-ink-text-muted">
                 {stat.label}
               </div>
-              <div className="font-mono text-[11px] font-bold text-mag-text">{stat.value}</div>
+              <div className="font-mono text-[11px] font-bold text-mag-ink-text">{stat.value}</div>
             </div>
           </div>
         ))}
@@ -235,10 +235,10 @@ function Panel({ variant }: { variant: PreviewVariant }) {
 
   if (variant === 'waari') {
     return (
-      <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[54%] max-w-[220px] rounded-xl border border-mag-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
+      <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[54%] max-w-[220px] rounded-xl border border-mag-ink-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
         <div className="flex items-center gap-2">
           <Brain size={12} className="shrink-0 text-mag-primary-bright" />
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-text-muted">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-ink-text-muted">
             Waari
           </span>
         </div>
@@ -255,11 +255,11 @@ function Panel({ variant }: { variant: PreviewVariant }) {
             ['Unlocks', '1 failed', 'warn'],
           ].map(([label, value, tone]) => (
             <div key={label} className="flex items-center justify-between gap-2">
-              <span className="font-mono text-[11px] text-mag-text-muted">{label}</span>
+              <span className="font-mono text-[11px] text-mag-ink-text-muted">{label}</span>
               <span
                 className={cn(
                   'font-mono text-[11px] font-bold',
-                  tone === 'warn' ? 'text-amber-400' : 'text-mag-text-dim',
+                  tone === 'warn' ? 'text-amber-400' : 'text-mag-ink-text-dim',
                 )}
               >
                 {value}
@@ -273,23 +273,23 @@ function Panel({ variant }: { variant: PreviewVariant }) {
 
   if (variant === 'evidence') {
     return (
-      <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[56%] max-w-[230px] rounded-xl border border-mag-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
+      <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[56%] max-w-[230px] rounded-xl border border-mag-ink-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
         <div className="flex items-center gap-2">
           <Camera size={12} className="shrink-0 text-mag-primary-bright" />
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-text-muted">
+          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-ink-text-muted">
             Evidence
           </span>
         </div>
-        <div className="mt-2 font-mono text-[11px] text-mag-text-dim">
+        <div className="mt-2 font-mono text-[11px] text-mag-ink-text-dim">
           Case <span className="text-white">#4821</span>
         </div>
         <div className="mt-2 grid grid-cols-3 gap-1.5">
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="flex aspect-[4/3] items-center justify-center rounded-md border border-mag-border/50 bg-mag-surface-raised"
+              className="flex aspect-[4/3] items-center justify-center rounded-md border border-mag-ink-border/50 bg-mag-ink-surface"
             >
-              <Camera size={12} className="shrink-0 text-mag-text-muted" />
+              <Camera size={12} className="shrink-0 text-mag-ink-text-muted" />
             </div>
           ))}
         </div>
@@ -298,7 +298,7 @@ function Panel({ variant }: { variant: PreviewVariant }) {
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           <span className="h-px flex-1 bg-emerald-500/40" />
         </div>
-        <div className="mt-1.5 font-mono text-[11px] text-mag-text-muted">
+        <div className="mt-1.5 font-mono text-[11px] text-mag-ink-text-muted">
           6 items · chain verified
         </div>
       </div>
@@ -306,21 +306,23 @@ function Panel({ variant }: { variant: PreviewVariant }) {
   }
 
   return (
-    <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[58%] max-w-[235px] rounded-xl border border-mag-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
+    <div className="absolute right-2 top-2 sm:right-3 sm:top-3 w-[58%] max-w-[235px] rounded-xl border border-mag-ink-border/60 bg-mag-ink/90 p-3 backdrop-blur-sm">
       <div className="flex items-center gap-2">
         <Lock size={12} className="shrink-0 text-mag-primary-bright" />
-        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-text-muted">
+        <span className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-mag-ink-text-muted">
           Commands
         </span>
       </div>
       <div className="mt-2.5 space-y-1.5">
         <div className="flex items-center gap-2 rounded-lg border border-mag-primary/35 bg-mag-primary/[0.14] px-2 py-1.5">
           <Lock size={12} className="shrink-0 text-mag-primary-bright" />
-          <span className="font-mono text-[11px] font-bold text-mag-text">Lock screen</span>
+          <span className="font-mono text-[11px] font-bold text-mag-ink-text">Lock screen</span>
         </div>
-        <div className="flex items-center gap-2 rounded-lg border border-mag-border/50 bg-mag-surface/50 px-2 py-1.5">
-          <Volume2 size={12} className="shrink-0 text-mag-text-muted" />
-          <span className="font-mono text-[11px] font-semibold text-mag-text-dim">Sound siren</span>
+        <div className="flex items-center gap-2 rounded-lg border border-mag-ink-border/50 bg-mag-ink-surface/60 px-2 py-1.5">
+          <Volume2 size={12} className="shrink-0 text-mag-ink-text-muted" />
+          <span className="font-mono text-[11px] font-semibold text-mag-ink-text-dim">
+            Sound siren
+          </span>
         </div>
         <div className="flex items-center gap-2 rounded-lg border border-red-500/25 bg-red-500/[0.08] px-2 py-1.5">
           <Trash2 size={12} className="shrink-0 text-red-400" />
@@ -345,18 +347,18 @@ export function ProductPreview({
       role="img"
       aria-label={`Interface preview: Magneetar ${label} — ${title}`}
       className={cn(
-        'relative overflow-hidden rounded-xl border border-mag-border/60 bg-mag-ink shadow-elevation-4',
+        'relative overflow-hidden rounded-xl border border-mag-ink-border/60 bg-mag-ink shadow-elevation-4',
         className,
       )}
     >
       {/* Window chrome */}
-      <div className="flex items-center gap-2 border-b border-mag-border/50 bg-mag-landing-chrome px-3 py-2">
+      <div className="flex items-center gap-2 border-b border-mag-ink-border/50 bg-mag-ink-raised px-3 py-2">
         <div className="flex gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-mag-text-muted/40" />
-          <span className="h-2.5 w-2.5 rounded-full bg-mag-text-muted/40" />
-          <span className="h-2.5 w-2.5 rounded-full bg-mag-text-muted/40" />
+          <span className="h-2.5 w-2.5 rounded-full bg-mag-ink-text-muted/40" />
+          <span className="h-2.5 w-2.5 rounded-full bg-mag-ink-text-muted/40" />
+          <span className="h-2.5 w-2.5 rounded-full bg-mag-ink-text-muted/40" />
         </div>
-        <span className="mx-auto rounded-md bg-mag-surface px-3 py-0.5 font-mono text-[11px] text-mag-text-dim">
+        <span className="mx-auto rounded-md bg-mag-ink-surface px-3 py-0.5 font-mono text-[11px] text-mag-ink-text-dim">
           magneetar.me/dashboard
         </span>
         <span className="w-10" aria-hidden="true" />
@@ -370,12 +372,12 @@ export function ProductPreview({
           <MapCanvas />
 
           {/* Device chip — the one real status on screen */}
-          <div className="absolute left-2 top-2 sm:left-3 sm:top-3 flex items-center gap-2 rounded-lg border border-mag-border/50 bg-mag-ink/80 px-2.5 py-1.5 backdrop-blur-sm">
+          <div className="absolute left-2 top-2 sm:left-3 sm:top-3 flex items-center gap-2 rounded-lg border border-mag-ink-border/50 bg-mag-ink/80 px-2.5 py-1.5 backdrop-blur-sm">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
             </span>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-mag-text-dim">
+            <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-mag-ink-text-dim">
               Live · 3s ago
             </span>
           </div>
@@ -383,7 +385,7 @@ export function ProductPreview({
           <Panel variant={variant} />
 
           {/* Coordinates */}
-          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 hidden sm:flex items-center gap-1.5 rounded-md border border-mag-border/40 bg-mag-ink/80 px-2 py-1 font-mono text-[11px] text-mag-text-muted backdrop-blur-sm">
+          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 hidden sm:flex items-center gap-1.5 rounded-md border border-mag-ink-border/40 bg-mag-ink/80 px-2 py-1 font-mono text-[11px] text-mag-ink-text-muted backdrop-blur-sm">
             <MapPin size={12} className="shrink-0 text-mag-primary-bright" />
             6.5244° N, 3.3792° E
           </div>

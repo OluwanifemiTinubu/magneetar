@@ -35,12 +35,12 @@ export function Tabs({ tabs, activeTab, onTabChange }: TabsProps) {
                 'cursor-pointer transition-all duration-200',
                 'active:scale-[0.97] shrink-0',
                 isActive
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 shadow-[0_0_12px_rgba(16,185,129,0.15)]'
+                  ? 'bg-mag-primary/[0.08] text-mag-primary border border-mag-primary/30'
                   : 'text-mag-text-muted hover:text-mag-text hover:bg-surface-hover bg-transparent border border-transparent',
               )}
             >
               {Icon && (
-                <Icon size={12} className={isActive ? 'text-emerald-400' : 'text-mag-text-muted'} />
+                <Icon size={12} className={isActive ? 'text-mag-primary' : 'text-mag-text-muted'} />
               )}
               <span>{tab.label}</span>
               {tab.badge !== undefined && tab.badge > 0 && (

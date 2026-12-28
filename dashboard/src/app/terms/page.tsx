@@ -169,7 +169,7 @@ export default function TermsPage() {
             <span className="px-3 py-1.5 rounded-lg border-mag-border/50 bg-mag-surface text-[11px] font-mono text-mag-text-muted">
               VERSION 1.0
             </span>
-            <span className="px-3 py-1.5 rounded-lg border border-mag-primary/30 bg-mag-primary/[0.12] text-[11px] font-mono font-bold text-mag-primary-bright flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-lg border border-mag-primary/30 bg-mag-primary/[0.12] text-[11px] font-mono font-bold text-mag-primary flex items-center gap-1.5">
               <CheckCircle2 size={12} />
               NO-COVERT-SURVEILLANCE COMMITMENT
             </span>
@@ -199,7 +199,7 @@ export default function TermsPage() {
                         className="flex gap-3 text-[13.5px] leading-relaxed text-mag-text-muted"
                       >
                         <span
-                          className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-mag-border to-mag-primary-bright"
+                          className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-mag-border to-mag-primary"
                           aria-hidden="true"
                         />
                         <span>{point}</span>
@@ -222,7 +222,7 @@ export default function TermsPage() {
             Email{' '}
             <a
               href="mailto:legal@magneetar.me"
-              className="text-mag-text hover:text-mag-primary-bright font-semibold transition-colors"
+              className="text-mag-text hover:text-mag-primary font-semibold transition-colors"
             >
               legal@magneetar.me
             </a>{' '}

@@ -19,7 +19,7 @@ const SCREENSHOTS: Array<{
   {
     id: 'command',
     label: 'Command Center',
-    description: 'Black map, wine panels, one white pin — the live device, at a glance',
+    description: 'Black map, white pin, wine trail — the live device, at a glance',
   },
   {
     id: 'waari',
@@ -45,25 +45,20 @@ export function ProductShowcase() {
   const active = SCREENSHOTS[activeTab];
 
   return (
-    <section className="relative overflow-hidden bg-mag-bg py-28 sm:py-36">
-      {/* One wine glow, no second background */}
-      <div className="pointer-events-none absolute left-1/2 top-0 h-[380px] w-[720px] -translate-x-1/2 rounded-full bg-mag-primary/[0.07] blur-[120px]" />
-
+    <section className="section-darker relative overflow-hidden py-20 sm:py-28">
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         {/* Section header */}
         <div className="mb-12 text-center">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-mag-border/50 bg-mag-surface px-3 py-1">
-            <Monitor size={12} className="text-mag-primary-bright" />
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-mag-text-muted">
-              The product
-            </span>
+          <div className="badge-dark mb-5">
+            <Monitor size={12} className="text-mag-primary" />
+            <span>The product</span>
           </div>
-          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-mag-text sm:text-4xl">
             What you actually get.
           </h2>
           <p className="mx-auto max-w-lg text-base text-mag-text-muted">
             Four views of the command center. Every view is drawn from the same design tokens the
-            dashboard ships with — white, wine, black, one accent.
+            dashboard ships with — white, black and wine.
           </p>
         </div>
 
@@ -91,27 +86,27 @@ export function ProductShowcase() {
                   className={
                     'w-full rounded-xl border p-3.5 text-left transition-all duration-300 ' +
                     (selected
-                      ? 'border-mag-primary/40 bg-mag-surface-raised shadow-glow-sm'
-                      : 'border-mag-border/25 hover:border-mag-border/50 hover:bg-mag-surface')
+                      ? 'border-mag-primary/40 bg-mag-surface shadow-elevation-3'
+                      : 'border-mag-border/70 bg-transparent hover:border-mag-border-light hover:bg-mag-surface/70')
                   }
                 >
                   <div className="flex items-center gap-3">
                     <div
                       className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${
                         selected
-                          ? 'border-mag-primary/40 bg-mag-primary/[0.14]'
+                          ? 'border-mag-primary/30 bg-mag-primary/[0.08]'
                           : 'border-mag-border bg-mag-surface'
                       }`}
                     >
                       <Icon
                         size={16}
-                        className={selected ? 'text-mag-primary-bright' : 'text-mag-text-muted'}
+                        className={selected ? 'text-mag-primary' : 'text-mag-text-muted'}
                       />
                     </div>
                     <div className="min-w-0 flex-1">
                       <span
                         className={`text-sm font-bold transition-colors ${
-                          selected ? 'text-white' : 'text-mag-text-muted'
+                          selected ? 'text-mag-text' : 'text-mag-text-dim'
                         }`}
                       >
                         {s.label}
@@ -122,9 +117,7 @@ export function ProductShowcase() {
                         </p>
                       )}
                     </div>
-                    {selected && (
-                      <ChevronRight size={14} className="shrink-0 text-mag-primary-bright" />
-                    )}
+                    {selected && <ChevronRight size={14} className="shrink-0 text-mag-primary" />}
                   </div>
                 </button>
               );

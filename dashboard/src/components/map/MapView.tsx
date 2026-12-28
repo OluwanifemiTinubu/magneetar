@@ -153,8 +153,8 @@ async function initIcons() {
           </circle>
           <defs>
             <linearGradient id="deviceGrad" x1="4" y1="2" x2="40" y2="48" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#26071C"/>
-              <stop offset="100%" stop-color="#5A1C46"/>
+              <stop offset="0%" stop-color="#A8327F"/>
+              <stop offset="100%" stop-color="#6E1B4F"/>
             </linearGradient>
           </defs>
         </svg>
@@ -338,7 +338,7 @@ function DistanceOverlay({
       <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000]">
         <div className="bg-mag-surface-raised/95 backdrop-blur-xl border-mag-border px-4 py-2.5 flex items-center gap-2.5 animate-fade-in">
           <div className="w-2 h-2 rounded-full bg-amber-500" />
-          <span className="font-mono text-[11px] text-amber-400 font-bold uppercase tracking-wider">
+          <span className="font-mono text-[11px] text-amber-700 font-bold uppercase tracking-wider">
             OFFLINE
           </span>
           <div className="h-4 w-px border-mag-border" />
@@ -355,7 +355,7 @@ function DistanceOverlay({
       <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000]">
         <div className="bg-mag-surface-raised/95 backdrop-blur-xl border-mag-border px-4 py-2.5 flex items-center gap-2.5 animate-fade-in">
           <div className="w-2 h-2 rounded-full bg-amber-500" />
-          <span className="font-mono text-[11px] text-amber-400 font-bold uppercase tracking-wider">
+          <span className="font-mono text-[11px] text-amber-700 font-bold uppercase tracking-wider">
             SET POSITION
           </span>
           <span className="font-mono text-[11px] text-mag-text-muted font-bold">
@@ -403,7 +403,7 @@ function DistanceOverlay({
           </div>
           <div className="flex items-center gap-1.5 mt-2">
             <AlertTriangle size={12} className="text-amber-500 shrink-0" aria-hidden="true" />
-            <span className="font-mono text-[11px] text-amber-400 font-bold">
+            <span className="font-mono text-[11px] text-amber-700 font-bold">
               IP-derived (±{formatAccuracyMeters(userAccuracy!)}). Pin your spot for accuracy.
             </span>
           </div>
@@ -452,7 +452,7 @@ function DistanceOverlay({
         </span>
         <span className="font-mono text-[11px] text-mag-text-muted font-bold">away</span>
         {!userPinned && userAccuracy != null && userAccuracy > USER_ACCURACY_DISTANCE_MAX && (
-          <span className="font-mono text-[11px] text-amber-400 font-bold">
+          <span className="font-mono text-[11px] text-amber-700 font-bold">
             ±{formatAccuracyMeters(userAccuracy)}
           </span>
         )}
@@ -942,16 +942,16 @@ export function MapView() {
         </MapContainer>
       )}
 
-      {/* Unified map controls — bottom-right, premium dark glass panel */}
+      {/* Unified map controls — bottom-right, light glass panel */}
       <div className="absolute bottom-4 right-3 z-[1000] flex flex-col items-end gap-1.5 md:bottom-4 bottom-20">
-        <div className="bg-mag-surface-raised/90 backdrop-blur-xl border-mag-border rounded-2xl shadow-2xl p-1.5">
+        <div className="bg-mag-surface/95 backdrop-blur-xl border border-mag-border rounded-2xl shadow-elevation-3 p-1.5">
           <div className="grid grid-cols-2 gap-1">
             {/* Pin position */}
             <button
               onClick={() => setPinning(!pinning)}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all ${
                 pinning
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                  ? 'bg-mag-primary/15 text-mag-primary border border-mag-primary/30'
                   : 'bg-mag-surface-raised backdrop-blur text-mag-text-muted border-mag-border hover:bg-mag-surface hover:text-mag-text-dim'
               }`}
               title="Pin your position"
@@ -965,7 +965,7 @@ export function MapView() {
               onClick={() => setFollowDevice(!followDevice)}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all ${
                 followDevice
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20'
+                  ? 'bg-mag-primary/12 text-mag-primary border border-mag-primary/25'
                   : 'bg-mag-surface-raised backdrop-blur text-mag-text-muted border-mag-border hover:bg-mag-surface hover:text-mag-text-dim'
               }`}
               title={followDevice ? 'Stop following' : 'Follow device'}
@@ -1003,7 +1003,7 @@ export function MapView() {
               onClick={() => setShowSatellite(!showSatellite)}
               className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all ${
                 showSatellite
-                  ? 'bg-mag-primary/15 text-mag-primary-bright border border-mag-primary/25'
+                  ? 'bg-mag-primary/15 text-mag-primary border border-mag-primary/25'
                   : 'bg-mag-surface-raised backdrop-blur text-mag-text-muted border-mag-border hover:bg-mag-surface hover:text-mag-text-dim'
               }`}
               title={showSatellite ? 'Map view' : 'Satellite view'}
@@ -1037,7 +1037,7 @@ export function MapView() {
               <button
                 onClick={handleNavigate}
                 disabled={navigating}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/25 disabled:opacity-50"
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all bg-mag-primary/12 text-mag-primary border border-mag-primary/25 hover:bg-mag-primary/20 disabled:opacity-50"
                 title="Navigate to device"
               >
                 <Navigation size={12} aria-hidden="true" />
@@ -1065,7 +1065,7 @@ export function MapView() {
                 }}
                 className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold uppercase tracking-wider transition-all ${
                   showPathTracker
-                    ? 'bg-mag-primary/15 text-mag-primary-bright border border-mag-primary/25'
+                    ? 'bg-mag-primary/15 text-mag-primary border border-mag-primary/25'
                     : 'bg-mag-surface-raised backdrop-blur text-mag-text-muted border-mag-border hover:bg-mag-surface hover:text-mag-text-dim'
                 }`}
                 title={showPathTracker ? 'Close replay' : 'Replay trail'}

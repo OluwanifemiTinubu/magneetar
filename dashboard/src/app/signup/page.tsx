@@ -104,9 +104,9 @@ export default function SignupPage() {
   };
 
   const inputClass =
-    'w-full pl-10 pr-4 py-3 bg-mag-surface border-mag-border rounded-xl text-mag-text text-sm ' +
-    'placeholder:text-mag-text-muted focus:outline-none focus:border-mag-primary-bright focus:bg-mag-surface-raised ' +
-    'focus:ring-1 focus:ring-mag-primary-bright transition-all duration-200';
+    'w-full pl-10 pr-4 py-3 bg-mag-surface border border-mag-border rounded-xl text-mag-text text-sm ' +
+    'placeholder:text-mag-text-muted focus:outline-none focus:border-mag-primary ' +
+    'focus:ring-2 focus:ring-mag-primary/15 transition-all duration-200';
 
   return (
     <div className="min-h-screen bg-mag-bg text-mag-text relative overflow-hidden">
@@ -115,12 +115,14 @@ export default function SignupPage() {
       {/* ─── Split Layout ─────────────────────────────────────────────────── */}
       <div className="relative min-h-screen grid lg:grid-cols-2">
         {/* ─── Left — Brand Showcase ─────────────────────────────────────── */}
-        <div className="hidden lg:flex flex-col justify-between p-12 xl:p-16 border-r border-mag-border/50 bg-mag-bg relative overflow-hidden">
+        <div className="hidden lg:flex flex-col justify-between p-12 xl:p-16 border-r border-mag-border bg-mag-surface relative overflow-hidden">
           <div className="relative">
             <Link href="/" className="inline-flex items-center gap-2.5 group">
               <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
               <div className="leading-none">
-                <div className="text-white text-[15px] font-bold tracking-[0.25em]">MAGNEETAR</div>
+                <div className="text-[15px] font-bold tracking-[0.25em] text-mag-text">
+                  MAGNEETAR
+                </div>
                 <div className="text-[11px] font-mono text-mag-text-muted tracking-[0.3em] mt-1">
                   COMMAND CENTER
                 </div>
@@ -133,7 +135,7 @@ export default function SignupPage() {
             >
               One account.
               <br />
-              <span className="text-mag-text-muted">Every device protected.</span>
+              <span className="text-mag-primary">Every device protected.</span>
             </h1>
             <p
               className="mt-5 text-mag-text-muted leading-relaxed max-w-md text-[15px] animate-fade-slide"
@@ -151,7 +153,7 @@ export default function SignupPage() {
             {PERKS.map((perk) => (
               <div key={perk} className="flex items-start gap-3.5">
                 <div className="w-6 h-6 rounded-full border border-mag-primary/30 bg-mag-primary/[0.12] flex items-center justify-center shrink-0 mt-0.5">
-                  <Check size={12} className="text-mag-primary-bright" />
+                  <Check size={12} className="text-mag-primary" />
                 </div>
                 <span className="text-mag-text-dim text-[13.5px] leading-relaxed">{perk}</span>
               </div>
@@ -164,7 +166,7 @@ export default function SignupPage() {
           >
             <ProductPreview variant="command" />
             <figcaption className="mt-3 text-center text-[11px] font-mono text-mag-text-muted">
-              Interface preview · white, wine, black
+              Interface preview · no live account data shown
             </figcaption>
           </figure>
         </div>
@@ -181,7 +183,9 @@ export default function SignupPage() {
             <Link href="/" className="lg:hidden inline-flex items-center gap-2.5 mb-10">
               <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
               <div className="leading-none">
-                <div className="text-white text-[15px] font-bold tracking-[0.25em]">MAGNEETAR</div>
+                <div className="text-[15px] font-bold tracking-[0.25em] text-mag-text">
+                  MAGNEETAR
+                </div>
                 <div className="text-[11px] font-mono text-mag-text-muted tracking-[0.3em] mt-1">
                   COMMAND CENTER
                 </div>
@@ -190,10 +194,10 @@ export default function SignupPage() {
 
             {/* Heading */}
             <div className="mb-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border-mag-border/50 bg-mag-surface mb-4">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-mag-border bg-mag-surface px-3 py-1">
                 <span className="relative flex w-1.5 h-1.5">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-mag-primary-bright opacity-60 animate-ping" />
-                  <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-mag-primary-bright" />
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-mag-primary opacity-60 animate-ping" />
+                  <span className="relative inline-flex rounded-full w-1.5 h-1.5 bg-mag-primary" />
                 </span>
                 <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
                   FREE · NO CARD REQUIRED
@@ -211,7 +215,7 @@ export default function SignupPage() {
             <div
               ref={cardRef}
               onMouseMove={handleCardMove}
-              className="spotlight-card relative rounded-2xl border-mag-border/50 bg-mag-surface/80 backdrop-blur-xl p-7 sm:p-8 shadow-2xl shadow-black/50"
+              className="spotlight-card relative rounded-2xl border border-mag-border bg-mag-surface p-7 shadow-elevation-3 sm:p-8"
             >
               <div className="relative z-10">
                 <form onSubmit={handleSignup} noValidate>
@@ -333,7 +337,7 @@ export default function SignupPage() {
                     {error && (
                       <div
                         key={error}
-                        className="flex items-center gap-3 text-red-400 text-[12px] font-mono bg-red-500/[0.06] border border-red-500/15 rounded-xl px-4 py-3 animate-shake"
+                        className="flex items-center gap-3 text-red-600 text-[12px] font-mono bg-red-500/[0.06] border border-red-500/15 rounded-xl px-4 py-3 animate-shake"
                         role="alert"
                       >
                         <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
@@ -345,7 +349,7 @@ export default function SignupPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="group relative w-full py-3.5 rounded-xl text-[12px] font-bold uppercase tracking-[0.2em] font-mono bg-mag-primary text-white shadow-glow-md hover:bg-mag-primary-dim hover:shadow-glow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] overflow-hidden"
+                      className="group relative w-full py-3.5 rounded-xl text-[12px] font-bold uppercase tracking-[0.2em] font-mono bg-mag-primary text-white shadow-glow-md hover:bg-mag-primary-dim hover:shadow-glow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98] overflow-hidden"
                     >
                       <span className="absolute inset-y-0 -left-full w-1/2 bg-white/15 blur-md animate-shimmer" />
                       <span className="relative flex items-center justify-center gap-2.5">
@@ -375,7 +379,7 @@ export default function SignupPage() {
               Already have an account?{' '}
               <Link
                 href="/login"
-                className="text-mag-primary-bright hover:text-mag-text font-semibold transition-colors"
+                className="text-mag-primary hover:text-mag-primary-dim font-semibold transition-colors"
               >
                 Sign in
               </Link>

@@ -37,12 +37,12 @@ export function MobileTabBar({ tabs, activeTab, onTabChange, className }: Mobile
                 'text-[11px] font-mono font-bold uppercase tracking-wider',
                 'transition-all duration-200 active:scale-[0.95] shrink-0',
                 isActive
-                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'
+                  ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/25'
                   : 'text-mag-text-muted bg-mag-surface/30 border border-transparent hover:text-mag-text hover:bg-mag-surface-raised/40',
               )}
             >
               {Icon && (
-                <Icon size={12} className={isActive ? 'text-emerald-400' : 'text-mag-text-muted'} />
+                <Icon size={12} className={isActive ? 'text-emerald-700' : 'text-mag-text-muted'} />
               )}
               {tab.label}
             </button>

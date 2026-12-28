@@ -169,7 +169,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
       <div
         className={cn('flex items-center justify-center h-64 bg-mag-surface rounded-lg', className)}
       >
-        <div className="text-red-400">{error}</div>
+        <div className="text-red-600">{error}</div>
       </div>
     );
   }
@@ -188,7 +188,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
                 'px-2 py-1 text-xs font-medium rounded transition-colors',
                 timeFilter === filter
                   ? 'bg-mag-primary text-white'
-                  : 'text-mag-text-muted hover:text-white',
+                  : 'text-mag-text-muted hover:text-mag-text',
               )}
             >
               {filter === 'all' ? 'All' : filter}
@@ -202,7 +202,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
             onClick={() => setShowTrail(!showTrail)}
             className={cn(
               'p-1.5 rounded transition-colors',
-              showTrail ? 'bg-mag-primary text-white' : 'text-mag-text-muted hover:text-white',
+              showTrail ? 'bg-mag-primary text-white' : 'text-mag-text-muted hover:text-mag-text',
             )}
             title="Show trail"
           >
@@ -212,7 +212,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
             onClick={() => setShowHeat(!showHeat)}
             className={cn(
               'p-1.5 rounded transition-colors',
-              showHeat ? 'bg-orange-600 text-white' : 'text-mag-text-muted hover:text-white',
+              showHeat ? 'bg-mag-primary text-white' : 'text-mag-text-muted hover:text-mag-text',
             )}
             title="Show heatmap"
           >
@@ -220,7 +220,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
           </button>
           <button
             onClick={handleExport}
-            className="p-1.5 text-mag-text-muted hover:text-white transition-colors"
+            className="p-1.5 text-mag-text-muted hover:text-mag-text transition-colors"
             title="Export CSV"
           >
             <Download className="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
       {stats && (
         <div className="absolute bottom-2 left-2 z-[1000] bg-mag-surface-raised/80 backdrop-blur rounded-lg p-2 text-xs">
           <div className="text-mag-text">
-            <span className="font-medium text-white">{stats.count}</span> points
+            <span className="font-medium text-mag-text">{stats.count}</span> points
             <span className="text-mag-text-muted mx-1">·</span>
             <Clock className="w-3 h-3 inline mr-1 text-mag-text-muted" />
             {stats.timeSpan}
@@ -246,7 +246,7 @@ export function LocationHeatmap({ deviceId, className }: LocationHeatmapProps) {
         <div className="flex items-center gap-1">
           <div className="w-3 h-3 rounded-full bg-mag-primary" />
           <span className="text-mag-text-muted">Oldest</span>
-          <div className="flex-1 h-1 bg-gradient-to-r from-[#5A1C46] via-[#8A2868] via-[#A8327F] to-[#E47CC0] rounded mx-1" />
+          <div className="flex-1 h-1 bg-gradient-to-r from-[#D6C4BE] via-[#A8327F] to-[#8A2868] rounded mx-1" />
           <span className="text-mag-text-muted">Newest</span>
           <div className="w-3 h-3 rounded-full bg-red-500" />
         </div>

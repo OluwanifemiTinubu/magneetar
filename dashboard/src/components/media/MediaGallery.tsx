@@ -215,7 +215,7 @@ export function MediaGallery() {
                   }}
                 />
                 {playError && (
-                  <div className="mt-3 text-[11px] font-mono text-red-400 animate-fade-in">
+                  <div className="mt-3 text-[11px] font-mono text-red-600 animate-fade-in">
                     {playError}
                   </div>
                 )}
@@ -271,7 +271,7 @@ export function MediaGallery() {
           </div>
 
           {deleted && (
-            <div className="mb-2.5 flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/15 text-emerald-400 text-[11px] font-mono font-bold animate-fade-in">
+            <div className="mb-2.5 flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/15 text-emerald-700 text-[11px] font-mono font-bold animate-fade-in">
               <ShieldCheck size={12} />
               {deleted}
             </div>
@@ -390,7 +390,7 @@ export function MediaGallery() {
             <div className="relative mag-panel-elevated w-full max-w-sm p-5 space-y-4 animate-fade-in">
               <div className="flex items-start gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center shrink-0">
-                  <Trash2 size={14} className="text-red-400" />
+                  <Trash2 size={14} className="text-red-600" />
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-bold text-mag-text tracking-wide">DELETE MEDIA</div>
@@ -407,7 +407,7 @@ export function MediaGallery() {
               </div>
 
               <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-amber-500/5 border border-amber-500/12">
-                <Lock size={12} className="text-amber-400 shrink-0 mt-0.5" />
+                <Lock size={12} className="text-amber-700 shrink-0 mt-0.5" />
                 <div className="text-[11px] font-mono text-mag-text-dim leading-relaxed">
                   Deletions require a step-up password:{' '}
                   <span className="font-bold text-mag-text">{stepUpPasswordHint()}</span>.
@@ -426,7 +426,7 @@ export function MediaGallery() {
               />
 
               {deleteError && (
-                <div className="text-[11px] font-mono text-red-400 animate-fade-in">
+                <div className="text-[11px] font-mono text-red-600 animate-fade-in">
                   {deleteError}
                 </div>
               )}

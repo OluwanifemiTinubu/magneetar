@@ -49,8 +49,8 @@ export default function ForgotPasswordPage() {
 
   const inputClass =
     'w-full pl-10 pr-4 py-3 bg-mag-surface border-mag-border rounded-xl text-mag-text text-sm ' +
-    'placeholder:text-mag-text-muted focus:outline-none focus:border-mag-primary-bright focus:bg-mag-surface-raised ' +
-    'focus:ring-1 focus:ring-mag-primary-bright transition-all duration-200';
+    'placeholder:text-mag-text-muted focus:outline-none focus:border-mag-primary ' +
+    'focus:ring-2 focus:ring-mag-primary/15 transition-all duration-200';
 
   return (
     <div className="min-h-screen bg-mag-bg text-mag-text relative overflow-hidden">
@@ -67,32 +67,32 @@ export default function ForgotPasswordPage() {
           <Link href="/" className="inline-flex items-center gap-2.5 mb-8">
             <img src="/brand/mark.svg" alt="Magneetar" className="w-9 h-9 rounded-lg" />
             <div className="leading-none">
-              <div className="text-white text-[15px] font-bold tracking-[0.25em]">MAGNEETAR</div>
+              <div className="text-[15px] font-bold tracking-[0.25em] text-mag-text">MAGNEETAR</div>
               <div className="text-[11px] font-mono text-mag-text-muted tracking-[0.3em] mt-1">
                 COMMAND CENTER
               </div>
             </div>
           </Link>
 
-          <div className="relative rounded-2xl border-mag-border/50 bg-mag-surface/80 backdrop-blur-xl p-7 sm:p-8 shadow-2xl shadow-black/50 spotlight-card">
+          <div className="relative rounded-2xl border border-mag-border bg-mag-surface p-7 shadow-elevation-3 sm:p-8 spotlight-card">
             {sent ? (
               <div className="animate-fade-in">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center">
-                    <CheckCircle2 size={18} className="text-emerald-400" />
+                    <CheckCircle2 size={18} className="text-emerald-700" />
                   </div>
-                  <h2 className="text-lg font-display font-extrabold tracking-tight text-white">
+                  <h2 className="text-lg font-display font-extrabold tracking-tight text-mag-text">
                     Check your inbox
                   </h2>
                 </div>
                 <p className="text-[13px] text-mag-text-dim leading-relaxed mb-6">
-                  If <span className="text-white/70 font-semibold">{email}</span> is registered to
+                  If <span className="font-semibold text-mag-text">{email}</span> is registered to
                   an account, a password reset link is on its way. The link expires within 30
                   minutes — and each reset invalidates any previous link.
                 </p>
                 <Link
                   href="/login"
-                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright hover:text-mag-text transition-colors"
+                  className="inline-flex items-center gap-2 py-2 text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary hover:text-mag-text transition-colors"
                 >
                   <ArrowLeft size={14} />
                   Back to sign in
@@ -102,10 +102,10 @@ export default function ForgotPasswordPage() {
               <>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center">
-                    <ShieldCheck size={18} className="text-emerald-400" />
+                    <ShieldCheck size={18} className="text-emerald-700" />
                   </div>
                   <div>
-                    <h2 className="text-lg font-display font-extrabold tracking-tight text-white">
+                    <h2 className="text-lg font-display font-extrabold tracking-tight text-mag-text">
                       Reset your password
                     </h2>
                     <div className="text-[11px] font-mono text-mag-text-muted font-bold mt-0.5 uppercase tracking-[0.2em]">
@@ -149,7 +149,7 @@ export default function ForgotPasswordPage() {
                   {error && (
                     <div
                       key={error}
-                      className="flex items-center gap-3 text-red-400 text-[12px] font-mono bg-red-500/[0.06] border border-red-500/15 rounded-xl px-4 py-3 animate-shake"
+                      className="flex items-center gap-3 text-red-600 text-[12px] font-mono bg-red-500/[0.06] border border-red-500/15 rounded-xl px-4 py-3 animate-shake"
                       role="alert"
                     >
                       <span>{error}</span>

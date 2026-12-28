@@ -65,7 +65,7 @@ export const MagButton = forwardRef<HTMLButtonElement, MagButtonProps>(
       danger:
         'bg-red-500 text-white shadow-glow-md hover:bg-red-400 hover:shadow-glow-lg hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed',
       subtle:
-        'bg-emerald-500/15 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/25 hover:text-emerald-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed',
+        'bg-emerald-500/15 text-emerald-700 border border-emerald-500/20 hover:bg-emerald-500/25 hover:text-emerald-800 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed',
     };
 
     const sizes: Record<MagButtonSize, string> = {
@@ -76,8 +76,8 @@ export const MagButton = forwardRef<HTMLButtonElement, MagButtonProps>(
 
     const state = cn(
       loading && 'opacity-70 cursor-wait',
-      success && 'bg-emerald-500/20 text-emerald-400 border-emerald-500/20',
-      error && 'bg-red-500/20 text-red-400 border-red-500/20',
+      success && 'bg-emerald-500/20 text-emerald-700 border-emerald-500/20',
+      error && 'bg-red-500/20 text-red-600 border-red-500/20',
     );
 
     const leftIcon = startIcon ?? (icon && iconPosition === 'left' && icon);
@@ -149,7 +149,7 @@ export const MagInput = forwardRef<HTMLInputElement, MagInputProps>(
           <p className="text-[11px] font-mono text-mag-text-muted leading-relaxed">{hint}</p>
         )}
         {error && typeof error === 'string' && (
-          <p className="text-[11px] font-mono text-red-400 leading-relaxed">{error}</p>
+          <p className="text-[11px] font-mono text-red-600 leading-relaxed">{error}</p>
         )}
       </div>
     );
@@ -194,7 +194,7 @@ export const MagSelect = forwardRef<HTMLSelectElement, MagSelectProps>(
             </option>
           ))}
         </select>
-        {error && <p className="text-[11px] font-mono text-red-400 leading-relaxed">{error}</p>}
+        {error && <p className="text-[11px] font-mono text-red-600 leading-relaxed">{error}</p>}
       </div>
     );
   },

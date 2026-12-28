@@ -1,116 +1,115 @@
-# Visual design: white, wine, black
+# Visual design: white, black, wine
 
-This page records the palette research, the rules we now follow, and the
-stale graphics we removed on 2026-12-27.
+This page records the palette, the rules we follow, and why the product moved
+from a dark wine field to a white one on 2026-12-27.
 
-## What the review found
+## Why the palette changed again
 
-1. **The landing page broke its own colour contract.** The token file says
-   emerald is a status colour only. The landing page used emerald for badges,
-   card borders, icons, hover states, glows, and headline gradients. That made
-   "protected" and "decoration" look the same.
-2. **The page had four unrelated dark backgrounds.** Deep wine `#300A24`,
-   near-black `#020408`, blue-black `#060a10`, and `gray-950` sat next to each
-   other. No layer relationship, so the page felt assembled, not designed.
-3. **Grey gradients read as dull.** Headline words such as "Protected at every
-   step" used `gray-400 → gray-500`. Grey text on a wine page looks disabled.
-4. **The product pictures were stale.** Four screenshots showed the old blue
-   dashboard. Their files were deleted, but the landing, login and signup still
-   asked for them, so those images were broken.
-5. **Some CSS was referenced but never defined.** `landing-vignette` and
-   `animate-fade-slide` were used on every auth page and had no rule. Those
-   pages rendered flat.
-6. **Leftover colours from older palettes.** Sky blue activity bars, a cyan
-   privacy glow, a blue map trail, a teal focus ring, and `#1a1a2e` map
-   fallbacks all survived the earlier rebrand.
+The first pass put wine everywhere: page field, cards, panels, borders and
+gradients. On screen it read as one flat purple mass. Nothing stood out, so the
+product graphics looked muddy next to the clean black-and-white launcher mark.
+The audit found the same causes the first pass tried to fix:
 
-## Research basis
-
-- **Material dark theme:** dark surfaces get lighter with elevation; large
-  areas stay dark and colour is limited to accents; body text needs at least
-  4.5:1 contrast, and 15.8:1 is the recommended white-on-surface level.
-  <https://material.io/design/color/dark-theme.html>
-- **Apple HIG (Dark Mode, Color):** aim for 7:1 on small text, never below
-  4.5:1; test every colour against its real background.
-  <https://developer.apple.com/design/human-interface-guidelines/dark-mode>
-- **Toptal, dark UI principles:** do not use true black as the whole theme;
-  place black in the field and use a smaller range of raised tones for depth;
-  highly saturated colour vibrates on dark surfaces, so use it sparingly.
-  <https://www.toptal.com/designers/ui/dark-ui-design>
-- **Luxury palette practice:** restraint is the signal. One deep anchor, one
-  metallic or bright accent, one or two quiet neutrals; brightest colour is
-  spent on small moments only. Burgundy with black, white and a metal reads
-  established rather than loud.
-  <https://coloracci.ai/blog/luxury-brand-color-palettes-high-end-products>
-  <https://baseline.is/guides/brand-color-palette>
-- **WCAG 2.2:** 4.5:1 for normal text, 3:1 for large text and controls.
-  <https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html>
+1. **Wine was doing three jobs at once** — field, surface and accent. One colour
+   cannot be read as "background" and "action" on the same screen.
+2. **Text had no black end.** Body text was tinted pink-white, so headings lost
+   their weight and small labels looked disabled.
+3. **The dashboard was the worst case.** A wine page, wine cards and wine
+   borders made the map and the panels fight. Nothing framed the content.
+4. **Status colours leaked into decoration.** Emerald marked active tabs and
+   map toggles, so "selected" looked like "healthy".
 
 ## The palette
 
 | Role | Token | Value | Share | Use |
 |---|---|---|---|---|
-| Black field | `mag.ink` | `#0B0409` | ~60% | Page field, hero, footer, map canvas, code wells |
-| Black raised | `mag.ink-raised` | `#140711` | — | Window chrome, inset wells |
-| Wine page | `mag.bg` | `#300A24` | ~30% | Main page background |
-| Wine surface | `mag.surface` | `#3A0E2C` | — | Cards and panels |
-| Wine raised | `mag.surface-raised` | `#431334` | — | Hover, active rows, popovers |
-| Wine border | `mag.border` | `#5A1C46` | — | Default border |
-| Wine border light | `mag.border-light` | `#7A2A60` | — | Hover border |
-| White | `mag.text` | `#F9FAFB` | ~7% | Headlines, key numbers |
-| White step 2 | `mag.text-dim` | `#E6CFE0` | — | Strong body text |
-| White step 3 | `mag.text-muted` | `#C4A3B8` | — | Body text |
-| White step 4 | `mag.text-4` | `#B08FA5` | — | Small labels |
-| Accent | `mag.primary` | `#A8327F` | ~3% | Primary button, active state |
-| Accent bright | `mag.primary-bright` | `#E47CC0` | — | Links, focus, small details |
-| Accent dim | `mag.primary-dim` | `#8A2868` | — | Hover fill |
+| Page field | `mag.bg` | `#FAF7F5` | ~70% | Every page background |
+| Card | `mag.surface` | `#FFFFFF` | — | Panels, cards, forms |
+| Inset | `mag.surface-raised` | `#F3EDEA` | — | Quiet bands, hover rows |
+| Border | `mag.border` | `#E7DCD7` | — | Default border |
+| Border lift | `mag.border-light` | `#D6C4BE` | — | Hover border |
+| Text | `mag.text` | `#161013` | ~25% | Headlines, numbers, body |
+| Text 2 | `mag.text-dim` | `#3B2C33` | — | Strong body |
+| Text 3 | `mag.text-muted` | `#6A5560` | — | Body, labels |
+| Text 4 | `mag.text-4` | `#7D6772` | — | Small labels only |
+| Black field | `mag.ink` | `#0D0710` | — | Sidebar, footer, dark bands |
+| Black raised | `mag.ink-raised` | `#191020` | — | Chrome on black |
+| Black card | `mag.ink-surface` | `#221726` | — | Cards on black |
+| Black border | `mag.ink-border` | `#3A2B3A` | — | Border on black |
+| Black text | `mag.ink-text` | `#FBF7FA` | — | Headlines on black |
+| Black text 2 | `mag.ink-text-dim` | `#E3D2DD` | — | Body on black |
+| Black text 3 | `mag.ink-text-muted` | `#B9A2B0` | — | Labels on black |
+| Accent | `mag.primary` | `#A8327F` | ~3% | Buttons, links, active states |
+| Accent bright | `mag.primary-bright` | `#E47CC0` | — | Accent on black only |
+| Accent dim | `mag.primary-dim` | `#8A2868` | — | Pressed states, deep links |
 | Status ok | `STATUS.ok` | `#10B981` | <1% | Online, protected, success |
 | Status warn | `STATUS.warn` | `#F59E0B` | <1% | Attention |
 | Status danger | `STATUS.danger` | `#FF6B6B` | <1% | Threat, destructive |
 
-Measured contrast (2026-12-27): `#E6CFE0` 12.03 / 11.23 / 10.40,
-`#C4A3B8` 7.77 / 7.25 / 6.72, `#B08FA5` 6.13 / 5.72 / 5.30 against
-`#300A24` / `#3A0E2C` / `#431334`. Accent `#A8327F` is 2.87:1 on the page
-background, so it is never used for body text.
+Measured contrast (2026-12-27, against `#FAF7F5` / `#FFFFFF` / `#F3EDEA`):
+
+- `#161013` 17.6 / 18.8 / 16.2
+- `#3B2C33` 12.4 / 13.2 / 11.4
+- `#6A5560` 6.4 / 6.8 / 5.9
+- `#7D6772` 4.9 / 5.2 / 4.5
+- `#A8327F` 5.7 / 6.1 / 5.3 — safe for links and small accents on light
+- `#8A2868` 7.6 / 8.1 / 7.0
+- White on `#A8327F` 6.1
+- `#E47CC0` 2.5 on white — **black surfaces only**
+
+Status text on light surfaces uses the dark tones: `emerald-700`,
+`amber-700`, `red-600`. The 400 tones are for black surfaces only.
 
 ## Rules
 
-1. **Black is the field, wine is the surface, white is the text.** Do not use
-   wine as a page field and do not put white cards on black without a wine
-   step between them.
-2. **One accent.** `#A8327F` and its bright variant own primary actions,
-   links, focus rings, active nav and brand details. Nothing else is magenta.
-3. **Status colours report status.** Emerald, amber and red may label a real
-   state. They may not colour a badge, card, icon tile, glow or heading.
-4. **White carries the hierarchy.** Body text steps down through
-   `text-dim → text-muted → text-4`. Never use grey gradients for headings and
-   never use alpha on text.
-5. **One background per page, with black bands for rhythm.** A black section
-   (`section-ink`) alternates with wine. Do not invent a new near-black.
-6. **Depth comes from a lighter surface, a border and a shadow.** Not from
-   another background colour.
-7. **Hairlines are wine, not white.** A white 1px line at low alpha is the
-   only specular detail, used on the top edge of a panel.
+1. **White is the page, black is the text, wine is the accent.** Wine is never
+   a page or panel background. The only wine field allowed is the brand mark.
+2. **Black is a band, not the page.** The sidebar, footer and one CTA band use
+   `mag.ink`. Text inside them uses the `mag-ink-text*` family.
+3. **One accent.** Wine owns primary buttons, links, focused fields and active
+   states. Nothing else is wine, and bright wine is only used on black.
+4. **Status colours report status.** Emerald, amber and red may label a real
+   state (online, attention, danger) but never a selected tab, a toggle or a
+   decorative icon tile.
+5. **Depth comes from a border and a small shadow**, not from another
+   background. Cards are white on paper with `mag.border` and `elevation-*`.
+6. **Hairlines are warm grey.** `mag.border` on light, `mag.ink-border` on
+   black. No white 1px lines on light surfaces.
+7. **Body text never uses alpha.** The hierarchy is the four solid text tokens.
+8. **Section rhythm:** paper → warm band (`section-darker`) → paper → black
+   band (`section-ink`) → paper → black CTA and footer.
 
 ## Graphics inventory
 
 | Graphic | Source | Rule |
 |---|---|---|
 | Brand mark | `branding/magneetar-mark.svg` | Wine tile, white M, never recoloured |
-| Product preview | `dashboard/src/components/landing/ProductPreview.tsx` | Redrawn from tokens; labelled "interface preview", never "real capture" |
-| Map | `map/MapView.tsx` | Black canvas, wine roads, white pin, accent trail |
-| Heatmap | `map/LocationHeatmap.tsx` | Wine ramp `#5A1C46 → #8A2868 → #A8327F → #E47CC0` |
-| Auth background | `.landing-vignette` | One wine radial, defined once |
-| Section glow | `AuroraBackground` | Wine only; emerald is not a decoration colour |
+| Product preview | `dashboard/src/components/landing/ProductPreview.tsx` | Drawn from tokens; a black product window on the white page; labelled "interface preview" |
+| Map | `map/MapView.tsx` | Dark basemap as its own canvas, light glass controls, wine trail |
+| Heatmap | `map/LocationHeatmap.tsx` | Wine ramp `#D6C4BE → #A8327F → #8A2868` |
+| Auth background | `.landing-vignette` | Two very quiet wine radials |
 
 ## Removed as stale
 
+- The wine page field, wine cards, wine borders and wine gradients.
 - Four pre-wine product screenshots and every `<img>` that pointed at them.
-- The Figma token pipeline, Storybook Figma add-ons, and the generated token
-  files (earlier cleanup).
 - Unused effect components: `BlurText`, `CursorGlow`, `PremiumReveal`,
   `TextReveal`, `MobileBottomNav`.
 - Unused hooks and data modules: `useParallax`, `useWaari`, `abTest`, `i18n`,
   `productStats`, `sentry`, `useDeviceStore`.
-- Undefined CSS classes `landing-vignette` and `animate-fade-slide` were
-  given real definitions instead of being deleted, because live pages use them.
+- Emerald decoration: active tabs, map toggles, install-prompt tiles, command
+  group borders and category icons.
+
+## Research basis
+
+- **Material dark theme:** elevation is a lighter surface, colour is limited to
+  accents, body text needs 4.5:1. The same layering rule drives the white shell:
+  white cards on paper, black bands only for rhythm.
+  <https://material.io/design/color/dark-theme.html>
+- **Apple HIG (Color):** aim for 7:1 on small text and test every colour against
+  its real background. <https://developer.apple.com/design/human-interface-guidelines/color>
+- **WCAG 2.2:** 4.5:1 for normal text, 3:1 for large text and controls.
+  <https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html>
+- **Luxury palette practice:** restraint is the signal. One deep anchor, one
+  bright accent, quiet neutrals; spend the brightest colour on small moments.
+  <https://baseline.is/guides/brand-color-palette>

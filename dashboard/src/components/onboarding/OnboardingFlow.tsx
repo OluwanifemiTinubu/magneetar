@@ -133,7 +133,7 @@ export function OnboardingFlow({
           <Icon size={32} className={`text-${step.color}-400`} />
         </div>
         {/* Title */}
-        <h2 className="text-2xl font-bold text-white mb-3 animate-fade-in">{step.title}</h2>
+        <h2 className="text-2xl font-bold text-mag-text mb-3 animate-fade-in">{step.title}</h2>
         {/* Description */}{' '}
         <p className="text-mag-text-muted text-base leading-relaxed mb-4 animate-fade-in">
           {step.description}
@@ -141,8 +141,8 @@ export function OnboardingFlow({
         {/* Highlight badge */}
         {step.highlight && (
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-8 animate-fade-in">
-            <Zap size={12} className="text-emerald-400" />
-            <span className="text-[11px] font-mono font-bold text-emerald-400 uppercase tracking-wider">
+            <Zap size={12} className="text-emerald-700" />
+            <span className="text-[11px] font-mono font-bold text-emerald-700 uppercase tracking-wider">
               {step.highlight}
             </span>
           </div>

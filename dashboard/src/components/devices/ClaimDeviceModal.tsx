@@ -94,7 +94,7 @@ export function ClaimDeviceModal({ onClose }: { onClose: () => void }) {
           <form onSubmit={submit} className="p-5 space-y-4">
             {/* How-to hint */}
             <div className="flex items-start gap-2.5 rounded-xl border border-mag-border/30 bg-mag-bg/40 p-3">
-              <Smartphone size={14} className="text-mag-primary-bright shrink-0 mt-0.5" />
+              <Smartphone size={14} className="text-mag-primary shrink-0 mt-0.5" />
               <p className="text-[11px] font-mono text-mag-text-dim leading-relaxed">
                 On the phone, open the Magneetar app → Home screen shows the
                 <span className="text-mag-primary"> Device ID</span> and
@@ -141,7 +141,7 @@ export function ClaimDeviceModal({ onClose }: { onClose: () => void }) {
             </div>
 
             {error && (
-              <div className="text-[11px] font-mono text-red-400 bg-red-500/[0.06] border border-red-500/15 rounded-lg px-3 py-2.5 leading-relaxed">
+              <div className="text-[11px] font-mono text-red-600 bg-red-500/[0.06] border border-red-500/15 rounded-lg px-3 py-2.5 leading-relaxed">
                 {error}
               </div>
             )}

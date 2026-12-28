@@ -1,7 +1,6 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import { Spotlight } from '@/components/ui/Spotlight';
 
 const WHY_MAGNEETAR = [
   {
@@ -38,48 +37,44 @@ const WHY_MAGNEETAR = [
 
 export function ComparisonTable() {
   return (
-    <Spotlight
-      className="py-20 sm:py-28 bg-mag-bg relative overflow-hidden"
-      color="rgba(168,50,127,0.12)"
-    >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8">
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border-mag-border/50 bg-mag-surface mb-5">
-            <Check size={12} className="text-mag-primary-bright" />
-            <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
-              WHY MAGNEETAR
-            </span>
+    <section className="relative overflow-hidden bg-mag-bg py-20 sm:py-28">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="mb-16 text-center">
+          <div className="badge-dark mb-5">
+            <Check size={12} className="text-mag-primary" />
+            <span>WHY MAGNEETAR</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
+          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-mag-text sm:text-4xl">
             Not just another tracker.
           </h2>
-          <p className="text-mag-text-muted text-base max-w-lg mx-auto">
+          <p className="mx-auto max-w-lg text-base text-mag-text-muted">
             Google Find My Device doesn&apos;t work on most budget phones. Samsung only works on
             Samsung. Magneetar was built for everyone else.
           </p>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
+
+        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-2 lg:grid-cols-3">
           {WHY_MAGNEETAR.map((item) => (
             <div
               key={item.title}
-              className="flex flex-col rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg p-6 hover:border-mag-primary/30 transition-all duration-300 group"
+              className="group flex flex-col rounded-2xl border border-mag-border bg-mag-surface p-6 shadow-elevation-1 transition-all duration-300 hover:border-mag-primary/35 hover:shadow-elevation-3"
             >
-              <div className="w-9 h-9 rounded-lg bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center shrink-0 transition-all group-hover:bg-mag-primary/[0.18] mb-4">
-                <Check size={16} className="text-mag-primary-bright transition-colors" />
+              <div className="mb-4 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-mag-primary/25 bg-mag-primary/[0.07] transition-all group-hover:bg-mag-primary/[0.12]">
+                <Check size={16} className="text-mag-primary" />
               </div>
-              <div className="text-mag-text font-semibold text-sm group-hover:text-white transition-colors">
+              <div className="text-sm font-semibold text-mag-text transition-colors group-hover:text-mag-primary-dim">
                 {item.title}
               </div>
-              <div className="text-[12.5px] text-mag-text-muted leading-relaxed mt-2">
+              <div className="mt-2 text-[12.5px] leading-relaxed text-mag-text-muted">
                 {item.description}
               </div>
             </div>
           ))}
-        </div>{' '}
-        <p className="text-[11px] font-mono text-mag-text-muted text-center mt-8">
+        </div>
+        <p className="mt-8 text-center font-mono text-[11px] text-mag-text-muted">
           Built in Lagos, Nigeria. Designed for the 25M+ phones stolen every year.
         </p>
       </div>
-    </Spotlight>
+    </section>
   );
 }

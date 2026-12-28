@@ -57,42 +57,40 @@ const ARCHITECTURE_FACTS = [
 
 export function SocialProof() {
   return (
-    <section className="py-28 sm:py-36 bg-mag-bg relative overflow-hidden">
-      <div className="relative max-w-6xl mx-auto px-5 sm:px-8">
+    <section className="section-darker relative overflow-hidden py-20 sm:py-28">
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         {/* Section header */}
-        <div className="text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-mag-border/60 bg-mag-surface mb-5">
-            <ShieldCheck size={12} className="text-mag-primary-bright" />
-            <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
-              WHY MAGNEETAR
-            </span>
+        <div className="mb-14 text-center">
+          <div className="badge-dark mb-5">
+            <ShieldCheck size={12} className="text-mag-primary" />
+            <span>WHY MAGNEETAR</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-4">
+          <h2 className="mb-4 text-3xl font-extrabold tracking-tight text-mag-text sm:text-4xl">
             Why people trust Magneetar.
           </h2>
-          <p className="text-mag-text-muted text-base max-w-lg mx-auto">
+          <p className="mx-auto max-w-lg text-base text-mag-text-muted">
             Built for the moment your phone disappears. Here's what makes Magneetar different.
           </p>
         </div>
 
         {/* Verifiable metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-14">
+        <div className="mb-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {VERIFIABLE_CLAIMS.map((item) => (
             <div
               key={item.label}
-              className="text-center py-6 rounded-xl bg-gradient-to-b from-mag-surface to-mag-bg border-mag-border hover:border-mag-primary/30 transition-all duration-300 group"
+              className="group rounded-xl border border-mag-border bg-mag-surface py-6 text-center transition-all duration-300 hover:border-mag-primary/35"
             >
               <item.icon
                 size={18}
-                className="text-mag-text-muted mx-auto mb-3 group-hover:text-mag-primary-bright transition-colors"
+                className="mx-auto mb-3 text-mag-text-muted transition-colors group-hover:text-mag-primary"
               />
               <div className="px-2 font-mono text-xl font-extrabold tabular-nums text-mag-text sm:text-2xl">
                 {item.metric}
               </div>
-              <div className="text-[11px] font-mono text-mag-text-muted uppercase tracking-wider mt-1.5 font-semibold">
+              <div className="mt-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-mag-text-muted">
                 {item.label}
               </div>
-              <div className="text-[11px] text-mag-text-muted mt-1.5 leading-relaxed">
+              <div className="mt-1.5 px-2 text-[11px] leading-relaxed text-mag-text-muted">
                 {item.detail}
               </div>
             </div>
@@ -100,18 +98,18 @@ export function SocialProof() {
         </div>
 
         {/* Architecture facts */}
-        <div className="grid md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-3">
           {ARCHITECTURE_FACTS.map((fact) => (
             <div
               key={fact.title}
-              className="flex items-start gap-4 rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg p-6 hover:border-mag-primary/30 transition-all duration-300 group"
+              className="group flex items-start gap-4 rounded-2xl border border-mag-border bg-mag-surface p-6 transition-all duration-300 hover:border-mag-primary/35"
             >
-              <div className="w-9 h-9 rounded-lg bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center shrink-0 transition-all group-hover:bg-mag-primary/[0.18]">
-                <fact.icon size={16} className="text-mag-primary-bright transition-colors" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-mag-primary/25 bg-mag-primary/[0.07] transition-all group-hover:bg-mag-primary/[0.12]">
+                <fact.icon size={16} className="text-mag-primary" />
               </div>
               <div>
-                <div className="text-mag-text font-semibold text-sm">{fact.title}</div>
-                <div className="text-[12.5px] text-mag-text-muted leading-relaxed mt-1">
+                <div className="text-sm font-semibold text-mag-text">{fact.title}</div>
+                <div className="mt-1 text-[12.5px] leading-relaxed text-mag-text-muted">
                   {fact.description}
                 </div>
               </div>
@@ -120,10 +118,10 @@ export function SocialProof() {
         </div>
 
         {/* Trust note */}
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 text-[11px] font-mono text-mag-text-muted">
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 font-mono text-[11px] text-mag-text-muted sm:flex-row">
           <span>BUILT IN NIGERIA · FOR NIGERIA</span>
-          <span className="w-1 h-1 rounded-full bg-mag-primary/40" />
-          <span className="text-mag-primary-bright">FREE TO START · NO CREDIT CARD</span>
+          <span className="h-1 w-1 rounded-full bg-mag-primary/50" />
+          <span className="text-mag-primary-dim">FREE TO START · NO CREDIT CARD</span>
         </div>
       </div>
     </section>

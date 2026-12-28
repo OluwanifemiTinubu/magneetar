@@ -19,13 +19,13 @@ interface CommandButtonProps {
 // Premium dark theme — bigger targets, smoother hover, stronger micro-interactions
 const TONE_STYLES: Record<CommandTone, string> = {
   primary:
-    'border-mag-primary/25 text-mag-primary-bright hover:bg-mag-primary/12 hover:text-mag-text hover:border-mag-primary/45 hover:shadow-[0_0_20px_rgba(168,50,127,0.12)]',
+    'border-mag-primary/25 text-mag-primary hover:bg-mag-primary/12 hover:text-mag-text hover:border-mag-primary/45 hover:shadow-[0_0_20px_rgba(168,50,127,0.12)]',
   accent:
     'border-mag-border/60 text-mag-text-muted hover:bg-mag-surface-raised hover:text-mag-text-dim hover:border-mag-border-light/60',
   warning:
-    'border-amber-500/15 text-amber-400 hover:bg-amber-500/12 hover:text-amber-300 hover:border-amber-500/30 hover:shadow-[0_0_20px_rgba(245,158,11,0.1)]',
+    'border-amber-500/15 text-amber-700 hover:bg-amber-500/12 hover:text-amber-800 hover:border-amber-500/30 hover:shadow-[0_0_20px_rgba(245,158,11,0.1)]',
   danger:
-    'border-red-500/15 text-red-400 hover:bg-red-500/12 hover:text-red-300 hover:border-red-500/30 hover:shadow-[0_0_20px_rgba(239,68,68,0.1)]',
+    'border-red-500/15 text-red-600 hover:bg-red-500/12 hover:text-red-700 hover:border-red-500/30 hover:shadow-[0_0_20px_rgba(239,68,68,0.1)]',
 };
 
 const TONE_ICON_BG: Record<CommandTone, string> = {

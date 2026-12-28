@@ -308,12 +308,12 @@ export default function DownloadPage() {
       <div className="absolute inset-0 landing-grid opacity-30 pointer-events-none" />
 
       {/* Premium ambient orbs */}
-      <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] rounded-full bg-[#FFFFFF]/[0.07] blur-[150px] animate-aurora pointer-events-none" />
+      <div className="absolute -top-40 left-1/4 w-[500px] h-[500px] rounded-full bg-mag-primary/[0.05] blur-[150px] animate-aurora pointer-events-none" />
       <div
         className="absolute top-1/3 -right-40 w-[600px] h-[600px] rounded-full bg-mag-primary/[0.05] blur-[180px] animate-aurora pointer-events-none"
         style={{ animationDelay: '-8s' }}
       />
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full bg-[#FFFFFF]/[0.04] blur-[200px] pointer-events-none" />
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full bg-mag-primary/[0.03] blur-[200px] pointer-events-none" />
 
       <LandingNav authed={authed} />
 
@@ -335,10 +335,10 @@ export default function DownloadPage() {
             </span>
           </div>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight leading-[1.05] text-white">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl font-display font-extrabold tracking-tight leading-[1.05] text-mag-text">
             Protect your phone
             <br />
-            <span className="text-mag-text-muted">with Magneetar.</span>
+            <span className="text-mag-primary">with Magneetar.</span>
           </h1>
 
           <p className="mt-6 text-mag-text-dim leading-relaxed max-w-2xl mx-auto text-[16px]">
@@ -395,7 +395,7 @@ export default function DownloadPage() {
             {' '}
             <div className="flex items-center gap-4 mb-6">
               <div className="w-14 h-14 rounded-2xl bg-mag-primary/10 border border-mag-primary/20 flex items-center justify-center">
-                <ShieldCheck size={32} className="text-mag-primary-bright" />
+                <ShieldCheck size={32} className="text-mag-primary" />
               </div>
               <div>
                 <h2 className="text-xl sm:text-2xl font-display font-extrabold tracking-tight text-mag-text">
@@ -412,16 +412,16 @@ export default function DownloadPage() {
                 otherwise remote commands arrive through the app's own network check. */}
             <div className="grid sm:grid-cols-2 gap-4 mb-8">
               {[
-                { icon: Navigation, text: 'Real-time GPS tracking', color: 'text-white' },
-                { icon: Lock, text: 'Remote lock & alarm', color: 'text-white' },
-                { icon: Trash2, text: 'Remote wipe (factory reset)', color: 'text-white' },
-                { icon: Camera, text: 'Photo & audio evidence capture', color: 'text-white' },
-                { icon: Shield, text: 'Waari theft detection', color: 'text-white' },
-                { icon: MapPin, text: 'Geofence safe zones', color: 'text-white' },
+                { icon: Navigation, text: 'Real-time GPS tracking', color: 'text-mag-text' },
+                { icon: Lock, text: 'Remote lock & alarm', color: 'text-mag-text' },
+                { icon: Trash2, text: 'Remote wipe (factory reset)', color: 'text-mag-text' },
+                { icon: Camera, text: 'Photo & audio evidence capture', color: 'text-mag-text' },
+                { icon: Shield, text: 'Waari theft detection', color: 'text-mag-text' },
+                { icon: MapPin, text: 'Geofence safe zones', color: 'text-mag-text' },
                 {
                   icon: Zap,
                   text: 'SMS relay for offline commands — optional, degrades to in-app network',
-                  color: 'text-white',
+                  color: 'text-mag-text',
                 },
               ].map((f) => (
                 <div
@@ -452,7 +452,7 @@ export default function DownloadPage() {
               <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
             </a>
             {ticketError && (
-              <p className="mt-4 text-[13px] text-amber-400">
+              <p className="mt-4 text-[13px] text-amber-700">
                 Download link unavailable — tap Download again for a fresh link.
               </p>
             )}
@@ -464,7 +464,7 @@ export default function DownloadPage() {
                 { icon: Zap, text: 'Source released per version' },
               ].map((item) => (
                 <div key={item.text} className="flex items-center gap-2">
-                  <item.icon size={12} className="text-mag-primary-bright" />
+                  <item.icon size={12} className="text-mag-primary" />
                   <span className="text-mag-text-muted">{item.text}</span>
                 </div>
               ))}
@@ -507,9 +507,9 @@ export default function DownloadPage() {
 
           <div className="mb-8 rounded-xl border border-mag-primary/25 bg-mag-primary/[0.06] p-5">
             <div className="flex items-start gap-3">
-              <ShieldCheck size={18} className="text-mag-primary-bright shrink-0 mt-0.5" />
+              <ShieldCheck size={18} className="text-mag-primary shrink-0 mt-0.5" />
               <div>
-                <p className="text-white font-semibold text-[14px]">
+                <p className="font-semibold text-mag-text text-[14px]">
                   Google Play install (recommended)
                 </p>{' '}
                 <p className="mt-1 text-[13px] leading-relaxed text-mag-text-muted">
@@ -533,7 +533,7 @@ export default function DownloadPage() {
                   <div className="w-10 h-10 shrink-0 rounded-xl bg-mag-primary/10 border border-mag-primary/20 flex items-center justify-center group-hover:border-mag-primary/30 transition-all duration-300">
                     <step.icon
                       size={18}
-                      className="text-mag-primary-bright group-hover:text-mag-primary-bright transition-colors"
+                      className="text-mag-primary group-hover:text-mag-primary transition-colors"
                     />
                   </div>
                   <div>
@@ -559,7 +559,7 @@ export default function DownloadPage() {
                 OPTIMIZE
               </span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-white">
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-mag-text">
               Keep protection <span className="text-mag-text-muted">alive</span>
             </h2>
             <p className="mt-3 text-mag-text-dim text-[15px] max-w-xl mx-auto">
@@ -590,7 +590,7 @@ export default function DownloadPage() {
         {/* ═══ Install FAQ ═══ */}
         <Reveal delay={350} className="mt-20">
           <div className="text-center mb-10">
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-white">
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-mag-text">
               Having trouble <span className="text-mag-text-muted">installing?</span>
             </h2>
             <p className="mt-3 text-mag-text-dim text-[15px]">
@@ -605,7 +605,7 @@ export default function DownloadPage() {
                 className="group rounded-2xl border-mag-border bg-mag-surface p-5 open:border-mag-primary/25 open:bg-mag-primary/[0.03] transition-all duration-300"
               >
                 <summary className="flex items-center justify-between gap-4 cursor-pointer select-none list-none">
-                  <span className="text-[14px] font-bold text-mag-text group-hover:text-white transition-colors">
+                  <span className="text-[14px] font-bold text-mag-text group-hover:text-mag-primary-dim transition-colors">
                     {item.q}
                   </span>
                   <ChevronDown
@@ -622,7 +622,7 @@ export default function DownloadPage() {
         {/* ═══ Features Section ═══ */}
         <Reveal delay={200} className="mt-20">
           <div className="text-center mb-10">
-            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-white">
+            <h2 className="text-3xl sm:text-4xl font-display font-extrabold tracking-tight text-mag-text">
               What Magneetar <span className="text-mag-text-muted">gives you</span>
             </h2>
           </div>
@@ -653,7 +653,7 @@ export default function DownloadPage() {
                 className="rounded-2xl border-mag-border bg-mag-surface mb-4 group cursor-default"
               >
                 <div className="w-12 h-12 rounded-xl bg-mag-primary/10 border border-mag-primary/20 flex items-center justify-center mb-4 group-hover:border-mag-primary/30 transition-all duration-300">
-                  <card.icon size={24} className="text-mag-primary-bright" />
+                  <card.icon size={24} className="text-mag-primary" />
                 </div>
                 <div className="text-mag-text font-bold text-[15px] mb-2">{card.title}</div>
                 <div className="text-[13px] leading-relaxed text-mag-text-muted">{card.body}</div>
@@ -671,7 +671,7 @@ export default function DownloadPage() {
                   SHA-256 CHECKSUM — APK
                 </div>
                 {checksum ? (
-                  <code className="text-[13px] font-mono text-mag-primary-bright break-all">
+                  <code className="text-[13px] font-mono text-mag-primary break-all">
                     {checksum.sha256}
                   </code>
                 ) : (
@@ -682,11 +682,7 @@ export default function DownloadPage() {
                 onClick={copyChecksum}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300"
               >
-                {copied ? (
-                  <Check size={14} className="text-mag-primary-bright" />
-                ) : (
-                  <Copy size={14} />
-                )}
+                {copied ? <Check size={14} className="text-mag-primary" /> : <Copy size={14} />}
                 {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
@@ -699,7 +695,7 @@ export default function DownloadPage() {
                   SOURCE TARBALL — SHA-256 (open source, per release)
                 </div>
                 {sourceChecksum ? (
-                  <code className="text-[13px] font-mono text-mag-primary-bright break-all">
+                  <code className="text-[13px] font-mono text-mag-primary break-all">
                     {sourceChecksum.sha256}
                   </code>
                 ) : (
@@ -710,7 +706,11 @@ export default function DownloadPage() {
                 onClick={copySourceChecksum}
                 className="flex items-center gap-2 px-4 py-2 rounded-xl border-mag-border bg-mag-surface text-[12px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-all duration-300 shrink-0"
               >
-                {sourceCopied ? <Check size={14} className="text-[#10B981]" /> : <Copy size={14} />}
+                {sourceCopied ? (
+                  <Check size={14} className="text-emerald-700" />
+                ) : (
+                  <Copy size={14} />
+                )}
                 {sourceCopied ? 'Copied' : 'Copy'}
               </button>
               <a

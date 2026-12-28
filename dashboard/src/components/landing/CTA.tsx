@@ -1,27 +1,23 @@
 'use client';
 
-import Link from 'next/link';
 import { ArrowRight, ShieldCheck, Download, Check } from 'lucide-react';
 import { MagneticButton } from '@/components/ui/MagneticButton';
-import { AuroraBackground } from '@/components/ui/AuroraBackground';
 
 export function CTA({ authed }: { authed: boolean }) {
   return (
-    <AuroraBackground className="relative py-28 sm:py-36 bg-mag-ink overflow-hidden">
+    <section className="section-ink relative overflow-hidden py-20 sm:py-28">
       {/* One wine glow, no second background */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-mag-primary/[0.12] rounded-full blur-[140px]" />
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute left-1/2 top-1/2 h-[400px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-mag-primary/[0.16] blur-[140px]" />
       </div>
 
-      <div className="relative max-w-5xl mx-auto px-5 sm:px-8 text-center">
-        <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05]">
+      <div className="relative mx-auto max-w-5xl px-5 text-center sm:px-8">
+        <h2 className="text-4xl font-extrabold leading-[1.05] tracking-tight text-mag-ink-text sm:text-5xl lg:text-6xl">
           Never lose track of
           <br />
-          <span className="bg-gradient-to-r from-mag-primary-bright to-mag-text-dim bg-clip-text text-transparent">
-            what — or who — matters.
-          </span>
+          <span className="text-mag-primary-bright">what — or who — matters.</span>
         </h2>
-        <p className="mt-6 text-lg text-mag-text-muted leading-relaxed max-w-xl mx-auto">
+        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-mag-ink-text-muted">
           Create your account, install the app, protect every device you own, and keep your people
           close — all within minutes.
         </p>
@@ -39,10 +35,18 @@ export function CTA({ authed }: { authed: boolean }) {
               <ArrowRight size={16} />
             </MagneticButton>
           )}
-          <MagneticButton as="a" href="/login" className="btn-mag-ghost !px-6 !py-4">
+          <MagneticButton
+            as="a"
+            href="/login"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-mag-ink-border px-6 py-4 text-sm font-bold tracking-wide text-mag-ink-text-dim transition-colors hover:border-mag-ink-border-bright hover:bg-mag-ink-raised hover:text-mag-ink-text"
+          >
             I have an account
           </MagneticButton>
-          <MagneticButton as="a" href="/download" className="btn-mag-ghost !px-6 !py-4">
+          <MagneticButton
+            as="a"
+            href="/download"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-mag-ink-border px-6 py-4 text-sm font-bold tracking-wide text-mag-ink-text-dim transition-colors hover:border-mag-ink-border-bright hover:bg-mag-ink-raised hover:text-mag-ink-text"
+          >
             <Download size={16} />
             Download APK
           </MagneticButton>
@@ -50,11 +54,11 @@ export function CTA({ authed }: { authed: boolean }) {
 
         <div className="mt-6 flex items-center justify-center gap-2">
           <Check size={14} className="text-mag-primary-bright" />
-          <span className="text-[12px] font-mono text-mag-text-muted">
+          <span className="font-mono text-[12px] text-mag-ink-text-muted">
             Free software · No credit card · No paid tiers
           </span>
         </div>
       </div>
-    </AuroraBackground>
+    </section>
   );
 }

@@ -105,7 +105,7 @@ export default function PrivacyPage() {
       <div className="absolute inset-0 landing-vignette pointer-events-none" />
       <div className="absolute inset-0 landing-grid opacity-40 pointer-events-none" />
       <div
-        className="absolute -top-40 left-1/3 w-[600px] h-[400px] rounded-full bg-[#FFFFFF]/10 blur-[130px] animate-aurora pointer-events-none"
+        className="absolute -top-40 left-1/3 w-[600px] h-[400px] rounded-full bg-mag-primary/[0.05] blur-[130px] animate-aurora pointer-events-none"
         aria-hidden="true"
       />
       <div
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
             <span className="px-3 py-1.5 rounded-lg border-mag-border/50 bg-mag-surface text-[11px] font-mono text-mag-text-muted">
               VERSION 1.1
             </span>
-            <span className="px-3 py-1.5 rounded-lg border border-mag-primary/30 bg-mag-primary/[0.12] text-[11px] font-mono font-bold text-mag-primary-bright flex items-center gap-1.5">
+            <span className="px-3 py-1.5 rounded-lg border border-mag-primary/30 bg-mag-primary/[0.12] text-[11px] font-mono font-bold text-mag-primary flex items-center gap-1.5">
               <CheckCircle2 size={12} />
               GDPR-ALIGNED CONTROLS
             </span>
@@ -182,7 +182,7 @@ export default function PrivacyPage() {
                         className="flex gap-3 text-[13.5px] leading-relaxed text-mag-text-muted"
                       >
                         <span
-                          className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-mag-primary-bright to-mag-primary"
+                          className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-gradient-to-r from-mag-primary to-mag-primary"
                           aria-hidden="true"
                         />
                         <span>{point}</span>
@@ -205,7 +205,7 @@ export default function PrivacyPage() {
             Email our data protection contact at{' '}
             <a
               href="mailto:privacy@magneetar.me"
-              className="text-mag-text hover:text-mag-primary-bright font-semibold transition-colors"
+              className="text-mag-text hover:text-mag-primary font-semibold transition-colors"
             >
               privacy@magneetar.me
             </a>{' '}

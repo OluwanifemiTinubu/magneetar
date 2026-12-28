@@ -43,44 +43,36 @@ const AFRICA_POINTS = [
 
 export function Africa() {
   return (
-    <section id="africa" className="relative py-28 sm:py-36 scroll-mt-20 overflow-hidden bg-mag-bg">
-      {/* Wine glow at top */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[200px] bg-mag-primary/[0.08] rounded-full blur-[100px] pointer-events-none" />
-
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="max-w-3xl mx-auto text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-mag-border/60 bg-mag-surface mb-5">
-            <TrendingDown size={12} className="text-red-400" />
-            <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-mag-text-muted">
-              THE PROBLEM
-            </span>
+    <section id="africa" className="relative scroll-mt-20 overflow-hidden bg-mag-bg py-20 sm:py-28">
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="mx-auto mb-14 max-w-3xl text-center">
+          <div className="badge-dark mb-5">
+            <TrendingDown size={12} className="text-red-600" />
+            <span>THE PROBLEM</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
-            Built for{' '}
-            <span className="bg-gradient-to-r from-mag-primary-bright to-mag-text-dim bg-clip-text text-transparent">
-              Africa.
-            </span>
+          <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-mag-text sm:text-4xl">
+            Built for <span className="text-mag-primary">Africa.</span>
           </h2>
-          <p className="mt-5 text-mag-text-muted leading-relaxed">
+          <p className="mt-5 leading-relaxed text-mag-text-muted">
             Phone theft is the most common crime in Nigeria — and fewer than 1 in 8 reported thefts
             ever end in recovery. Magneetar was designed to change that number.
           </p>
         </div>
 
-        {/* Stats — red accent cards */}
-        <div className="grid sm:grid-cols-3 gap-5 max-w-5xl mx-auto">
+        {/* Stats */}
+        <div className="mx-auto grid max-w-5xl gap-5 sm:grid-cols-3">
           {AFRICA_STATS.map((stat) => (
             <div
               key={stat.label}
-              className="relative rounded-2xl bg-gradient-to-b from-mag-surface to-mag-bg border-mag-border p-7 text-center hover:border-mag-primary/30 transition-all duration-300 group"
+              className="group relative rounded-2xl border border-mag-border bg-mag-surface p-7 text-center shadow-elevation-1 transition-all duration-300 hover:border-mag-primary/35 hover:shadow-elevation-3"
             >
               {/* Wine accent line at top */}
-              <div className="absolute top-0 left-10 right-10 h-px bg-gradient-to-r from-transparent via-mag-primary/30 to-transparent group-hover:via-mag-primary/60 transition-all duration-500" />
+              <div className="absolute left-10 right-10 top-0 h-px bg-gradient-to-r from-transparent via-mag-primary/35 to-transparent transition-all duration-500 group-hover:via-mag-primary/70" />
 
-              <div className="text-4xl sm:text-5xl font-extrabold font-mono tabular-nums text-white transition-colors duration-300 sm:text-5xl">
+              <div className="font-mono text-4xl font-extrabold tabular-nums text-mag-text sm:text-5xl">
                 {stat.value}
               </div>
-              <div className="mt-3 text-mag-text-dim font-semibold text-sm leading-snug">
+              <div className="mt-3 text-sm font-semibold leading-snug text-mag-text-dim">
                 {stat.label}
               </div>
               <div className="mt-2 text-[12px] leading-relaxed text-mag-text-muted">
@@ -90,21 +82,19 @@ export function Africa() {
           ))}
         </div>
 
-        {/* Points — wine accent cards */}
-        <div className="mt-14 grid md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+        {/* Points */}
+        <div className="mx-auto mt-14 grid max-w-5xl gap-4 md:grid-cols-3">
           {AFRICA_POINTS.map((point) => (
             <div
               key={point.title}
-              className="flex items-start gap-4 rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg p-6 hover:border-mag-primary/30 transition-all duration-300 group"
+              className="group flex items-start gap-4 rounded-2xl border border-mag-border bg-mag-surface p-6 transition-all duration-300 hover:border-mag-primary/35"
             >
-              <div className="w-9 h-9 rounded-lg bg-mag-primary/[0.12] border border-mag-primary/30 flex items-center justify-center shrink-0 group-hover:bg-mag-primary/[0.18] transition-all">
-                <point.icon size={16} className="text-mag-primary-bright transition-colors" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-mag-primary/25 bg-mag-primary/[0.07] transition-all group-hover:bg-mag-primary/[0.12]">
+                <point.icon size={16} className="text-mag-primary" />
               </div>
               <div>
-                <div className="text-mag-text font-semibold text-sm group-hover:text-white transition-colors">
-                  {point.title}
-                </div>
-                <div className="text-[12.5px] text-mag-text-muted leading-relaxed mt-1">
+                <div className="text-sm font-semibold text-mag-text">{point.title}</div>
+                <div className="mt-1 text-[12.5px] leading-relaxed text-mag-text-muted">
                   {point.description}
                 </div>
               </div>
@@ -112,7 +102,7 @@ export function Africa() {
           ))}
         </div>
 
-        <div className="mt-10 flex items-center justify-center gap-2 text-[11px] font-mono text-mag-text-muted">
+        <div className="mt-10 flex items-center justify-center gap-2 font-mono text-[11px] text-mag-text-muted">
           <Smartphone size={12} />
           <span>
             Source: National Bureau of Statistics — Crime Experience &amp; Security Perception

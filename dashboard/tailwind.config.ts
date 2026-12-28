@@ -13,35 +13,40 @@ const config: Config = {
     extend: {
       colors: {
         mag: {
-          // Dark-first palette — white, wine, black. Black is the field,
-          // wine is the surface, white is the text. The ratio is roughly
-          // 60 / 30 / 7, with the accent at 3% or less.
-          ink: '#0B0409',
-          'ink-raised': '#140711',
-          bg: '#300A24',
-          surface: '#3A0E2C',
-          'surface-raised': '#431334',
-          border: '#5A1C46',
-          'border-light': '#7A2A60',
+          // Light-first palette — white, black, wine. White is the page and
+          // the cards, black is the text and the sidebar, wine is the one
+          // accent. The ratio is roughly 70 / 25 / 3.
+          bg: '#FAF7F5',
+          surface: '#FFFFFF',
+          'surface-raised': '#F3EDEA',
+          border: '#E7DCD7',
+          'border-light': '#D6C4BE',
 
-          // Landing page — the same wine scale as the dashboard. One page
-          // background (mag.bg), one card surface (mag.landing), and one
-          // darker chrome (mag.landing-side). Black bands use mag.ink.
-          landing: '#3A0E2C',
-          'landing-chrome': '#2A0820',
-          'landing-side': '#26071C',
-          'landing-border': '#5A1C46',
+          // Landing page — one white page, one quiet warm band.
+          landing: '#FFFFFF',
+          'landing-chrome': '#F3EDEA',
+          'landing-side': '#FAF7F5',
+          'landing-border': '#E7DCD7',
 
-          // Primary — Aubergine magenta accent (the ONE brand color).
-          // Used ONLY for primary actions, active states, focus rings, and
-          // armed states. Status colors (emerald/amber/red) are reserved for
-          // real status and must never be repurposed as decoration.
-          // Chosen 2026-09-09 to match the black/white launcher icon and the
-          // Android app's aubergine accent — one brand color, all platforms.
+          // Ink — black surfaces: sidebar, footer, the dark CTA band and the
+          // product preview. Text on these uses the ink-text family.
+          ink: '#0D0710',
+          'ink-raised': '#191020',
+          'ink-surface': '#221726',
+          'ink-border': '#3A2B3A',
+          'ink-border-bright': '#553D53',
+          'ink-text': '#FBF7FA',
+          'ink-text-dim': '#E3D2DD',
+          'ink-text-muted': '#B9A2B0',
+
+          // Primary — wine accent (the ONE brand color). Used ONLY for primary
+          // actions, links, active states and focus rings. Status colors
+          // (emerald/amber/red) are reserved for real status. Bright wine is
+          // for black surfaces only; on white use mag.primary or primary-dim.
           primary: '#A8327F',
           'primary-bright': '#E47CC0',
           'primary-dim': '#8A2868',
-          'primary-glow': 'rgba(168, 50, 127, 0.15)',
+          'primary-glow': 'rgba(168, 50, 127, 0.10)',
 
           // Danger
           danger: '#FF6B6B',
@@ -51,19 +56,19 @@ const config: Config = {
           warning: '#f59e0b',
           'warning-glow': 'rgba(245, 158, 11, 0.15)',
 
-          // Text hierarchy — every tier clears WCAG AA (4.5:1) against mag.bg,
-          // mag.surface AND mag.surface-raised. Measured 2026-12-27:
-          //   dim    #e6cfe0 → 12.03 / 11.23 / 10.40
-          //   muted  #c4a3b8 →  7.77 /  7.25 /  6.72
-          //   text-4 #b08fa5 →  6.13 /  5.72 /  5.30
-          text: '#f9fafb',
-          'text-dim': '#e6cfe0',
-          'text-muted': '#c4a3b8',
+          // Text on light surfaces — every tier clears WCAG AA on mag.bg,
+          // mag.surface and mag.surface-raised. Measured 2026-12-27:
+          //   dim    #3B2C33 → 12.7 / 13.7 / 12.4
+          //   muted  #6A5560 →  7.1 /  7.6 /  6.9
+          //   text-4 #7D6772 →  4.9 /  5.3 /  4.8
+          text: '#161013',
+          'text-dim': '#3B2C33',
+          'text-muted': '#6A5560',
           // Text hierarchy levels (for panel/stat typography)
-          'text-1': '#f9fafb',
-          'text-2': '#e6cfe0',
-          'text-3': '#c4a3b8',
-          'text-4': '#b08fa5',
+          'text-1': '#161013',
+          'text-2': '#3B2C33',
+          'text-3': '#6A5560',
+          'text-4': '#7D6772',
         },
       },
       fontFamily: {
@@ -77,16 +82,16 @@ const config: Config = {
         'glow-md': '0 0 24px rgba(168, 50, 127, 0.14)',
         'glow-lg': '0 0 48px rgba(168, 50, 127, 0.18)',
         'glow-xl': '0 8px 64px rgba(168, 50, 127, 0.22)',
-        'elevation-1': '0 1px 2px rgba(0, 0, 0, 0.35)',
-        'elevation-2': '0 2px 8px rgba(0, 0, 0, 0.35)',
-        'elevation-3': '0 12px 32px rgba(0, 0, 0, 0.45)',
-        'elevation-4': '0 24px 64px rgba(0, 0, 0, 0.55)',
+        'elevation-1': '0 1px 2px rgba(22, 16, 19, 0.06)',
+        'elevation-2': '0 2px 8px rgba(22, 16, 19, 0.07)',
+        'elevation-3': '0 12px 32px rgba(22, 16, 19, 0.09)',
+        'elevation-4': '0 24px 64px rgba(22, 16, 19, 0.16)',
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
-        'grid-dark': `linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px)`,
+        'grid-dark': `linear-gradient(rgba(22, 16, 19, 0.045) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(22, 16, 19, 0.045) 1px, transparent 1px)`,
       },
       animation: {
         'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',

@@ -264,8 +264,8 @@ export function GeofencePanel() {
                     className={cn(
                       'mag-chip border transition-colors disabled:opacity-40 shrink-0',
                       confirmDeleteId === zone.id
-                        ? 'border-red-500/30 bg-red-500/10 text-red-400'
-                        : 'border-mag-border text-mag-text-muted hover:text-red-400 hover:border-red-500/20',
+                        ? 'border-red-500/30 bg-red-500/10 text-red-600'
+                        : 'border-mag-border text-mag-text-muted hover:text-red-600 hover:border-red-500/20',
                     )}
                   >
                     {deletingId === zone.id ? (
@@ -414,7 +414,7 @@ export function GeofencePanel() {
             </div>
           </div>
 
-          {error && <div className="text-[11px] font-mono text-red-400">{error}</div>}
+          {error && <div className="text-[11px] font-mono text-red-600">{error}</div>}
 
           <div className="mag-actions">
             <MagButton

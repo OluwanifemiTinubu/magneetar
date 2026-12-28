@@ -29,23 +29,23 @@ const PRIMARY_ACTIONS: FloatingAction[] = [
     id: 'ping',
     label: 'Ping',
     icon: Radio,
-    color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-    glow: 'shadow-[0_0_20px_rgba(16,185,129,0.25)]',
+    color: 'bg-mag-surface text-mag-primary border-mag-border',
+    glow: 'shadow-elevation-2',
     command: 'ping',
   },
   {
     id: 'siren',
     label: 'Siren',
     icon: Siren,
-    color: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-    glow: 'shadow-[0_0_20px_rgba(245,158,11,0.25)]',
+    color: 'bg-mag-surface text-mag-primary border-mag-border',
+    glow: 'shadow-elevation-2',
     command: 'alarm',
   },
   {
     id: 'lock',
     label: 'Lock',
     icon: Lock,
-    color: 'bg-red-500/20 text-red-400 border-red-500/30',
+    color: 'bg-red-500/20 text-red-600 border-red-500/30',
     glow: 'shadow-[0_0_20px_rgba(239,68,68,0.25)]',
     command: 'lock',
   },
@@ -161,11 +161,11 @@ export function FloatingActions() {
         <div className="mag-map-glass rounded-2xl p-2 shadow-2xl animate-fade-in">
           <div className="grid grid-cols-3 gap-2">
             {[
-              { label: 'Burst', command: 'location_burst', color: 'text-emerald-400' },
-              { label: 'Photo', command: 'capture_photo', color: 'text-mag-primary-bright' },
-              { label: 'Audio', command: 'capture_audio', color: 'text-mag-primary-bright' },
-              { label: 'Front', command: 'capture_photo_front', color: 'text-mag-primary-bright' },
-              { label: 'Lost', command: 'lost_mode', color: 'text-red-400' },
+              { label: 'Burst', command: 'location_burst', color: 'text-mag-primary' },
+              { label: 'Photo', command: 'capture_photo', color: 'text-mag-primary' },
+              { label: 'Audio', command: 'capture_audio', color: 'text-mag-primary' },
+              { label: 'Front', command: 'capture_photo_front', color: 'text-mag-primary' },
+              { label: 'Lost', command: 'lost_mode', color: 'text-red-600' },
               { label: 'Wipe', command: 'wipe', color: 'text-red-500' },
             ].map((item) => (
               <button

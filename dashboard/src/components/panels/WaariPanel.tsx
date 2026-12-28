@@ -176,22 +176,22 @@ export function WaariPanel() {
         {/* Status label */}
         <div className="flex items-center justify-center gap-2 mb-3">
           {isStolen ? (
-            <AlertTriangle size={14} className="text-red-400" />
+            <AlertTriangle size={14} className="text-red-600" />
           ) : isHighRisk ? (
-            <Shield size={14} className="text-red-400" />
+            <Shield size={14} className="text-red-600" />
           ) : (
-            <ShieldCheck size={14} className="text-emerald-400" />
+            <ShieldCheck size={14} className="text-emerald-700" />
           )}
           <span
             className={cn(
               'text-[11px] font-mono font-bold uppercase tracking-[0.2em]',
               isStolen
-                ? 'text-red-400'
+                ? 'text-red-600'
                 : isHighRisk
-                  ? 'text-red-400'
+                  ? 'text-red-600'
                   : isElevated
-                    ? 'text-amber-400'
-                    : 'text-emerald-400',
+                    ? 'text-amber-700'
+                    : 'text-emerald-700',
             )}
           >
             {isStolen ? 'STOLEN' : waariLabel(score)}
@@ -203,12 +203,12 @@ export function WaariPanel() {
           className={cn(
             'font-mono text-5xl font-bold tabular-nums leading-none mb-2',
             isStolen
-              ? 'text-red-400'
+              ? 'text-red-600'
               : isHighRisk
-                ? 'text-red-400'
+                ? 'text-red-600'
                 : isElevated
-                  ? 'text-amber-400'
-                  : 'text-emerald-400',
+                  ? 'text-amber-700'
+                  : 'text-emerald-700',
           )}
         >
           {score}
@@ -276,8 +276,8 @@ export function WaariPanel() {
               className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 animate-fade-in"
             >
               <div className="flex items-center gap-2 mb-2">
-                <MessageCircleQuestion size={14} className="text-amber-400" />
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400">
+                <MessageCircleQuestion size={14} className="text-amber-700" />
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700">
                   Was this you?
                 </span>
                 <span className="text-[11px] font-mono text-mag-text-muted ml-auto">
@@ -291,7 +291,7 @@ export function WaariPanel() {
                 <button
                   onClick={() => answerAsk(ask, 'false_alarm')}
                   disabled={answering === ask.alert_id}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/25 disabled:opacity-50 transition-colors"
                 >
                   <X size={12} />
                   False alarm
@@ -299,7 +299,7 @@ export function WaariPanel() {
                 <button
                   onClick={() => answerAsk(ask, 'not_me')}
                   disabled={answering === ask.alert_id}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 hover:bg-amber-500/25 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 disabled:opacity-50 transition-colors"
                 >
                   <Check size={12} />
                   Not me
@@ -307,7 +307,7 @@ export function WaariPanel() {
                 <button
                   onClick={() => answerAsk(ask, 'legit_travel')}
                   disabled={answering === ask.alert_id}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-mag-primary/[0.15] text-mag-primary-bright hover:bg-mag-primary/25 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-mag-primary/[0.15] text-mag-primary hover:bg-mag-primary/25 disabled:opacity-50 transition-colors"
                 >
                   <Check size={12} />
                   Traveling
@@ -315,7 +315,7 @@ export function WaariPanel() {
                 <button
                   onClick={() => answerAsk(ask, 'confirmed_theft')}
                   disabled={answering === ask.alert_id}
-                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-red-500/15 text-red-400 hover:bg-red-500/25 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-red-500/15 text-red-600 hover:bg-red-500/25 disabled:opacity-50 transition-colors"
                 >
                   <AlertTriangle size={12} />
                   Confirm theft
@@ -330,8 +330,8 @@ export function WaariPanel() {
       {baseline && baseline.available && (
         <div className="rounded-2xl border border-mag-primary/30 bg-mag-primary/[0.08] p-4">
           <div className="flex items-center gap-2 mb-1">
-            <Brain size={14} className="text-mag-primary-bright" />
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary-bright">
+            <Brain size={14} className="text-mag-primary" />
+            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-mag-primary">
               What Waari has learned
             </span>
             <span className="text-[11px] font-mono text-mag-text-muted ml-auto">
@@ -386,10 +386,10 @@ export function WaariPanel() {
         <div className="mag-danger-block animate-fade-in">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-red-500/15 flex items-center justify-center">
-              <AlertTriangle size={16} className="text-red-400" />
+              <AlertTriangle size={16} className="text-red-600" />
             </div>
             <div>
-              <div className="text-[11px] font-mono text-red-400 font-bold uppercase tracking-wider">
+              <div className="text-[11px] font-mono text-red-600 font-bold uppercase tracking-wider">
                 Device Stolen
               </div>
               <div className="text-[11px] font-mono text-mag-text-muted mt-0.5">

@@ -90,7 +90,7 @@ const FEATURES = [
 
 function FeatureCard({ feature }: { feature: (typeof FEATURES)[0] }) {
   return (
-    <TiltCard className="group rounded-2xl border-mag-border bg-gradient-to-b from-mag-surface to-mag-bg transition-colors duration-300 hover:border-mag-primary/40">
+    <TiltCard className="group h-full rounded-2xl border border-mag-border bg-mag-surface shadow-elevation-1 transition-all duration-300 hover:border-mag-primary/35 hover:shadow-elevation-3">
       <div className="relative overflow-hidden p-6">
         {/* Top accent line on hover — wine, never a status colour */}
         <div className="absolute left-0 right-0 top-0 h-px bg-gradient-to-r from-transparent via-mag-primary/0 to-transparent transition-all duration-500 group-hover:via-mag-primary/60" />
@@ -98,24 +98,24 @@ function FeatureCard({ feature }: { feature: (typeof FEATURES)[0] }) {
         <div
           className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl border transition-colors duration-300 ${
             feature.accent
-              ? 'border-mag-primary/40 bg-mag-primary/[0.14]'
-              : 'border-mag-border bg-mag-surface group-hover:border-mag-primary/30 group-hover:bg-mag-primary/[0.08]'
+              ? 'border-mag-primary/30 bg-mag-primary/[0.08]'
+              : 'border-mag-border bg-mag-bg group-hover:border-mag-primary/25 group-hover:bg-mag-primary/[0.06]'
           }`}
         >
           <feature.icon
             size={20}
             className={`${
               feature.accent
-                ? 'text-mag-primary-bright'
-                : 'text-mag-text-muted group-hover:text-mag-primary-bright'
+                ? 'text-mag-primary'
+                : 'text-mag-text-muted group-hover:text-mag-primary'
             } transition-colors duration-300`}
           />
         </div>
 
-        <h3 className="text-sm font-bold tracking-tight text-mag-text transition-colors duration-300 group-hover:text-white">
+        <h3 className="text-sm font-bold tracking-tight text-mag-text transition-colors duration-300 group-hover:text-mag-primary-dim">
           {feature.title}
         </h3>
-        <p className="mt-2 text-[13px] leading-relaxed text-mag-text-muted transition-colors duration-300 group-hover:text-mag-text-dim">
+        <p className="mt-2 text-[13px] leading-relaxed text-mag-text-muted">
           {feature.description}
         </p>
       </div>
@@ -125,27 +125,14 @@ function FeatureCard({ feature }: { feature: (typeof FEATURES)[0] }) {
 
 export function Features() {
   return (
-    <section id="features" className="section-ink relative scroll-mt-20 py-28 sm:py-36">
-      {/* Fine white grid — quiet texture on black */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.35]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
-          backgroundSize: '24px 24px',
-        }}
-      />
-
+    <section id="features" className="relative scroll-mt-20 bg-mag-bg py-20 sm:py-28">
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         <div className="mx-auto mb-14 max-w-2xl text-center">
           <div className="badge-dark mx-auto mb-5 w-fit">
             <span>CAPABILITIES</span>
           </div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Everything you need to{' '}
-            <span className="bg-gradient-to-r from-mag-primary-bright to-mag-text-dim bg-clip-text text-transparent">
-              protect your phone
-            </span>
+          <h2 className="text-3xl font-extrabold tracking-tight text-mag-text sm:text-4xl">
+            Everything you need to <span className="text-mag-primary">protect your phone</span>
           </h2>
           <p className="mx-auto mt-4 max-w-lg leading-relaxed text-mag-text-muted">
             From the moment it&apos;s stolen to the moment you recover it — Magneetar has your back.

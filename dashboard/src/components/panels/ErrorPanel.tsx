@@ -136,7 +136,7 @@ export function ErrorPanel() {
       {!loading && errors.length === 0 && (
         <div className="mag-empty">
           <div className="mag-empty-icon">
-            <ShieldCheck size={24} className="text-emerald-400" />
+            <ShieldCheck size={24} className="text-emerald-700" />
           </div>
           <div className="mag-empty-head">{showUnresolvedOnly ? 'All resolved' : 'All clear'}</div>
           <div className="mag-empty-sub">

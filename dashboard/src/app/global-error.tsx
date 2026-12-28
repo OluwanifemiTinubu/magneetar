@@ -9,7 +9,7 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en">
-      <body style={{ backgroundColor: '#300A24', color: 'white', fontFamily: 'monospace' }}>
+      <body style={{ backgroundColor: '#FAF7F5', color: '#161013', fontFamily: 'monospace' }}>
         <div
           style={{
             display: 'flex',
@@ -26,7 +26,7 @@ export default function GlobalError({
           </h2>
           <p
             style={{
-              color: 'rgba(255,255,255,0.5)',
+              color: 'rgba(22,16,19,0.62)',
               fontSize: '0.75rem',
               marginBottom: '1rem',
               maxWidth: '400px',
@@ -36,19 +36,17 @@ export default function GlobalError({
             {error.message || 'A client-side exception has occurred.'}
           </p>
           {error.digest && (
-            <p
-              style={{ color: 'rgba(255,255,255,0.3)', fontSize: '0.625rem', marginBottom: '1rem' }}
-            >
+            <p style={{ color: 'rgba(22,16,19,0.5)', fontSize: '0.625rem', marginBottom: '1rem' }}>
               Digest: {error.digest}
             </p>
           )}
           <pre
             style={{
-              color: 'rgba(255,255,255,0.3)',
+              color: 'rgba(22,16,19,0.5)',
               fontSize: '0.625rem',
               textAlign: 'left',
-              backgroundColor: 'rgba(255,255,255,0.03)',
-              border: '1px solid rgba(255,255,255,0.06)',
+              backgroundColor: 'rgba(22,16,19,0.03)',
+              border: '1px solid rgba(22,16,19,0.10)',
               borderRadius: '0.75rem',
               padding: '1rem',
               marginBottom: '1rem',
@@ -64,7 +62,7 @@ export default function GlobalError({
             style={{
               padding: '0.75rem 1.5rem',
               borderRadius: '0.75rem',
-              backgroundColor: '#10B981',
+              backgroundColor: '#A8327F',
               color: 'white',
               fontWeight: 'bold',
               border: 'none',

@@ -82,7 +82,7 @@ export function VersionBadge() {
 
   return (
     <div
-      className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border-mag-border/50 bg-mag-surface mb-7"
+      className="mb-7 inline-flex items-center gap-2 rounded-full border border-mag-border bg-mag-surface px-3.5 py-1.5"
       title={
         status === 'online'
           ? `Live server version v${version} — verified against api.magneetar.me/health`
