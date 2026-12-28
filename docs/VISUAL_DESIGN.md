@@ -86,7 +86,7 @@ Status text on light surfaces uses the dark tones: `emerald-700`,
 | Graphic | Source | Rule |
 |---|---|---|
 | Brand mark | `branding/magneetar-mark.svg` | Wine tile, white M, never recoloured |
-| Product preview | `dashboard/src/components/landing/ProductPreview.tsx` | Drawn from tokens; a black product window on the white page; labelled "interface preview" |
+| Command Center screenshots | `dashboard/public/screenshots/` | Real captures from the demo account; copied from `docs/screenshots/` |
 | Map | `map/MapView.tsx` | Dark basemap as its own canvas, light glass controls, wine trail |
 | Heatmap | `map/LocationHeatmap.tsx` | Wine ramp `#D6C4BE → #A8327F → #8A2868` |
 | Auth background | `.landing-vignette` | Two very quiet wine radials |

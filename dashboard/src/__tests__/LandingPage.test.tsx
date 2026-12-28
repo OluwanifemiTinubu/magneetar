@@ -37,16 +37,13 @@ describe('Landing Page', () => {
     // Hero
     expect(screen.getAllByText(/Protect/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/close/).length).toBeGreaterThan(0);
-    expect(
-      screen.getAllByRole('img', { name: /Interface preview: Magneetar Command Center/i }).length,
-    ).toBeGreaterThan(0);
     expect(screen.getAllByText('Free software · AGPL-3.0 · No paid tiers').length).toBeGreaterThan(
       0,
     );
 
     // ProductShowcase (replaced VideoDemo)
     expect(screen.getByText('What you actually get.')).toBeInTheDocument();
-    expect(screen.getByText('Command Center')).toBeInTheDocument();
+    expect(screen.getByAltText('Command Center screenshot: Waari')).toBeInTheDocument();
 
     // ComparisonTable / Why Magneetar
     expect(screen.getByText('Not just another tracker.')).toBeInTheDocument();

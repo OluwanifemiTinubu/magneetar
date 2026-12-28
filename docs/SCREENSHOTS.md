@@ -78,11 +78,8 @@ EOF
 | `dashboard-zones.jpg` | Zones panel |
 | `dashboard-mobile.jpg` | Phone layout at 414×896 |
 
-## The drawn preview on the site
+## The landing page
 
-The landing page, sign-in page and sign-up page use a drawn picture
-(`dashboard/src/components/landing/ProductPreview.tsx`), not a screenshot. It
-keeps small text readable at any width. It holds the same values as this
-account: 3 devices, Pixel 8 at 72 HIGH, Galaxy A54 at 12 SAFE, battery 58%,
-45 km/h, case `#evc-demo-0001`. If the demo account changes, change those
-values in the same commit.
+The landing page, sign-in page and sign-up page no longer draw a fake
+interface. They show the real captures in `dashboard/public/screenshots/`,
+copied from this folder.

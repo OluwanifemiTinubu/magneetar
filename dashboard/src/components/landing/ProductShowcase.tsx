@@ -1,49 +1,44 @@
 'use client';
 
-import { useState } from 'react';
-import { Shield, Camera, Lock, ChevronRight, Monitor } from 'lucide-react';
-import { ProductPreview, type PreviewVariant } from './ProductPreview';
+import { Monitor } from 'lucide-react';
 
 /**
- * ProductShowcase — the four faces of the command center.
+ * ProductShowcase — the real screenshots of the command center.
  *
- * The pictures are drawn by ProductPreview from the same tokens as the
- * shipped dashboard, so this section cannot show a stale palette again.
+ * The pictures are the captures in `docs/screenshots/`, copied into
+ * `public/screenshots/`. They show the demo account's real data, so the
+ * section cannot drift from the product again.
  */
 
-const SCREENSHOTS: Array<{
-  id: PreviewVariant;
-  label: string;
-  description: string;
-}> = [
+const SHOTS = [
   {
-    id: 'command',
-    label: 'Command Center',
-    description: 'Black map, white pin, wine trail — the live device, at a glance',
+    src: '/screenshots/dashboard-waari.jpg',
+    label: 'Waari',
+    description: 'Threat score and open questions for one device',
   },
   {
-    id: 'waari',
-    label: 'Theft Detection',
-    description: 'A single threat score across SIM, movement and unlock signals',
+    src: '/screenshots/dashboard-commands.jpg',
+    label: 'Commands',
+    description: 'Remote commands sent to a linked device',
   },
   {
-    id: 'evidence',
-    label: 'Evidence Capture',
-    description: 'A case file with a tamper-evident integrity chain',
+    src: '/screenshots/dashboard-evidence.jpg',
+    label: 'Evidence',
+    description: 'Evidence collected for a theft case',
   },
   {
-    id: 'commands',
-    label: 'Remote Commands',
-    description: 'Lock, siren and wipe — one click each',
+    src: '/screenshots/dashboard-zones.jpg',
+    label: 'Zones',
+    description: 'Safe and restricted places per device',
+  },
+  {
+    src: '/screenshots/dashboard-mobile.jpg',
+    label: 'Mobile',
+    description: 'The dashboard on a phone',
   },
 ];
 
-const TAB_ICONS = [Monitor, Shield, Camera, Lock];
-
 export function ProductShowcase() {
-  const [activeTab, setActiveTab] = useState(0);
-  const active = SCREENSHOTS[activeTab];
-
   return (
     <section className="section-darker relative overflow-hidden py-20 sm:py-28">
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
@@ -57,81 +52,38 @@ export function ProductShowcase() {
             What you actually get.
           </h2>
           <p className="mx-auto max-w-lg text-base text-mag-text-muted">
-            Four views of the command center. Every view is drawn from the same design tokens the
-            dashboard ships with — white, black and wine.
+            Real captures of the dashboard, from the demo account. Each one shows live data, not a
+            mockup.
           </p>
         </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-5">
-          {/* Preview — takes 3 columns */}
-          <div className="lg:col-span-3">
-            <div className="transition-all duration-500">
-              <ProductPreview variant={active.id} />
-              <p className="mt-3 text-center font-mono text-[11px] text-mag-text-muted">
-                Interface preview · demo account data
-              </p>
-            </div>
-          </div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {SHOTS.map((shot) => (
+            <figure key={shot.src} className="rounded-xl border border-mag-border bg-mag-surface">
+              <img
+                src={shot.src}
+                alt={`Command Center screenshot: ${shot.label}`}
+                className="w-full h-auto"
+              />
+              <figcaption className="border-t border-mag-border px-4 py-3">
+                <div className="font-mono text-xs font-bold uppercase tracking-wider text-mag-text">
+                  {shot.label}
+                </div>
+                <div className="mt-1 text-xs leading-relaxed text-mag-text-muted">
+                  {shot.description}
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
 
-          {/* Tab selector — takes 2 columns */}
-          <div className="space-y-2 lg:col-span-2">
-            {SCREENSHOTS.map((s, i) => {
-              const Icon = TAB_ICONS[i];
-              const selected = i === activeTab;
-              return (
-                <button
-                  key={s.id}
-                  onClick={() => setActiveTab(i)}
-                  aria-pressed={selected}
-                  className={
-                    'w-full rounded-xl border p-3.5 text-left transition-all duration-300 ' +
-                    (selected
-                      ? 'border-mag-primary/40 bg-mag-surface shadow-elevation-3'
-                      : 'border-mag-border/70 bg-transparent hover:border-mag-border-light hover:bg-mag-surface/70')
-                  }
-                >
-                  <div className="flex items-center gap-3">
-                    <div
-                      className={`flex h-9 w-9 items-center justify-center rounded-lg border transition-all ${
-                        selected
-                          ? 'border-mag-primary/30 bg-mag-primary/[0.08]'
-                          : 'border-mag-border bg-mag-surface'
-                      }`}
-                    >
-                      <Icon
-                        size={16}
-                        className={selected ? 'text-mag-primary' : 'text-mag-text-muted'}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <span
-                        className={`text-sm font-bold transition-colors ${
-                          selected ? 'text-mag-text' : 'text-mag-text-dim'
-                        }`}
-                      >
-                        {s.label}
-                      </span>
-                      {selected && (
-                        <p className="mt-0.5 text-xs leading-relaxed text-mag-text-muted">
-                          {s.description}
-                        </p>
-                      )}
-                    </div>
-                    {selected && <ChevronRight size={14} className="shrink-0 text-mag-primary" />}
-                  </div>
-                </button>
-              );
-            })}
-
-            {/* Trust badges */}
-            <div className="mt-3 flex items-center gap-4 border-t border-mag-border pt-4">
-              {['Uninstall-resistant', 'Encrypted', 'Source-available'].map((label) => (
-                <span key={label} className="font-mono text-xs text-mag-text-muted">
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
+        {/* Trust badges */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-4 border-t border-mag-border pt-4">
+          {['Uninstall-resistant', 'Encrypted', 'Source-available'].map((label) => (
+            <span key={label} className="font-mono text-xs text-mag-text-muted">
+              {label}
+            </span>
+          ))}
         </div>
       </div>
     </section>

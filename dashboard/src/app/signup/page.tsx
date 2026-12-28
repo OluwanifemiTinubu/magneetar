@@ -17,7 +17,6 @@ import {
   Loader2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ProductPreview } from '@/components/landing/ProductPreview';
 
 const PERKS = [
   'Track unlimited smart devices under one email',
@@ -159,16 +158,6 @@ export default function SignupPage() {
               </div>
             ))}
           </div>
-          {/* Interface preview — drawn from the live design tokens */}
-          <figure
-            className="relative mt-6 w-full max-w-[420px] animate-fade-slide"
-            style={{ animationDelay: '0.2s' }}
-          >
-            <ProductPreview variant="command" />
-            <figcaption className="mt-3 text-center text-[11px] font-mono text-mag-text-muted">
-              Interface preview · demo account data
-            </figcaption>
-          </figure>
         </div>
 
         {/* ─── Right — Form ──────────────────────────────────────────────── */}

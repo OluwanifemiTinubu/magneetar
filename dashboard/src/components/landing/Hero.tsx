@@ -4,7 +4,6 @@ import { ArrowRight, ShieldCheck, Check } from 'lucide-react';
 import { VersionBadge } from './VersionBadge';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { AnimatedCounter } from '@/components/ui/AnimatedCounter';
-import { ProductPreview } from './ProductPreview';
 
 const HERO_STATS: { value: number; label: string; prefix?: string; suffix?: string }[] = [
   { value: 3, label: 'second GPS updates', suffix: 's' },
@@ -20,7 +19,7 @@ export function Hero({ authed }: { authed: boolean }) {
       <div className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-mag-primary/[0.06] blur-[120px]" />
 
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="grid items-center gap-12">
           {/* ─── Left: Copy ─────────────────────────────────────────────── */}
           <div className="relative z-10">
             <VersionBadge />
@@ -84,18 +83,6 @@ export function Hero({ authed }: { authed: boolean }) {
                 </div>
               ))}
             </div>
-          </div>
-
-          {/* ─── Right: the command center, redrawn from live tokens ────── */}
-          <div className="relative z-10">
-            <figure className="relative">
-              <div className="absolute -inset-6 -z-10 rounded-[32px] bg-mag-primary/[0.06] blur-[50px]" />
-              <ProductPreview variant="command" />
-              <figcaption className="mt-3 flex items-center justify-center gap-2 font-mono text-[11px] text-mag-text-muted">
-                <span className="h-1.5 w-1.5 rounded-full bg-mag-primary" />
-                Interface preview · demo account data
-              </figcaption>
-            </figure>
           </div>
         </div>
       </div>

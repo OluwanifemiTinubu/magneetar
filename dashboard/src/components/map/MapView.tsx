@@ -350,22 +350,6 @@ function DistanceOverlay({
     );
   }
 
-  if (!userPos) {
-    return (
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000]">
-        <div className="bg-mag-surface-raised/95 backdrop-blur-xl border-mag-border px-4 py-2.5 flex items-center gap-2.5 animate-fade-in">
-          <div className="w-2 h-2 rounded-full bg-amber-500" />
-          <span className="font-mono text-[11px] text-amber-700 font-bold uppercase tracking-wider">
-            SET POSITION
-          </span>
-          <span className="font-mono text-[11px] text-mag-text-muted font-bold">
-            tap pin, then tap map
-          </span>
-        </div>
-      </div>
-    );
-  }
-
   if (!distance) return null;
 
   if (!userPinned && userAccuracy != null && userAccuracy > USER_ACCURACY_IP_FALLBACK) {
