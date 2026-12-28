@@ -384,11 +384,14 @@ export function ProductPreview({
 
           <Panel variant={variant} />
 
-          {/* Coordinates */}
-          <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 hidden sm:flex items-center gap-1.5 rounded-md border border-mag-ink-border/40 bg-mag-ink/80 px-2 py-1 font-mono text-[11px] text-mag-ink-text-muted backdrop-blur-sm">
-            <MapPin size={12} className="shrink-0 text-mag-primary-bright" />
-            6.5244° N, 3.3792° E
-          </div>
+          {/* Coordinates — hidden on the command view, where the stat row owns
+              the bottom edge and the two would overlap. */}
+          {variant !== 'command' && (
+            <div className="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 hidden sm:flex items-center gap-1.5 rounded-md border border-mag-ink-border/40 bg-mag-ink/80 px-2 py-1 font-mono text-[11px] text-mag-ink-text-muted backdrop-blur-sm">
+              <MapPin size={12} className="shrink-0 text-mag-primary-bright" />
+              6.5244° N, 3.3792° E
+            </div>
+          )}
         </div>
       </div>
     </div>
