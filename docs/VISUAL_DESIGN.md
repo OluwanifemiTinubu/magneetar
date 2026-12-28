@@ -94,7 +94,8 @@ Status text on light surfaces uses the dark tones: `emerald-700`,
 ## Removed as stale
 
 - The wine page field, wine cards, wine borders and wine gradients.
-- Four pre-wine product screenshots and every `<img>` that pointed at them.
+- The hand-drawn product preview and every `<img>` that pointed at it. The
+  landing now shows one real capture at a time, chosen by a tab.
 - Unused effect components: `BlurText`, `CursorGlow`, `PremiumReveal`,
   `TextReveal`, `MobileBottomNav`.
 - Unused hooks and data modules: `useParallax`, `useWaari`, `abTest`, `i18n`,

@@ -22,6 +22,80 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Mag palette CSS variables ────────────────────────────────────────────
+   Tailwind's mag.* colors reference these variables, so the theme can
+   switch by toggling the `dark` class on <html>. Light values first,
+   dark values under .dark. */
+:root {
+  --mag-bg: 250 247 245;
+  --mag-surface: 255 255 255;
+  --mag-surface-raised: 243 237 234;
+  --mag-border: 231 220 215;
+  --mag-border-light: 214 196 190;
+  --mag-landing: 255 255 255;
+  --mag-landing-chrome: 243 237 234;
+  --mag-landing-side: 250 247 245;
+  --mag-landing-border: 231 220 215;
+  --mag-ink: 13 7 16;
+  --mag-ink-raised: 25 16 32;
+  --mag-ink-surface: 34 23 38;
+  --mag-ink-border: 58 43 58;
+  --mag-ink-border-bright: 85 61 83;
+  --mag-ink-text: 251 247 250;
+  --mag-ink-text-dim: 227 210 221;
+  --mag-ink-text-muted: 185 162 176;
+  --mag-primary: 168 50 127;
+  --mag-primary-bright: 228 124 192;
+  --mag-primary-dim: 138 40 104;
+  --mag-primary-glow: rgba(168, 50, 127, 0.1);
+  --mag-danger: 255 107 107;
+  --mag-danger-glow: rgba(255, 107, 107, 0.15);
+  --mag-warning: 245 158 11;
+  --mag-warning-glow: rgba(245, 158, 11, 0.12);
+  --mag-text: 22 16 19;
+  --mag-text-dim: 59 44 51;
+  --mag-text-muted: 82 64 73;
+  --mag-text-1: 22 16 19;
+  --mag-text-2: 59 44 51;
+  --mag-text-3: 82 64 73;
+  --mag-text-4: 106 85 96;
+}
+
+.dark {
+  --mag-bg: 13 7 16;
+  --mag-surface: 34 23 38;
+  --mag-surface-raised: 25 16 32;
+  --mag-border: 58 43 58;
+  --mag-border-light: 85 61 83;
+  --mag-landing: 13 7 16;
+  --mag-landing-chrome: 25 16 32;
+  --mag-landing-side: 13 7 16;
+  --mag-landing-border: 58 43 58;
+  --mag-ink: 13 7 16;
+  --mag-ink-raised: 25 16 32;
+  --mag-ink-surface: 34 23 38;
+  --mag-ink-border: 58 43 58;
+  --mag-ink-border-bright: 85 61 83;
+  --mag-ink-text: 251 247 250;
+  --mag-ink-text-dim: 227 210 221;
+  --mag-ink-text-muted: 185 162 176;
+  --mag-primary: 168 50 127;
+  --mag-primary-bright: 228 124 192;
+  --mag-primary-dim: 138 40 104;
+  --mag-primary-glow: rgba(168, 50, 127, 0.1);
+  --mag-danger: 255 107 107;
+  --mag-danger-glow: rgba(255, 107, 107, 0.15);
+  --mag-warning: 245 158 11;
+  --mag-warning-glow: rgba(245, 158, 11, 0.12);
+  --mag-text: 251 247 250;
+  --mag-text-dim: 227 210 221;
+  --mag-text-muted: 185 162 176;
+  --mag-text-1: 251 247 250;
+  --mag-text-2: 227 210 221;
+  --mag-text-3: 185 162 176;
+  --mag-text-4: 185 162 176;
+}
+
 /* ─── Base ─────────────────────────────────────────────────────────────────── */
 @layer base {
   * {
@@ -32,6 +106,10 @@
     @apply bg-mag-bg text-mag-text antialiased;
     scroll-behavior: smooth;
     color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
   }
 
   body {

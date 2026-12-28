@@ -8,7 +8,6 @@ import { useDevices } from '@/hooks/useDevices';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useIdleLogout } from '@/hooks/useIdleLogout';
 import { ToastProvider } from '@/components/ui/Toast';
-import { ThemeProvider } from '@/components/ui/DarkMode';
 import { KeyboardShortcutsHelp } from '@/components/ui/KeyboardShortcuts';
 import { PwaInstallPrompt } from '@/components/ui/PwaInstallPrompt';
 import { OnboardingFlow, useOnboarding } from '@/components/onboarding/OnboardingFlow';
@@ -110,21 +109,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <div className="h-screen flex overflow-hidden bg-mag-bg">
-          <div className="fixed inset-0 mag-grid-bg opacity-[0.02] pointer-events-none z-0" />
-          <div className="hidden md:block h-full min-h-0 shrink-0">
-            <Sidebar />
-          </div>
-          <main className="flex-1 min-w-0 overflow-hidden relative z-10">{children}</main>
-          <KeyboardShortcutsHelp />
-          <PwaInstallPrompt />
-          {showOnboarding && (
-            <OnboardingFlow onComplete={completeOnboarding} onSkip={skipOnboarding} />
-          )}
+    <ToastProvider>
+      <div className="h-screen flex overflow-hidden bg-mag-bg">
+        <div className="fixed inset-0 mag-grid-bg opacity-[0.02] pointer-events-none z-0" />
+        <div className="hidden md:block h-full min-h-0 shrink-0">
+          <Sidebar />
         </div>
-      </ToastProvider>
-    </ThemeProvider>
+        <main className="flex-1 min-w-0 overflow-hidden relative z-10">{children}</main>
+        <KeyboardShortcutsHelp />
+        <PwaInstallPrompt />
+        {showOnboarding && (
+          <OnboardingFlow onComplete={completeOnboarding} onSkip={skipOnboarding} />
+        )}
+      </div>
+    </ToastProvider>
   );
 }

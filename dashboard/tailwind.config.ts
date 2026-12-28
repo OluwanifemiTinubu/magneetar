@@ -16,59 +16,59 @@ const config: Config = {
           // Light-first palette — white, black, wine. White is the page and
           // the cards, black is the text and the sidebar, wine is the one
           // accent. The ratio is roughly 70 / 25 / 3.
-          bg: '#FAF7F5',
-          surface: '#FFFFFF',
-          'surface-raised': '#F3EDEA',
-          border: '#E7DCD7',
-          'border-light': '#D6C4BE',
+          bg: 'rgb(var(--mag-bg) / <alpha-value>)',
+          surface: 'rgb(var(--mag-surface) / <alpha-value>)',
+          'surface-raised': 'rgb(var(--mag-surface-raised) / <alpha-value>)',
+          border: 'rgb(var(--mag-border) / <alpha-value>)',
+          'border-light': 'rgb(var(--mag-border-light) / <alpha-value>)',
 
           // Landing page — one white page, one quiet warm band.
-          landing: '#FFFFFF',
-          'landing-chrome': '#F3EDEA',
-          'landing-side': '#FAF7F5',
-          'landing-border': '#E7DCD7',
+          landing: 'rgb(var(--mag-landing) / <alpha-value>)',
+          'landing-chrome': 'rgb(var(--mag-landing-chrome) / <alpha-value>)',
+          'landing-side': 'rgb(var(--mag-landing-side) / <alpha-value>)',
+          'landing-border': 'rgb(var(--mag-landing-border) / <alpha-value>)',
 
           // Ink — black surfaces: sidebar, footer, the dark CTA band and the
           // product preview. Text on these uses the ink-text family.
-          ink: '#0D0710',
-          'ink-raised': '#191020',
-          'ink-surface': '#221726',
-          'ink-border': '#3A2B3A',
-          'ink-border-bright': '#553D53',
-          'ink-text': '#FBF7FA',
-          'ink-text-dim': '#E3D2DD',
-          'ink-text-muted': '#B9A2B0',
+          ink: 'rgb(var(--mag-ink) / <alpha-value>)',
+          'ink-raised': 'rgb(var(--mag-ink-raised) / <alpha-value>)',
+          'ink-surface': 'rgb(var(--mag-ink-surface) / <alpha-value>)',
+          'ink-border': 'rgb(var(--mag-ink-border) / <alpha-value>)',
+          'ink-border-bright': 'rgb(var(--mag-ink-border-bright) / <alpha-value>)',
+          'ink-text': 'rgb(var(--mag-ink-text) / <alpha-value>)',
+          'ink-text-dim': 'rgb(var(--mag-ink-text-dim) / <alpha-value>)',
+          'ink-text-muted': 'rgb(var(--mag-ink-text-muted) / <alpha-value>)',
 
           // Primary — wine accent (the ONE brand color). Used ONLY for primary
           // actions, links, active states and focus rings. Status colors
           // (emerald/amber/red) are reserved for real status. Bright wine is
           // for black surfaces only; on white use mag.primary or primary-dim.
-          primary: '#A8327F',
-          'primary-bright': '#E47CC0',
-          'primary-dim': '#8A2868',
-          'primary-glow': 'rgba(168, 50, 127, 0.10)',
+          primary: 'rgb(var(--mag-primary) / <alpha-value>)',
+          'primary-bright': 'rgb(var(--mag-primary-bright) / <alpha-value>)',
+          'primary-dim': 'rgb(var(--mag-primary-dim) / <alpha-value>)',
+          'primary-glow': 'var(--mag-primary-glow)',
 
           // Danger
-          danger: '#FF6B6B',
-          'danger-glow': 'rgba(255, 107, 107, 0.15)',
+          danger: 'rgb(var(--mag-danger) / <alpha-value>)',
+          'danger-glow': 'var(--mag-danger-glow)',
 
           // Warning
-          warning: '#f59e0b',
-          'warning-glow': 'rgba(245, 158, 11, 0.15)',
+          warning: 'rgb(var(--mag-warning) / <alpha-value>)',
+          'warning-glow': 'var(--mag-warning-glow)',
 
           // Text on light surfaces — every tier clears WCAG AA on mag.bg,
           // mag.surface and mag.surface-raised. Measured 2026-12-27:
           //   dim    #3B2C33 → 12.7 / 13.7 / 12.4
           //   muted  #524049 →  8.6 /  9.2 /  8.3
           //   text-4 #6A5560 →  7.1 /  7.6 /  6.9
-          text: '#161013',
-          'text-dim': '#3B2C33',
-          'text-muted': '#524049',
+          text: 'rgb(var(--mag-text) / <alpha-value>)',
+          'text-dim': 'rgb(var(--mag-text-dim) / <alpha-value>)',
+          'text-muted': 'rgb(var(--mag-text-muted) / <alpha-value>)',
           // Text hierarchy levels (for panel/stat typography)
-          'text-1': '#161013',
-          'text-2': '#3B2C33',
-          'text-3': '#524049',
-          'text-4': '#6A5560',
+          'text-1': 'rgb(var(--mag-text-1) / <alpha-value>)',
+          'text-2': 'rgb(var(--mag-text-2) / <alpha-value>)',
+          'text-3': 'rgb(var(--mag-text-3) / <alpha-value>)',
+          'text-4': 'rgb(var(--mag-text-4) / <alpha-value>)',
         },
       },
       fontFamily: {

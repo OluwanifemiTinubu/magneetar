@@ -81,5 +81,6 @@ EOF
 ## The landing page
 
 The landing page, sign-in page and sign-up page no longer draw a fake
-interface. They show the real captures in `dashboard/public/screenshots/`,
-copied from this folder.
+interface. The landing shows the real captures in
+`dashboard/public/screenshots/`, copied from this folder. One capture is
+shown at a time; the tabs on the left choose which feature you look at.

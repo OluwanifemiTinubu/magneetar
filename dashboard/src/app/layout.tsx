@@ -4,6 +4,7 @@ import 'leaflet/dist/leaflet.css';
 import './globals.css';
 import SkipNav from '@/components/ui/SkipNav';
 import FocusIndicator from '@/components/ui/FocusIndicator';
+import { ThemeProvider } from '@/components/ui/DarkMode';
 
 // Self-hosted (OFL, latin subset, variable weight range). These were previously
 // fetched from Google Fonts at BUILD time, so a network hiccup on fonts.gstatic.com
@@ -96,9 +97,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             `,
           }}
         />
-        <main id="main-content" tabIndex={-1}>
-          {children}
-        </main>
+        <ThemeProvider>
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
+        </ThemeProvider>
       </body>
     </html>
   );

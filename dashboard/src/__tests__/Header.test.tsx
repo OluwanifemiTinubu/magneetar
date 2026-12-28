@@ -23,6 +23,8 @@ jest.mock('@/store/useStore', () => ({
 jest.mock('lucide-react', () => ({
   LogOut: () => null,
   Shield: () => null,
+  Sun: () => null,
+  Moon: () => null,
 }));
 
 jest.mock('@/lib/utils', () => ({

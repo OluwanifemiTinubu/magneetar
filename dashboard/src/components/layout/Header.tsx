@@ -3,6 +3,7 @@
 import { useStore } from '@/store/useStore';
 import { cn } from '@/lib/utils';
 import { LogOut } from 'lucide-react';
+import { ThemeToggle } from '@/components/ui/DarkMode';
 
 export function Header() {
   const { isConnected, logout, userProfile } = useStore();
@@ -40,6 +41,9 @@ export function Header() {
       )}
 
       <div className="flex-1" />
+
+      {/* Theme toggle */}
+      <ThemeToggle />
 
       {/* Disconnect — Minimal */}
       <button

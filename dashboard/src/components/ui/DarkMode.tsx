@@ -38,15 +38,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 }
 
 export function ThemeToggle() {
-  let theme: Theme = 'light';
-  let toggle = () => {};
-  try {
-    const ctx = useTheme();
-    theme = ctx.theme;
-    toggle = ctx.toggle;
-  } catch {
-    // Outside ThemeProvider — render a no-op toggle
-  }
+  const { theme, toggle } = useTheme();
 
   return (
     <button

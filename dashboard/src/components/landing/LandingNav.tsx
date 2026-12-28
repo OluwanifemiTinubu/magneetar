@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X, ArrowRight, Download } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { ThemeToggle } from '@/components/ui/DarkMode';
 
 const NAV_LINKS = [
   { href: '#features', label: 'Features' },
@@ -98,6 +99,9 @@ export function LandingNav({ authed }: { authed: boolean }) {
             </>
           )}
         </div>
+
+        {/* Theme toggle */}
+        <ThemeToggle />
 
         {/* Mobile toggle */}
         <button

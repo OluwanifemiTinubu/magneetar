@@ -135,4 +135,13 @@ describe('Landing Page', () => {
     });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
+
+  it('shows only the chosen feature screenshot when a tab is picked', async () => {
+    await renderPage();
+    expect(screen.getByAltText('Command Center screenshot: Waari')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Commands' }));
+    expect(screen.getByAltText('Command Center screenshot: Commands')).toBeInTheDocument();
+    expect(screen.queryByAltText('Command Center screenshot: Waari')).not.toBeInTheDocument();
+  });
 });
