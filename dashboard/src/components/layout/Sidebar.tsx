@@ -25,6 +25,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { SidebarSkeleton } from '@/components/ui/Skeleton';
+import { ThemeToggle } from '@/components/ui/DarkMode';
 
 function waariLevel(score: number): string {
   if (score >= 70) return 'HIGH';
@@ -324,6 +325,7 @@ export function Sidebar() {
                 {Icon ? <Icon size={16} aria-hidden="true" /> : <CirclesMark size={16} />}
               </button>
             ))}
+            <ThemeToggle />
             <button
               onClick={logout}
               title="Disconnect"
@@ -345,7 +347,7 @@ export function Sidebar() {
                   alt="Magneetar"
                   className="w-9 h-9 rounded-xl ring-1 ring-mag-border shrink-0"
                 />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="text-[13px] font-bold tracking-[0.18em] text-mag-text leading-none">
                     MAGNEETAR
                   </div>
@@ -353,6 +355,7 @@ export function Sidebar() {
                     Command center
                   </div>
                 </div>
+                <ThemeToggle />
               </div>
               <div className="mt-3 flex items-center gap-1.5">
                 <span
@@ -651,7 +654,7 @@ export function Sidebar() {
             </div>
             {/* Sidebar Footer */}
             <div className="px-4 py-2.5 border-t mag-hairline flex items-center justify-between shrink-0">
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
                 <span className="flex items-center gap-1 text-[11px] font-mono font-bold text-emerald-700">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   {onlineCount} online

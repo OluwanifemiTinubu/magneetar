@@ -160,11 +160,10 @@ class ArmedAudioService : Service() {
                         }
                     )
                 }
-                val rearmPi = PendingIntent.getForegroundService(
-                    context, 2,
-                    Intent(context, ArmedAudioService::class.java).setAction(ACTION_ARM),
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
+                // Open the app on tap, then arm from the visible screen. A
+                // direct service start from the notification could not become
+                // foreground, so it re-posted this prompt in a loop.
+                val rearmPi = CaptureRearm.pendingIntent(context)
                 val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 mgr.notify(
                     REARM_NOTIF_ID,
@@ -174,7 +173,8 @@ class ArmedAudioService : Service() {
                         .setContentText("Tap to re-arm the audio evidence watch")
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setVisibility(NotificationCompat.VISIBILITY_SECRET)
-                        .setAutoCancel(false)
+                        .setContentIntent(rearmPi)
+                        .setAutoCancel(true)
                         .addAction(0, "Re-arm", rearmPi)
                         .build()
                 )
@@ -321,8 +321,11 @@ class ArmedAudioService : Service() {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED
         ) {
+            // Do NOT re-post the re-arm prompt: the tap would land here again
+            // and nothing would change (the loop the owner reported). Remove
+            // the prompt and say what to fix instead.
             Log.w(TAG, "RECORD_AUDIO not granted — cannot arm audio watch")
-            postRearmNotification(this)
+            notifyMicBlocked()
             return
         }
         try {
@@ -369,6 +372,33 @@ class ArmedAudioService : Service() {
         try { getSystemService(NotificationManager::class.java).cancel(REARM_NOTIF_ID) } catch (_: Exception) {}
         captureThread = CaptureThread().also { it.start() }
         Log.i(TAG, "Audio watch armed (trigger-first; alwaysListen=$alwaysListen)")
+    }
+
+    /**
+     * Say why the audio watch is off, instead of re-posting a prompt that
+     * cannot change anything. The tap opens the app, which asks for the
+     * microphone grant (a grant cannot be given from a notification).
+     */
+    private fun notifyMicBlocked() {
+        try {
+            val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            // Drop the re-arm prompt: it is the loop the owner saw.
+            try { mgr.cancel(REARM_NOTIF_ID) } catch (_: Exception) {}
+            val msg = "Microphone access is off, so audio evidence cannot start. " +
+                "Tap to allow it."
+            mgr.notify(
+                REARM_NOTIF_ID + 1,
+                NotificationCompat.Builder(this, CHANNEL_ID_REARM)
+                    .setSmallIcon(R.drawable.ic_stat_magneetar)
+                    .setContentTitle("Magneetar audio watch unavailable")
+                    .setContentText(msg)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
+                    .setContentIntent(CaptureRearm.pendingIntent(this))
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setAutoCancel(true)
+                    .build()
+            )
+        } catch (_: Exception) {}
     }
 
     // ── Armed Camera ─────────────────────────────────────────────────────

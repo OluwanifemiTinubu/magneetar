@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.view.View
 import android.widget.Button
@@ -64,6 +66,14 @@ class PermissionsActivity : AppCompatActivity() {
 
     private var currentStep = 0
     private val steps = mutableListOf<PermissionStep>()
+
+    // Steps the user chose to skip. The list itself never changes, so the
+    // index always points at the same permission (the old code removed
+    // items from the list in two places, and one removal then skipped the
+    // next outstanding step).
+    private val skipped = mutableSetOf<String>()
+    private val advanceHandler = Handler(Looper.getMainLooper())
+    private var advanceRunnable: Runnable? = null
 
     data class PermissionStep(
         val title: String,
@@ -168,11 +178,18 @@ class PermissionsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // When returning from Settings, re-check current step
-        steps.removeAll { it.isGranted() }
-        if (currentStep < steps.size) {
-            showCurrentStep()
+        // Returning from Settings, or after a system dialog: move forward
+        // over any step that is now granted. Nothing is removed from the
+        // list, so the next step cannot be skipped by accident.
+        while (currentStep < steps.size && steps[currentStep].isGranted()) {
+            currentStep++
         }
+        if (currentStep < steps.size) showCurrentStep()
+    }
+
+    override fun onDestroy() {
+        advanceRunnable?.let { advanceHandler.removeCallbacks(it) }
+        super.onDestroy()
     }
 
     // ── Step Building ──────────────────────────────────────────────────
@@ -352,53 +369,30 @@ class PermissionsActivity : AppCompatActivity() {
             isCritical = false
         ))
 
-        // Keep only outstanding steps so numbering stays stable (no jumps
-        // when granted steps are skipped) and permission mapping by index
-        // cannot drift (e.g. below Android 13 where the notification step
-        // is absent).
-        steps.removeAll { it.isGranted() }
+        // The list keeps every step that this Android version has, in
+        // order. Granted and skipped steps are stepped over in
+        // showCurrentStep(), never removed.
         progressSteps.max = steps.size
     }
 
     // ── UI ─────────────────────────────────────────────────────────────
 
     private fun showCurrentStep() {
-        // Keep only outstanding steps so the counter ("Step X of Y")
-        // matches the steps the user still has to do.
-        steps.removeAll { it.isGranted() }
+        // Step over every step that is already granted or skipped. The list
+        // keeps its order, so the index always names the same permission.
+        while (currentStep < steps.size &&
+            (skipped.contains(steps[currentStep].title) || steps[currentStep].isGranted())
+        ) {
+            currentStep++
+        }
 
         if (currentStep >= steps.size) {
-            // All done — check if critical permissions are missing
-            val hasLocation = PermissionHelper.hasLocation(this)
-            if (!hasLocation) {
-                // Critical permission missing — warn before proceeding
-                AlertDialog.Builder(this)
-                    .setTitle("Location Required")
-                    .setMessage("Magneetar needs location access to protect your device.\n\n" +
-                        "Without it, tracking and recovery features won't work.\n\n" +
-                        "You can enable it later in Settings.")
-                    .setPositiveButton("Enable Location") { _, _ ->
-                        currentStep = 0 // Go back to location step
-                        showCurrentStep()
-                    }
-                    .setNegativeButton("Continue Anyway") { _, _ ->
-                        // Remember the choice: the dashboard sends the user
-                        // back here when location is missing, and without
-                        // this flag that would trap them in a loop.
-                        getSharedPreferences("mt", MODE_PRIVATE).edit()
-                            .putBoolean("permission_skip_acknowledged", true)
-                            .apply()
-                        navigateToDashboard()
-                    }
-                    .setCancelable(false)
-                    .show()
-                return
-            }
-            navigateToDashboard()
+            finishFlow()
             return
         }
 
         val step = steps[currentStep]
+        progressSteps.max = steps.size
         progressSteps.progress = currentStep + 1
         tvStepCount.text = "Step ${currentStep + 1} of ${steps.size}"
         tvStepTitle.text = step.title
@@ -419,20 +413,52 @@ class PermissionsActivity : AppCompatActivity() {
                     .setTitle("Skip ${step.title}?")
                     .setMessage("This permission is important for device protection.\n\n" +
                         "Without it, ${getSkipImpact(step.title)}")
-                    .setPositiveButton("Skip Anyway") { _, _ ->
-                        steps.removeAt(currentStep)
-                        showCurrentStep()
-                    }
+                    .setPositiveButton("Skip Anyway") { _, _ -> skipCurrent() }
                     .setNegativeButton("Grant Permission", null)
                     .show()
             } else {
-                steps.removeAt(currentStep)
-                showCurrentStep()
+                skipCurrent()
             }
         }
 
         layoutStatus.visibility = View.GONE
         layoutDenied.visibility = View.GONE
+    }
+
+    /** Mark the step on screen as skipped and move to the next one. */
+    private fun skipCurrent() {
+        if (currentStep < steps.size) skipped.add(steps[currentStep].title)
+        currentStep++
+        showCurrentStep()
+    }
+
+    /** Every step is done or skipped. Guard the one critical grant. */
+    private fun finishFlow() {
+        if (!PermissionHelper.hasLocation(this)) {
+            AlertDialog.Builder(this)
+                .setTitle("Location Required")
+                .setMessage("Magneetar needs location access to protect your device.\n\n" +
+                    "Without it, tracking and recovery features won't work.\n\n" +
+                    "You can enable it later in Settings.")
+                .setPositiveButton("Enable Location") { _, _ ->
+                    skipped.remove("Location Access")
+                    currentStep = 0
+                    showCurrentStep()
+                }
+                .setNegativeButton("Continue Anyway") { _, _ ->
+                    // Remember the choice: the dashboard sends the user
+                    // back here when location is missing, and without
+                    // this flag that would trap them in a loop.
+                    getSharedPreferences("mt", MODE_PRIVATE).edit()
+                        .putBoolean("permission_skip_acknowledged", true)
+                        .apply()
+                    navigateToDashboard()
+                }
+                .setCancelable(false)
+                .show()
+            return
+        }
+        navigateToDashboard()
     }
 
     private fun getSkipImpact(title: String): String {
@@ -448,6 +474,13 @@ class PermissionsActivity : AppCompatActivity() {
     }
 
     private fun onStepResult(granted: Boolean) {
+        // A late result (the user moved on while a dialog closed) must never
+        // index past the list.
+        if (currentStep >= steps.size) {
+            showCurrentStep()
+            return
+        }
+        val answeredStep = steps[currentStep]
         if (granted) {
             layoutStatus.visibility = View.VISIBLE
             layoutDenied.visibility = View.GONE
@@ -475,15 +508,18 @@ class PermissionsActivity : AppCompatActivity() {
             tvStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
         }
 
-        // Auto-advance after brief feedback: the step that just
-        // resolved is removed from the list, so the next
-        // outstanding step is shown at the same index.
-        tvStatus.postDelayed({
-            if (currentStep < steps.size) {
-                steps.removeAt(currentStep)
+        // Auto-advance after brief feedback. Nothing is removed from the
+        // list: the run moves past the step only if the screen still shows
+        // the same step, so a result that arrives twice cannot skip one.
+        advanceRunnable?.let { advanceHandler.removeCallbacks(it) }
+        val runnable = Runnable {
+            if (currentStep < steps.size && steps[currentStep].title == answeredStep.title) {
+                currentStep++
             }
             showCurrentStep()
-        }, 2500)
+        }
+        advanceRunnable = runnable
+        advanceHandler.postDelayed(runnable, 2500)
     }
 
     // ── Rationale Dialogs ──────────────────────────────────────────────

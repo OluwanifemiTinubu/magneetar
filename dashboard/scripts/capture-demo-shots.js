@@ -33,13 +33,14 @@ const PERSISTED = {
   version: 0,
 };
 
-async function openDashboard(page) {
+async function openDashboard(page, { openPanel = true, sidebarOpen = true } = {}) {
+  const state = { ...PERSISTED, state: { ...PERSISTED.state, sidebarOpen } };
   await page.addInitScript((data) => {
     window.localStorage.setItem('magneetar-storage', JSON.stringify(data));
     // The dashboard layout also keeps the short-lived session copy.
     window.sessionStorage.setItem('mt_server_url', 'https://api.magneetar.me');
     window.sessionStorage.setItem('mt_api_key', data.state.apiKey);
-  }, PERSISTED);
+  }, state);
   await page.goto(BASE + '/dashboard', { waitUntil: 'domcontentloaded', timeout: 90000 });
   await sleep(4000);
   // Close the first-run \"Install Magneetar\" sheet.
@@ -47,9 +48,11 @@ async function openDashboard(page) {
   if (await skip.isVisible().catch(() => false)) await skip.click();
   await sleep(3000);
   // Open the right panel; the sidebar is already open from the stored state.
-  const panel = page.locator('button:has-text("Panel")').first();
-  if (await panel.isVisible().catch(() => false)) await panel.click();
-  await sleep(5000);
+  if (openPanel) {
+    const panel = page.locator('button:has-text("Panel")').first();
+    if (await panel.isVisible().catch(() => false)) await panel.click();
+    await sleep(5000);
+  }
   // Zoom out over the map so the whole Lagos route fits in the frame.
   const box = await page.locator('.leaflet-container').first().boundingBox();
   if (box) {
@@ -96,7 +99,20 @@ async function clickTab(page, label) {
     isMobile: true,
     hasTouch: true,
   });
-  await openDashboard(mobile);
+  // The phone shot is the phone dashboard itself (map, device card, bottom
+  // sheet), not a side drawer over a blurred map.
+  await openDashboard(mobile, { openPanel: false, sidebarOpen: false });
+  // Pick the first device from the phone's device list, so the bottom sheet
+  // shows a real device card instead of "No device selected".
+  const list = mobile.locator('button[aria-label="Open device list"]').first();
+  if (await list.isVisible().catch(() => false)) await list.click();
+  await sleep(1200);
+  const firstDevice = mobile.locator('button:has-text("demo-pixel-8")').first();
+  if (await firstDevice.isVisible().catch(() => false)) await firstDevice.click();
+  await sleep(2000);
+  // Tap outside the drawer (its backdrop) so the map is visible again.
+  await mobile.mouse.click(390, 480).catch(() => {});
+  await sleep(3500);
   await mobile.screenshot({ path: `${OUT}/dashboard-mobile.png` });
 
   await browser.close();

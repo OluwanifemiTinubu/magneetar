@@ -22,8 +22,13 @@ import kotlinx.coroutines.*
  */
 class MainActivity : AppCompatActivity() {
 
+    /** True when the launch came from a "Re-arm" capture notification. */
+    private var rearmCapture = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        rearmCapture = intent?.getBooleanExtra(CaptureRearm.EXTRA_REARM_CAPTURE, false) == true
 
         initSentrySafe()
 
@@ -46,6 +51,13 @@ class MainActivity : AppCompatActivity() {
             val (accessToken, _) = TokenVault.load(this)
 
             if (accessToken.isNotEmpty()) {
+                // A re-arm tap must end on a screen that can actually arm the
+                // capture services. Without the camera/mic grants that is the
+                // permission screen, not the dashboard.
+                if (rearmCapture && !CaptureRearm.hasCapturePermissions(this)) {
+                    navigateToPermissions()
+                    return
+                }
                 // Has tokens → dashboard, but only with the permissions that
                 // protect the phone. A reinstall or "clear data" resets the
                 // runtime grants, and starting the dashboard without them

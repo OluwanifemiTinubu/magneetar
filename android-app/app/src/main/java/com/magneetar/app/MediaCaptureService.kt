@@ -141,20 +141,11 @@ class MediaCaptureService : Service() {
                         }
                     )
                 }
-                val rearmPi = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    PendingIntent.getForegroundService(
-                        context, 1,
-                        Intent(context, MediaCaptureService::class.java).setAction(ACTION_ARM),
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                } else {
-                    @Suppress("DEPRECATION")
-                    PendingIntent.getService(
-                        context, 1,
-                        Intent(context, MediaCaptureService::class.java).setAction(ACTION_ARM),
-                        PendingIntent.FLAG_UPDATE_CURRENT
-                    )
-                }
+                // The tap opens the app, not the service. Only a visible app
+                // can start a camera|microphone foreground service on
+                // Android 14+; a background start failed, re-posted this
+                // notification and looped. See CaptureRearm.
+                val rearmPi = CaptureRearm.pendingIntent(context)
                 val mgr = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 mgr.notify(
                     REARM_NOTIF_ID,
@@ -164,7 +155,8 @@ class MediaCaptureService : Service() {
                         .setContentText("Tap to re-arm remote photo & audio capture")
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                         .setVisibility(NotificationCompat.VISIBILITY_SECRET)
-                        .setAutoCancel(false)
+                        .setContentIntent(rearmPi)
+                        .setAutoCancel(true)
                         .addAction(0, "Re-arm", rearmPi)
                         .build()
                 )
@@ -280,9 +272,12 @@ class MediaCaptureService : Service() {
         } catch (e: SecurityException) {
             // Camera/mic permission missing or granted "only while using the
             // app" — Android refuses the camera|mic FGS type. Tell the user
-            // exactly what to fix instead of failing silently.
+            // exactly what to fix instead of failing silently, and remove the
+            // "Re-arm" prompt: leaving it there made the tap look like a loop
+            // that never changed anything.
             isArmed = false
             Log.e(TAG, "Cannot arm: camera/mic permission not fully granted: ${e.message}")
+            try { getSystemService(NotificationManager::class.java).cancel(REARM_NOTIF_ID) } catch (_: Exception) {}
             notifyArmBlocked()
         } catch (e: Exception) {
             isArmed = false
@@ -383,20 +378,25 @@ class MediaCaptureService : Service() {
         )
     }
 
-    /** Posted when arming fails because Camera/Mic aren't fully granted. */
+    /**
+     * Posted when arming fails because Camera/Mic aren't fully granted.
+     * Tapping it opens the app's permission screen, where the grants Live
+     * in one place (App info alone cannot grant camera "all the time").
+     */
     private fun notifyArmBlocked() {
         try {
             val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val msg = "Set Camera & Microphone to \"Allow all the time\" " +
-                "(Settings → Magneetar → Permissions) to capture from a locked screen."
+            val msg = "Set Camera and Microphone to \"Allow all the time\" " +
+                "to capture from a locked screen. Tap to fix this."
             mgr.notify(
                 REARM_NOTIF_ID + 1,
-                NotificationCompat.Builder(this, CHANNEL_ID)
+                NotificationCompat.Builder(this, CHANNEL_ID_REARM)
                     .setContentTitle("Magneetar capture unavailable")
                     .setContentText(msg)
                     .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
                     .setSmallIcon(R.drawable.ic_stat_magneetar)
-                    .setContentIntent(openAppSettingsPendingIntent())
+                    .setContentIntent(CaptureRearm.pendingIntent(this))
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .setAutoCancel(true)
                     .build()
             )

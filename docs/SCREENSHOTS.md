@@ -76,11 +76,17 @@ EOF
 | `dashboard-commands.jpg` | Commands panel with the recent command log |
 | `dashboard-evidence.jpg` | Evidence locker: case `#evc-demo-0001`, 48 locations, 3 photos, 1 audio |
 | `dashboard-zones.jpg` | Zones panel |
-| `dashboard-mobile.jpg` | Phone layout at 414×896 |
+| `dashboard-mobile.jpg` | Phone layout at 414×896: map, the selected device card and the bottom sheet |
 
 ## The landing page
 
 The landing page, sign-in page and sign-up page no longer draw a fake
 interface. The landing shows the real captures in
 `dashboard/public/screenshots/`, copied from this folder. One capture is
-shown at a time; the tabs on the left choose which feature you look at.
+shown at a time in a fixed-height browser frame; the tabs on the left choose
+which feature you look at. The hero shows the Waari capture.
+
+The capture script picks a real device from the phone's device list before it
+takes the phone shot, so the shot shows real data, not an empty sheet.
+Run `scripts/seed_demo_account.py` right before a capture: it makes the
+device times fresh ("1m ago"), so the shots show an online device.

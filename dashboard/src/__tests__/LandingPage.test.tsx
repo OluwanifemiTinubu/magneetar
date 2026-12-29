@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
-import { render, screen, act, fireEvent } from '@testing-library/react';
+import { render, screen, act, fireEvent, within } from '@testing-library/react';
 import '@testing-library/jest-dom/jest-globals';
 
 // next/link requires a router context in tests — render a plain anchor instead.
@@ -138,10 +138,12 @@ describe('Landing Page', () => {
 
   it('shows only the chosen feature screenshot when a tab is picked', async () => {
     await renderPage();
-    expect(screen.getByAltText('Command Center screenshot: Waari')).toBeInTheDocument();
+    // The hero shows the Waari capture too, so look inside the showcase only.
+    const showcase = within(screen.getByRole('region', { name: 'Product screenshots' }));
+    expect(showcase.getByAltText('Command Center screenshot: Waari')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Commands' }));
-    expect(screen.getByAltText('Command Center screenshot: Commands')).toBeInTheDocument();
-    expect(screen.queryByAltText('Command Center screenshot: Waari')).not.toBeInTheDocument();
+    fireEvent.click(showcase.getByRole('button', { name: /^Commands/ }));
+    expect(showcase.getByAltText('Command Center screenshot: Commands')).toBeInTheDocument();
+    expect(showcase.queryByAltText('Command Center screenshot: Waari')).not.toBeInTheDocument();
   });
 });

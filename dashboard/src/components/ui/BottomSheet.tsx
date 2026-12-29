@@ -228,14 +228,16 @@ export function BottomSheet({
           {/* Peek content */}
           {peekContent && state === 'peek' && <div className="px-5 pb-3">{peekContent}</div>}
 
-          {/* Tap to expand indicator */}
+          {/* Tap to expand indicator. It sits in the flow under the peek
+              content, not on top of it (it used to draw over the device
+              name and the hint under it). */}
           {state === 'peek' && (
             <button
               onClick={() => {
                 setState('half');
                 onStateChange?.('half');
               }}
-              className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[11px] font-mono text-mag-text-muted uppercase tracking-widest"
+              className="mx-auto mb-2 block text-[11px] font-mono text-mag-text-muted uppercase tracking-widest"
             >
               ↑ Swipe up for more
             </button>

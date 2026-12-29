@@ -16,6 +16,7 @@ import { FloatingActions } from '@/components/map/FloatingActions';
 import { DeviceDrawer } from '@/components/layout/DeviceDrawer';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { MobileTabBar } from '@/components/ui/MobileTabBar';
+import { ThemeToggle } from '@/components/ui/DarkMode';
 import { Tabs } from '@/components/ui/Tabs';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { TabId } from '@/types';
@@ -312,11 +313,19 @@ export default function DashboardPage() {
                 );
               })}
             </div>
+            {/* Theme switch — the same control as the desktop sidebar, so the
+                phone layout is not stuck in one theme. */}
+            <div className="mt-1.5 flex items-center justify-between border-t border-mag-border px-1 pt-2">
+              <span className="text-[11px] font-mono font-bold text-mag-text-dim uppercase tracking-wider">
+                Theme
+              </span>
+              <ThemeToggle />
+            </div>
           </div>
         )}
 
         <BottomSheet
-          initial="hidden"
+          initial="peek"
           onStateChange={setMobileSheetState}
           peekContent={<MobilePeekContent />}
         >

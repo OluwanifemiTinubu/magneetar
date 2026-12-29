@@ -194,6 +194,15 @@
         <item name="itemTextColor">@color/bottom_nav_colors</item>
         <item name="itemRippleColor">@color/md_theme_primary</item>
         <item name="labelVisibilityMode">labeled</item>
+        <!-- Fixed one-line label: the tab name never wraps into the icon. -->
+        <item name="itemMaxLines">1</item>
+    </style>
+
+    <!-- 11sp, one line, no letter-spacing ballooning the width. -->
+    <style name="Magneetar.BottomNavLabel" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:maxLines">1</item>
     </style>
 
     <!-- Toolbar -->

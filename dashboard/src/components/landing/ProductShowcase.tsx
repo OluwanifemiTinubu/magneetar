@@ -12,13 +12,15 @@ import { Monitor, ChevronRight } from 'lucide-react';
  *
  * One screenshot is shown at a time. The tabs on the left choose which
  * feature you look at, so the page is not flooded with all the shots.
+ * The frame has a fixed height, so a tall phone capture never makes the
+ * page jump or run past the edge of its column.
  */
 
 const SHOTS = [
   {
     src: '/screenshots/dashboard-waari.jpg',
     label: 'Waari',
-    description: 'Threat score and open questions for one device',
+    description: 'Threat score, signals and open questions for one device',
   },
   {
     src: '/screenshots/dashboard-commands.jpg',
@@ -47,7 +49,10 @@ export function ProductShowcase() {
   const active = SHOTS[activeTab];
 
   return (
-    <section className="section-darker relative overflow-hidden py-20 sm:py-28">
+    <section
+      aria-label="Product screenshots"
+      className="section-darker relative overflow-hidden py-20 sm:py-28"
+    >
       <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
         {/* Section header */}
         <div className="mb-12 text-center">
@@ -102,11 +107,9 @@ export function ProductShowcase() {
                       >
                         {shot.label}
                       </span>
-                      {selected && (
-                        <p className="mt-0.5 text-xs leading-relaxed text-mag-text-muted">
-                          {shot.description}
-                        </p>
-                      )}
+                      <p className="mt-0.5 text-xs leading-relaxed text-mag-text-muted">
+                        {shot.description}
+                      </p>
                     </div>
                     {selected && <ChevronRight size={14} className="shrink-0 text-mag-primary" />}
                   </div>
@@ -115,15 +118,31 @@ export function ProductShowcase() {
             })}
           </div>
 
-          {/* Preview — takes 3 columns. One real capture at a time. */}
+          {/* Preview — takes 3 columns. One real capture at a time, in a
+              fixed-height frame so every capture fits the same space. */}
           <div className="lg:col-span-3">
-            <div className="transition-all duration-500">
-              <img
-                src={active.src}
-                alt={`Command Center screenshot: ${active.label}`}
-                className="w-full h-auto rounded-xl border border-mag-border bg-mag-surface"
-              />
+            <div className="overflow-hidden rounded-xl border border-mag-border bg-mag-surface">
+              <div className="flex items-center gap-2 border-b border-mag-border bg-mag-surface-raised px-3 py-2">
+                <span className="flex gap-1.5" aria-hidden="true">
+                  <span className="h-2 w-2 rounded-full bg-mag-border-light" />
+                  <span className="h-2 w-2 rounded-full bg-mag-border-light" />
+                  <span className="h-2 w-2 rounded-full bg-mag-border-light" />
+                </span>
+                <span className="ml-1 truncate font-mono text-[11px] text-mag-text-muted">
+                  app.magneetar.me — {active.label}
+                </span>
+              </div>
+              <div className="flex h-[260px] items-center justify-center bg-mag-bg p-2 sm:h-[360px] lg:h-[440px]">
+                <img
+                  src={active.src}
+                  alt={`Command Center screenshot: ${active.label}`}
+                  className="h-full w-full rounded-md object-contain object-top"
+                />
+              </div>
             </div>
+            <p className="mt-3 text-center text-xs text-mag-text-muted">
+              {active.description} · demo account, real data
+            </p>
           </div>
         </div>
 

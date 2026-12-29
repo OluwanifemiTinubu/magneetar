@@ -55,23 +55,41 @@ class DashboardActivity : AppCompatActivity() {
     }
 
     /**
-     * Start the capture watch from this (foreground) screen.
+     * Start both capture watches from this (foreground) screen.
      *
-     * Silent when the build has capture off, or when camera/mic permission is
-     * missing — the service posts its own "fix the permission" notice then.
+     * This is the real re-arm path: a "Re-arm" notification opens the app
+     * (see CaptureRearm), the app is visible, so the camera|microphone
+     * foreground services may start. Silent when the build has capture off,
+     * or when a grant is missing — the service posts its own "fix the
+     * permission" notice then.
      */
     private fun armRemoteCapture() {
         if (!FeatureFlags.SILENT_CAPTURE_ENABLED) return
-        if (!PermissionHelper.hasCamera(this) || !PermissionHelper.hasMic(this)) return
-        if (MediaCaptureService.isArmed) return
-        try {
-            ContextCompat.startForegroundService(
-                this,
-                Intent(this, MediaCaptureService::class.java)
-                    .setAction(MediaCaptureService.ACTION_ARM),
-            )
-        } catch (_: Exception) {
-            // Never block the dashboard on a capture service start.
+        if (PermissionHelper.hasCamera(this) && PermissionHelper.hasMic(this)
+            && !MediaCaptureService.isArmed
+        ) {
+            try {
+                ContextCompat.startForegroundService(
+                    this,
+                    Intent(this, MediaCaptureService::class.java)
+                        .setAction(MediaCaptureService.ACTION_ARM),
+                )
+            } catch (_: Exception) {
+                // Never block the dashboard on a capture service start.
+            }
+        }
+        // The audio watch was only ever armed from the notification, so a
+        // phone that never tapped it had no audio evidence at all.
+        if (PermissionHelper.hasMic(this) && !ArmedAudioService.isArmed) {
+            try {
+                ContextCompat.startForegroundService(
+                    this,
+                    Intent(this, ArmedAudioService::class.java)
+                        .setAction(ArmedAudioService.ACTION_ARM),
+                )
+            } catch (_: Exception) {
+                // Same rule: the dashboard keeps working without it.
+            }
         }
     }
 
@@ -117,11 +135,18 @@ class DashboardActivity : AppCompatActivity() {
         val container = findViewById<android.view.View>(R.id.fragment_container)
         ViewCompat.setOnApplyWindowInsetsListener(container) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(v.paddingLeft, bars.top, v.paddingRight, v.paddingBottom)
+            v.setPadding(v.paddingLeft, bars.top, v.paddingRight, 0)
             insets
         }
 
         bottomNav = findViewById(R.id.bottom_nav)
+        // The tab bar owns the bottom inset: tab names stay above the
+        // gesture bar instead of being drawn under it.
+        ViewCompat.setOnApplyWindowInsetsListener(bottomNav) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bars.bottom)
+            insets
+        }
 
         // Start locked. Nothing sensitive is drawn until the fingerprint/PIN
         // check in onStart passes.
@@ -183,6 +208,9 @@ class DashboardActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (!SecurityManager.isLocked(this)) showSensitiveContent()
+        // Back from a re-arm notification, from the permission screen or from
+        // any other app: the dashboard is visible now, so arm again.
+        armRemoteCapture()
         TokenVault.recordInteraction(this)
         checkSession()
     }

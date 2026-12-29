@@ -13,15 +13,24 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- Bottom Navigation -->
+    <!-- Bottom Navigation.
+         Height is wrap_content, not a fixed 72dp: on a large font scale the
+         label grew past its slot and drew over the icon. The system-bar
+         padding is added in DashboardActivity, so the labels sit above the
+         gesture bar instead of under it. -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav"
+        style="@style/Widget.Magneetar.BottomNav"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:background="@color/md_theme_surface"
+        app:itemIconSize="22dp"
         app:itemIconTint="@color/bottom_nav_colors"
         app:itemTextColor="@color/bottom_nav_colors"
         app:itemRippleColor="@color/md_theme_primary"
+        app:itemTextAppearanceActive="@style/Magneetar.BottomNavLabel"
+        app:itemTextAppearanceInactive="@style/Magneetar.BottomNavLabel"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_nav_menu"
         app:elevation="8dp" />
