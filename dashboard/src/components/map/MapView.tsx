@@ -357,12 +357,17 @@ function DistanceOverlay({
       <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[1000] max-w-md">
         <div className="bg-mag-surface-raised/95 backdrop-blur-xl border-mag-border px-4 py-3 animate-fade-in">
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-[#E47CC0]" />
-              <span className="font-mono text-[11px] text-mag-text-dim font-bold uppercase tracking-wider">
+            <button
+              onClick={flyToYou}
+              disabled={!userPos}
+              title={userPos ? 'Fly to your location' : 'No position yet'}
+              className="flex items-center gap-2 group/y disabled:opacity-50"
+            >
+              <div className="w-2 h-2 rounded-full bg-[#E47CC0] group-hover/y:scale-125 transition-transform" />
+              <span className="font-mono text-[11px] text-mag-text-dim font-bold group-hover/y:text-mag-text transition-colors">
                 YOU
               </span>
-            </div>
+            </button>
             <svg width="14" height="14" viewBox="0 0 16 16" className="text-mag-text-muted">
               <path
                 d="M1 8h14M8 1l7 7-7 7"
@@ -373,12 +378,16 @@ function DistanceOverlay({
                 strokeLinejoin="round"
               />
             </svg>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span className="font-mono text-[11px] text-mag-text-dim font-bold uppercase tracking-wider">
+            <button
+              onClick={flyToDevice}
+              title="Fly to device"
+              className="flex items-center gap-2 group/d"
+            >
+              <div className="w-2 h-2 rounded-full bg-emerald-500 group-hover/d:scale-125 transition-transform" />
+              <span className="font-mono text-[11px] text-mag-text-dim font-bold group-hover/d:text-mag-text transition-colors">
                 DEVICE
               </span>
-            </div>
+            </button>
             <div className="h-3 w-px border-mag-border" />
             <span className="font-mono text-sm font-bold text-mag-text tabular-nums">
               {userPinned ? formatDistance(distance) : `≈${formatDistance(distance)}`}
