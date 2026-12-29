@@ -32,10 +32,17 @@ export function useLiveServerInfo(): LiveServerInfo {
     // the build-time fallback rather than crashing the landing page.
     if (typeof fetch !== 'function') return;
     let cancelled = false;
-    const base = (process.env.NEXT_PUBLIC_API_URL || 'https://api.magneetar.me').replace(
-      /\/+$/,
-      '',
-    );
+    // A static export bakes NEXT_PUBLIC_API_URL at build time. A laptop build
+    // carries http://localhost:8002, and the public site then showed
+    // "UNREACHABLE" although the real API was online. Keep the loopback URL
+    // only when the page itself is served from a loopback host.
+    const configured = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+    const onLoopback = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+    const base = (
+      /\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(configured) && !onLoopback
+        ? 'https://api.magneetar.me'
+        : configured || 'https://api.magneetar.me'
+    ).replace(/\/+$/, '');
     fetch(`${base}/health`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((h: { status?: string; version?: string }) => {

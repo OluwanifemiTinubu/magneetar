@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
@@ -120,6 +121,15 @@ class HomeFragment : Fragment() {
         }
         view.findViewById<View>(R.id.btn_lost_phone)?.setOnClickListener { confirmSOS() }
 
+        // Remote photo & audio: show the state the capture service really
+        // reports, and let the owner arm it from this visible screen. Android
+        // refuses a camera/microphone service start while the app is hidden,
+        // so an open screen is the only legal moment.
+        view.findViewById<View>(R.id.btn_arm_capture)?.setOnClickListener {
+            armRemoteCaptureFromHome()
+        }
+        syncCaptureCard(view)
+
         tvViewAll.setOnClickListener {
             (activity as? DashboardActivity)?.navigateToTab(R.id.nav_alerts)
         }
@@ -143,11 +153,92 @@ class HomeFragment : Fragment() {
         // Re-check on return from system settings — the user may have just
         // granted (or revoked) the exemption.
         view?.let { syncBatteryCard(it) }
+        // The capture state changes while the app is away, so read it again.
+        view?.let { syncCaptureCard(it) }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         refreshHandler.removeCallbacks(refreshRunnable)
+    }
+
+    /**
+     * Start both capture watches from this visible screen.
+     *
+     * A missing grant sends the owner to the permission screen instead of a
+     * silent no-op. Every failure lands in MediaCaptureService.lastArmError,
+     * which the card below shows as the real reason.
+     */
+    private fun armRemoteCaptureFromHome() {
+        val ctx = requireContext()
+        if (!FeatureFlags.SILENT_CAPTURE_ENABLED) return
+        if (!PermissionHelper.hasCamera(ctx) || !PermissionHelper.hasMic(ctx)) {
+            startActivity(Intent(ctx, PermissionsActivity::class.java))
+            return
+        }
+        try {
+            ContextCompat.startForegroundService(
+                ctx,
+                Intent(ctx, MediaCaptureService::class.java).setAction(MediaCaptureService.ACTION_ARM),
+            )
+        } catch (_: Exception) { /* the card shows the reason */ }
+        try {
+            ContextCompat.startForegroundService(
+                ctx,
+                Intent(ctx, ArmedAudioService::class.java).setAction(ArmedAudioService.ACTION_ARM),
+            )
+        } catch (_: Exception) { /* the audio watch is optional */ }
+        Toast.makeText(ctx, "Arming remote capture…", Toast.LENGTH_SHORT).show()
+        // The service starts on another thread; paint the true state after it.
+        refreshHandler.postDelayed({ this@HomeFragment.view?.let { syncCaptureCard(it) } }, 800)
+    }
+
+    /** Paint the real capture state. Never claim capture works when it does not. */
+    private fun syncCaptureCard(view: View) {
+        val state = view.findViewById<TextView>(R.id.tv_capture_state) ?: return
+        val hint = view.findViewById<TextView>(R.id.tv_capture_hint) ?: return
+        val button = view.findViewById<Button>(R.id.btn_arm_capture) ?: return
+        val ctx = requireContext()
+
+        if (!FeatureFlags.SILENT_CAPTURE_ENABLED) {
+            state.text = "Not in this build"
+            state.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+            hint.text = "Store builds leave remote photo and audio capture out."
+            button.visibility = View.GONE
+            return
+        }
+
+        button.visibility = View.VISIBLE
+        val missingGrants = !PermissionHelper.hasCamera(ctx) || !PermissionHelper.hasMic(ctx)
+        val error = MediaCaptureService.lastArmError(ctx)
+
+        when {
+            MediaCaptureService.isArmed -> {
+                state.text = "Armed"
+                state.setTextColor(ContextCompat.getColor(ctx, R.color.status_online))
+                hint.text =
+                    "Ready. A photo or audio command from the dashboard runs with no tap on the phone."
+                button.text = "Armed — check again"
+            }
+            missingGrants -> {
+                state.text = "Off"
+                state.setTextColor(ContextCompat.getColor(ctx, R.color.alert_warning))
+                hint.text = "Allow Camera and Microphone first. The button opens the permission screen."
+                button.text = "Allow Camera & Microphone"
+            }
+            error != null -> {
+                state.text = "Off"
+                state.setTextColor(ContextCompat.getColor(ctx, R.color.alert_warning))
+                hint.text = "Android refused the start: $error"
+                button.text = "Try to arm again"
+            }
+            else -> {
+                state.text = "Off"
+                state.setTextColor(ContextCompat.getColor(ctx, R.color.alert_warning))
+                hint.text = "Tap the button while this screen is open to arm it."
+                button.text = "Arm remote capture"
+            }
+        }
     }
 
     /** Show the attention card only when background runs are not exempted. */

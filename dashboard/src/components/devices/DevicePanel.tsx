@@ -477,6 +477,17 @@ export function DevicePanel() {
               <span className="text-xs font-mono text-amber-700 font-bold">Unarmed</span>
             )}
           </MagRow>
+          {device.capture_armed === false && (
+            <p className="text-[11px] leading-relaxed text-mag-text-3">
+              Remote photo and audio are off. Open the Magneetar app on the phone and tap Arm remote
+              capture.
+            </p>
+          )}
+          {device.capture_armed == null && (
+            <p className="text-[11px] leading-relaxed text-mag-text-3">
+              The phone has not reported its capture state yet.
+            </p>
+          )}
         </div>
       </MagPanel>
 

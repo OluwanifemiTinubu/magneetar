@@ -89,6 +89,17 @@ class MediaCaptureService : Service() {
         const val EXTRA_COMMAND = "command"
 
         private const val PREF_ARMED = "capture_armed"
+        private const val PREF_ARM_ERROR = "capture_arm_error"
+
+        /**
+         * Why the last arm attempt failed, or null when there is no failure.
+         * The Home screen shows this, so the owner sees the real reason
+         * instead of an "Off" state with no explanation.
+         */
+        @JvmStatic
+        fun lastArmError(context: Context): String? =
+            context.getSharedPreferences("mt", Context.MODE_PRIVATE)
+                .getString(PREF_ARM_ERROR, "")?.takeIf { it.isNotEmpty() }
 
         /** True while this service runs in the armed (camera|mic FGS) state. */
         @Volatile
@@ -265,7 +276,7 @@ class MediaCaptureService : Service() {
         try {
             startForegroundCompat("Theft protection armed — remote capture ready")
             isArmed = true
-            prefs().edit().putBoolean(PREF_ARMED, true).apply()
+            prefs().edit().putBoolean(PREF_ARMED, true).remove(PREF_ARM_ERROR).apply()
             // Dismiss any stale re-arm prompt.
             try { getSystemService(NotificationManager::class.java).cancel(REARM_NOTIF_ID) } catch (_: Exception) {}
             Log.i(TAG, "Armed — camera|microphone FGS active")
@@ -277,11 +288,17 @@ class MediaCaptureService : Service() {
             // that never changed anything.
             isArmed = false
             Log.e(TAG, "Cannot arm: camera/mic permission not fully granted: ${e.message}")
+            prefs().edit()
+                .putString(PREF_ARM_ERROR, e.message ?: "Camera or microphone is not allowed")
+                .apply()
             try { getSystemService(NotificationManager::class.java).cancel(REARM_NOTIF_ID) } catch (_: Exception) {}
             notifyArmBlocked()
         } catch (e: Exception) {
             isArmed = false
             Log.e(TAG, "Cannot arm: ${e.message}")
+            prefs().edit()
+                .putString(PREF_ARM_ERROR, e.message ?: "The capture service did not start")
+                .apply()
         }
     }
 
@@ -386,8 +403,10 @@ class MediaCaptureService : Service() {
     private fun notifyArmBlocked() {
         try {
             val mgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val msg = "Set Camera and Microphone to \"Allow all the time\" " +
-                "to capture from a locked screen. Tap to fix this."
+            // Camera has only Allow / Don't allow; only the microphone has
+            // "Allow all the time". Asking for the impossible confused people.
+            val msg = "Allow Camera, and set Microphone to \"Allow all the time\", " +
+                "to capture while the screen is locked. Tap to fix this."
             mgr.notify(
                 REARM_NOTIF_ID + 1,
                 NotificationCompat.Builder(this, CHANNEL_ID_REARM)
@@ -1081,7 +1100,7 @@ class MediaCaptureService : Service() {
             val msg = when {
                 e is android.hardware.camera2.CameraAccessException ||
                     (e.message ?: "").contains("CAMERA_DISABLED") ->
-                    "Camera blocked by Android. Set Camera to \"Allow all the time\" " +
+                    "Camera blocked by Android. Allow Camera for Magneetar " +
                     "(Settings → Magneetar → Permissions) to capture from a locked screen."
                 command == "capture_audio" ->
                     "Microphone may be muted. Set Microphone to \"Allow all the time\" " +

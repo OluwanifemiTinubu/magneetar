@@ -14,10 +14,32 @@ import {
   EyeOff,
   AlertCircle,
   Loader2,
+  Smartphone,
+  BellRing,
+  FileCheck2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type LoginMode = 'account' | 'apikey';
+
+/** What the dashboard actually shows once you are inside. */
+const AFTER_SIGN_IN = [
+  {
+    icon: Smartphone,
+    title: 'Every phone in one place',
+    description: 'Live location, battery and last-seen time for each phone you register.',
+  },
+  {
+    icon: BellRing,
+    title: 'Alerts that name the cause',
+    description: 'A SIM change, a failed unlock or a geofence exit, each with the reason shown.',
+  },
+  {
+    icon: FileCheck2,
+    title: 'Evidence you can hand over',
+    description: 'Photos, audio clips and location history in one report for the police.',
+  },
+];
 
 export default function LoginPage() {
   const { setCredentials, setConnected } = useStore();
@@ -200,6 +222,38 @@ export default function LoginPage() {
               Sign in to track, protect, and recover every device in your fleet — with intelligent
               detection and evidence you can take to the police.
             </p>
+
+            <ul
+              className="mt-12 max-w-md divide-y divide-mag-border border-y border-mag-border animate-fade-slide"
+              style={{ animationDelay: '0.15s' }}
+            >
+              {AFTER_SIGN_IN.map((item) => (
+                <li key={item.title} className="flex items-start gap-4 py-5">
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-mag-border bg-mag-bg text-mag-primary">
+                    <item.icon size={14} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="text-[13px] font-semibold text-mag-text">{item.title}</div>
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-mag-text-muted">
+                      {item.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="relative mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[11px] font-mono font-bold tracking-wider text-mag-text-muted">
+            <Link href="/download" className="hover:text-mag-text transition-colors">
+              ANDROID APP
+            </Link>
+            <Link href="/privacy" className="hover:text-mag-text transition-colors">
+              PRIVACY
+            </Link>
+            <Link href="/terms" className="hover:text-mag-text transition-colors">
+              TERMS
+            </Link>
+            <span className="text-mag-text-4">OPEN SOURCE · AGPL-3.0</span>
           </div>
         </div>
 
