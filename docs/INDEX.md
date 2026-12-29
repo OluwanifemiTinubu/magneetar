@@ -49,6 +49,7 @@ Three links to start with:
 ## Other live docs
 
 - [SCREENSHOTS.md](SCREENSHOTS.md) — screenshots and the demo account
+- [TECHNICAL_dossier.md](TECHNICAL_dossier.md) — research summary: problems, research, limits, implementation
 - [adr/](adr/) — architecture decision records
 
 ## Archive
