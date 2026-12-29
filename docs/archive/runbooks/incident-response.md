@@ -281,6 +281,6 @@ SELECT * FROM rate_limits WHERE timestamp > datetime('now', '-1 hour');
 ## Resources
 
 - [Monitoring Guide](../monitoring.md)
-- [Secret Rotation Runbook](../secret-rotation.md)
+- [Secret Rotation Runbook](../../secret-rotation.md)
 - [Deployment Guide](../deployment.md)
 - [Security Notes](../security.md)

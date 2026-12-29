@@ -52,7 +52,7 @@ If you discover a security vulnerability in Magneetar, please report it responsi
 ## Security Architecture
 
 For details on Magneetar's security design, see:
-- [docs/security.md](docs/security.md) — Full security architecture documentation
+- [docs/SECURITY.md](docs/SECURITY.md) — Full security documentation
 - [docs/adr/](docs/adr/) — Architecture Decision Records for security choices
 
 ### Key Security Features

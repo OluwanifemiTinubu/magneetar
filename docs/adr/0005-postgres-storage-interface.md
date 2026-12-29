@@ -4,10 +4,10 @@
   (2026-08-12)**. Production data plane is SQLite; the Postgres adapter is an
   experimental, unsupported path. Phase 2b (SQL portability pass) is **not
   scheduled** — it will be revisited only if a real multi-tenant / HA /
-  multi-instance requirement appears. See `docs/postgres-migration.md`.
+  multi-instance requirement appears. See `docs/archive/postgres-migration.md`.
 - **Related:** ADR-0001 (SQLite as primary database), ADR-0002
   (backend single source of truth), ADR-0003 (API-first),
-  `docs/postgres-migration.md`
+  `docs/archive/postgres-migration.md`
 
 ## Context
 
@@ -22,7 +22,7 @@ Postgres yet every route still reads/writes SQLite.
 Postgres removes SQLite's single-writer ceiling (the measured bottleneck) and
 enables HA/failover/multi-instance, but only if the storage layer actually
 switches. The fleet is ≤ ~3,000 devices; the decision rule from
-`docs/postgres-migration.md` says migrate before crossing that line or when
+`docs/archive/postgres-migration.md` says migrate before crossing that line or when
 HA is needed.
 
 ## Decision
@@ -41,7 +41,7 @@ async route rewrite:
    background loops are untouched for the switch itself.
 3. A parameter translator rewrites `?` → `$1, $2…` and a one-time SQL
    portability pass fixes the known dialect gaps (inventory in
-   `docs/postgres-migration.md` §6.4: `datetime()` string comparisons,
+   `docs/archive/postgres-migration.md` §6.4: `datetime()` string comparisons,
    `last_insert_rowid()` → `RETURNING`, `INSERT OR REPLACE` → `ON CONFLICT`,
    boolean 0/1 → `true/false`, `LIKE` → `ILIKE`). The at-rest encryption
    columns (`locations.location_data`, `locations.location_encrypted`) are

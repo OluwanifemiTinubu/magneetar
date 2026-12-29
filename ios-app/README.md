@@ -17,7 +17,7 @@ iOS companion app for the Magneetar anti-theft platform — one app, two roles:
 ## iOS-honest scope (what iOS will NOT do)
 
 These Android features are platform-banned on stock iOS and are deliberately
-absent (see `docs/ios-port-capability-map.md` for the full matrix):
+absent (see the iOS capability map in `docs/ARCHITECTURE.md`):
 
 | Android feature          | iOS reality |
 |--------------------------|-------------|

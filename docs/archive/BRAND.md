@@ -2,7 +2,7 @@
 
 One mark, one file, every surface.
 
-![Magneetar mark](../branding/icon-128.png)
+![Magneetar mark](../../branding/icon-128.png)
 
 ## The mark
 
