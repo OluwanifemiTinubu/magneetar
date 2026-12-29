@@ -59,6 +59,13 @@
   --mag-text-2: 59 44 51;
   --mag-text-3: 82 64 73;
   --mag-text-4: 106 85 96;
+  /* Theme-aware hairlines, glass fills and shadows. Every panel, tile, row
+     and overlay uses these, so the right panel and the map chips follow the
+     switch too (they used to stay white in dark mode). */
+  --mag-hairline: rgba(22, 16, 19, 0.08);
+  --mag-hairline-strong: rgba(22, 16, 19, 0.16);
+  --mag-glass: rgba(255, 255, 255, 0.92);
+  --mag-shadow: rgba(22, 16, 19, 0.08);
 }
 
 .dark {
@@ -94,6 +101,10 @@
   --mag-text-2: 227 210 221;
   --mag-text-3: 185 162 176;
   --mag-text-4: 185 162 176;
+  --mag-hairline: rgba(255, 255, 255, 0.1);
+  --mag-hairline-strong: rgba(255, 255, 255, 0.2);
+  --mag-glass: rgba(34, 23, 38, 0.92);
+  --mag-shadow: rgba(0, 0, 0, 0.5);
 }
 
 /* ─── Base ─────────────────────────────────────────────────────────────────── */
@@ -140,11 +151,11 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(22, 16, 19, 0.14);
+    background: rgb(var(--mag-text) / 0.18);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(22, 16, 19, 0.24);
+    background: rgb(var(--mag-text) / 0.3);
   }
 }
 
@@ -152,8 +163,8 @@
 @layer components {
   /* Glass card — frosted white */
   .glass-card {
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(22, 16, 19, 0.08);
+    background: rgb(var(--mag-surface) / 0.78);
+    border: 1px solid var(--mag-hairline);
     backdrop-filter: blur(16px) saturate(160%);
     -webkit-backdrop-filter: blur(16px) saturate(180%);
   }
@@ -161,12 +172,12 @@
   /* Border lift on hover */
   .glow-border {
     position: relative;
-    border: 1px solid rgba(22, 16, 19, 0.08);
+    border: 1px solid var(--mag-hairline);
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .glow-border:hover {
     border-color: rgba(168, 50, 127, 0.35);
-    box-shadow: 0 6px 24px rgba(22, 16, 19, 0.08);
+    box-shadow: 0 6px 24px var(--mag-shadow);
   }
 
   /* Section containers — one white page, a quiet warm band and one black
@@ -239,21 +250,21 @@
   /* Core panel chrome — the single surface pattern for dashboard content.
       Uses mag.token scale + glass-card; NOT hand-authored opacity literals. */
   .mag-panel {
-    background: #ffffff;
-    border: 1px solid rgba(22, 16, 19, 0.09);
+    background: rgb(var(--mag-surface));
+    border: 1px solid var(--mag-hairline);
   }
 
   .mag-panel-elevated {
     @apply mag-panel;
     box-shadow:
-      0 1px 2px rgba(22, 16, 19, 0.04),
-      0 8px 24px rgba(22, 16, 19, 0.05);
+      0 1px 2px var(--mag-shadow),
+      0 8px 24px var(--mag-shadow);
   }
 
   /* Panel header — label + optional action row, consistent across panels */
   .mag-panel-header {
     @apply flex items-center gap-2 px-4 py-3 border-b;
-    border-color: rgba(22, 16, 19, 0.08);
+    border-color: var(--mag-hairline);
   }
   .mag-panel-label {
     @apply text-[11px] font-mono font-bold uppercase tracking-widest text-mag-text-dim;
@@ -293,8 +304,8 @@
   /* Stat tile wrapper */
   .mag-stat-tile {
     @apply rounded-xl p-3;
-    background: #faf7f5;
-    border: 1px solid rgba(22, 16, 19, 0.08);
+    background: rgb(var(--mag-surface-raised));
+    border: 1px solid var(--mag-hairline);
   }
 
   /* Empty state — consistent quiet chrome, one icon + one headline + one sub */
@@ -303,8 +314,8 @@
   }
   .mag-empty-icon {
     @apply w-10 h-10 rounded-xl flex items-center justify-center mb-3;
-    background: #f3edea;
-    border: 1px solid rgba(22, 16, 19, 0.08);
+    background: rgb(var(--mag-surface-raised));
+    border: 1px solid var(--mag-hairline);
   }
   .mag-empty-head {
     @apply text-sm font-bold text-mag-text mb-1;
@@ -321,35 +332,35 @@
   /* Map overlay glass kit — light over the dark map canvas */
   .mag-map-glass {
     @apply rounded-xl shadow-elevation-3 p-1.5;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--mag-glass);
     backdrop-filter: blur(14px) saturate(160%);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
-    border: 1px solid rgba(22, 16, 19, 0.1);
+    border: 1px solid var(--mag-hairline);
   }
   .mag-map-glass-compact {
     @apply rounded-xl shadow-elevation-2 px-4 py-3;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--mag-glass);
     backdrop-filter: blur(12px) saturate(160%);
     -webkit-backdrop-filter: blur(12px) saturate(160%);
-    border: 1px solid rgba(22, 16, 19, 0.1);
+    border: 1px solid var(--mag-hairline);
   }
   .mag-map-glass-tight {
     @apply rounded-lg shadow-elevation-2 px-3 py-2;
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--mag-glass);
     backdrop-filter: blur(10px) saturate(160%);
     -webkit-backdrop-filter: blur(10px) saturate(160%);
-    border: 1px solid rgba(22, 16, 19, 0.1);
+    border: 1px solid var(--mag-hairline);
   }
 
   /* Interactive row — consistent hover for list items */
   .mag-row {
     @apply flex items-center gap-2 rounded-xl p-3 transition-colors duration-200;
-    background: #ffffff;
-    border: 1px solid rgba(22, 16, 19, 0.08);
+    background: rgb(var(--mag-surface));
+    border: 1px solid var(--mag-hairline);
   }
   .mag-row:hover {
-    background: #faf7f5;
-    border-color: rgba(22, 16, 19, 0.16);
+    background: rgb(var(--mag-surface-raised));
+    border-color: var(--mag-hairline-strong);
   }
 
   /* Destructive / danger inline block (stolen banner, error block) */
@@ -367,18 +378,18 @@
   /* Form field — consistent input chrome across dashboard forms */
   .mag-field {
     @apply w-full rounded-lg px-3 py-2 text-[11px] font-mono text-mag-text placeholder:text-mag-text-muted focus:outline-none transition-colors;
-    background: #ffffff;
-    border: 1px solid rgba(22, 16, 19, 0.14);
+    background: rgb(var(--mag-surface));
+    border: 1px solid var(--mag-hairline-strong);
   }
   .mag-field-strong {
     @apply w-full rounded-lg px-3 py-2 text-sm font-mono text-mag-text placeholder:text-mag-text-muted focus:outline-none transition-colors;
-    background: #ffffff;
-    border: 1px solid rgba(22, 16, 19, 0.14);
+    background: rgb(var(--mag-surface));
+    border: 1px solid var(--mag-hairline-strong);
   }
   .mag-field:focus,
   .mag-field-strong:focus {
     border-color: rgba(168, 50, 127, 0.65);
-    background: #ffffff;
+    background: rgb(var(--mag-surface));
     box-shadow: 0 0 0 3px rgba(168, 50, 127, 0.1);
   }
   .mag-field-label {
@@ -393,13 +404,13 @@
   /* Loading skeleton tile */
   .mag-skeleton {
     @apply rounded-xl animate-pulse;
-    background: #f3edea;
+    background: rgb(var(--mag-surface-raised));
   }
 
   /* Data table row */
   .mag-table-row {
     @apply flex items-center gap-2 px-3 py-2 text-[11px] font-mono;
-    border-bottom: 1px solid rgba(22, 16, 19, 0.08);
+    border-bottom: 1px solid var(--mag-hairline);
   }
 
   /* Eyebrow — section kicker above a heading (one rhythm everywhere) */
@@ -409,7 +420,7 @@
 
   /* Hairline — the only divider weight in the shell */
   .mag-hairline {
-    border-color: rgba(22, 16, 19, 0.08);
+    border-color: var(--mag-hairline);
   }
 
   /* Keyboard focus — the brand accent owns focus on every interactive surface */
@@ -670,12 +681,30 @@
   display: none;
 }
 
+/* ─── Status colours in dark mode ────────────────────────────────────────
+   The app writes "OK / warn / danger" text with emerald-700, amber-700 and
+   red-600, which are tuned for light cards. On the dark theme they sit on a
+   dark card, so step them up to the 300/400 shade. Class-level rules keep
+   the change in one place instead of editing 130 call sites. */
+.dark .text-emerald-700,
+.dark .text-emerald-800 {
+  color: rgb(110 231 183);
+}
+.dark .text-amber-700,
+.dark .text-amber-800 {
+  color: rgb(252 211 77);
+}
+.dark .text-red-600,
+.dark .text-red-700 {
+  color: rgb(248 113 113);
+}
+
 /* ─── Autofill ─────────────────────────────────────────────────────────── */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #161013;
-  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: rgb(var(--mag-text));
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--mag-surface)) inset;
   transition: background-color 9999s ease-in-out 0s;
 }
 
@@ -696,14 +725,14 @@ input:-webkit-autofill:focus {
 
 /* Hover fill used by the map menus. */
 .hover\:bg-surface-hover:hover {
-  background-color: #f3edea;
+  background-color: rgb(var(--mag-surface-raised));
 }
 
 /* Quiet grid used behind the download page. */
 .landing-grid {
   background-image:
-    linear-gradient(rgba(22, 16, 19, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(22, 16, 19, 0.04) 1px, transparent 1px);
+    linear-gradient(rgb(var(--mag-border) / 0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--mag-border) / 0.5) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 

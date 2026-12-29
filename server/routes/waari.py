@@ -43,7 +43,7 @@ from auth import require_dashboard_auth
 from database import get_db
 from fastapi import APIRouter, Depends, HTTPException
 from logging_config import get_logger
-from routes.dashboard_helpers import _assert_device_access
+from routes.dashboard_helpers import _assert_device_access, _resolve_user_id
 
 logger = get_logger("magneetar.waari")
 
@@ -216,8 +216,20 @@ async def list_waari_asks(
     is pending when NO feedback exists for the device recorded at or after
     the incident started (any later verdict answers the ask).
     """
+    # Scope to the caller's own devices plus devices shared with them, like
+    # the alerts feed. This query had no owner filter, so every account was
+    # shown the theft questions of every other account (a data leak, and
+    # misleading: an owner saw "was this you?" for a phone they do not own).
+    user_id = _resolve_user_id(auth)
+
     cutoff = (datetime.now(timezone.utc) - timedelta(days=ASK_WINDOW_DAYS)).isoformat()
     types = ",".join("?" for _ in THEFT_CLASS_ALERT_TYPES)
+
+    owner_filter = ""
+    params: list = [*THEFT_CLASS_ALERT_TYPES, cutoff]
+    if user_id:
+        owner_filter = "AND (d.owner_id = ? OR ds.grantee_user_id IS NOT NULL)"
+        params = [user_id, *THEFT_CLASS_ALERT_TYPES, cutoff, user_id]
 
     rows = db.execute(
         f"""SELECT a.device_id,
@@ -231,13 +243,16 @@ async def list_waari_asks(
                    d.is_stolen
             FROM alerts a
             JOIN devices d ON d.id = a.device_id
+            LEFT JOIN device_shares ds
+                   ON ds.device_id = d.id AND ds.grantee_user_id = ?
             WHERE a.alert_type IN ({types})
               AND datetime(a.sent_at) >= datetime(?)
+              {owner_filter}
             GROUP BY a.device_id, a.alert_type, substr(CAST(a.sent_at AS TEXT), 1, 16),
                      d.alias, d.model, d.is_stolen
             ORDER BY first_sent_at DESC
             LIMIT 200""",
-        (*THEFT_CLASS_ALERT_TYPES, cutoff),
+        params,
     ).fetchall()
 
     asks = []

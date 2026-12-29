@@ -232,6 +232,39 @@ def test_old_alert_outside_ask_window_not_listed(client, user_headers):
     assert "waari-fb-dev-3" not in [a["device_id"] for a in r.json()["asks"]]
 
 
+def test_asks_are_scoped_to_the_caller(client):
+    """A second account must not see the theft questions of the first.
+
+    The feed used to query every device in the database, so an owner was
+    asked "was this you?" about phones that were never theirs.
+    """
+    from database import get_db_context
+
+    def new_user(tag: str):
+        import uuid
+
+        email = f"waari-scope-{tag}-{uuid.uuid4().hex[:8]}@example.com"
+        r = client.post("/api/auth/register", json={"email": email, "password": "Passw0rd!"})
+        assert r.status_code == 200, r.text
+        return {"Authorization": f"Bearer {r.json()['token']}"}
+
+    alice = new_user("a")
+    bob = new_user("b")
+
+    _register_and_claim(client, alice, "waari-scope-dev-a")
+    _register_and_claim(client, bob, "waari-scope-dev-b")
+
+    with get_db_context() as conn:
+        _make_alert(conn, "waari-scope-dev-a")
+
+    alice_asks = [a["device_id"] for a in client.get("/api/dashboard/waari/asks", headers=alice).json()["asks"]]
+    bob_asks = [a["device_id"] for a in client.get("/api/dashboard/waari/asks", headers=bob).json()["asks"]]
+
+    assert "waari-scope-dev-a" in alice_asks
+    assert "waari-scope-dev-a" not in bob_asks
+    assert "waari-scope-dev-b" not in alice_asks
+
+
 # ─── SMS reply path ───────────────────────────────────────────────────────────
 
 
