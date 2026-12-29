@@ -5,7 +5,8 @@
   experimental, unsupported path. Phase 2b (SQL portability pass) is **not
   scheduled** — it will be revisited only if a real multi-tenant / HA /
   multi-instance requirement appears. See `docs/archive/postgres-migration.md`.
-- **Related:** ADR-0001 (SQLite as primary database), ADR-0002
+- **Amends:** ADR-0001 (SQLite as Primary Database)
+- **Related:** ADR-0007 (SQLite as Primary Database), ADR-0002
   (backend single source of truth), ADR-0003 (API-first),
   `docs/archive/postgres-migration.md`
 

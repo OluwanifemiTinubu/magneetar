@@ -1,7 +1,7 @@
 # ADR-0006: Play Store production submission gated on real-world validation + user approval
 
 - **Status:** Accepted (2026-08-14, product-owner decision)
-- **Related:** `docs/REAL_WORLD_VALIDATION_PLAN.md`, ADR-0001 (SQLite),
+- **Related:** `docs/REAL_WORLD_VALIDATION_PLAN.md`, ADR-0007 (SQLite),
   `docs/PLAY_READINESS_VERDICT.md`, `docs/DISTRIBUTION_PLAN.md`
 
 ## Context

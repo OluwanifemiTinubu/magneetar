@@ -1,7 +1,8 @@
-# ADR-0001: SQLite as Primary Database
+# ADR-0007: SQLite as Primary Database
 
 **Date:** 2026-08-09  
-**Status:** Accepted  
+**Status:** Superseded  
+**Superseded by:** ADR-0005 (PostgreSQL storage interface)  
 **Deciders:** Oluwanifemi Tinubu  
 **Technical Story:** Need to justify and document the database architecture decision
 

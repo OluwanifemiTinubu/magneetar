@@ -1,4 +1,4 @@
-# ADR-0002: Device Key Authentication Architecture
+# ADR-0008: Device Key Authentication Architecture
 
 **Date:** 2026-08-09  
 **Status:** Accepted  
@@ -81,4 +81,4 @@ If no match → 401 Unauthorized
 - Legacy key adds temporary attack surface (retired after fleet upgrade)
 
 ## Related ADRs
-- ADR-0001: SQLite as Primary Database
+- ADR-0007: SQLite as Primary Database
