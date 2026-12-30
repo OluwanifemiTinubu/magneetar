@@ -1,0 +1,8 @@
+date_utc=2026-12-30T14:49:40Z
+repo_dir=/home/oluwanifemi/Projects/magneetar
+f2eca7a89c2472961ec5af3439aeec5e5e58cff5
+f2eca7a Fix invisible ME avatar text on home header
+e924ae7 fix: stop repeated audio capture, speed up media, fix lost-phone button
+359c3cc chore(ci): update coverage badge + JSON [skip ci]
+10b4a1a docs(adr): normalize ADR numbering, add supersedes headers and index
+0e1cd9f chore(ci): update coverage badge + JSON [skip ci]

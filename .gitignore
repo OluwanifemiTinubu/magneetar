@@ -1,0 +1,11 @@
+# Raw large captures / local scratch (keep SHA256SUMS.txt tracked)
+*.pcap
+*.mp4
+*.mkv
+*.zip
+*.tar.gz
+*.sqlite*
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
