@@ -1,12 +1,12 @@
 {
-  "timestamp": "2026-12-29T21:01:45.746259+00:00",
+  "timestamp": "2026-12-30T13:49:09.534993+00:00",
   "overall": {
     "rate": 81.8,
     "total": 931,
     "covered": 931
   },
   "backend": {
-    "rate": 78.6,
+    "rate": 78.5,
     "total": 0,
     "covered": 0,
     "tests": 573,
