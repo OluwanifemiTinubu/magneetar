@@ -48,6 +48,7 @@ import base64
 import os
 import re
 import uuid
+from typing import Optional
 
 from config import settings
 
@@ -339,6 +340,24 @@ def media_bytes_for_row(row) -> bytes:
     if data_b64:
         return base64.b64decode(data_b64)
     raise FileNotFoundError("Media row has neither file_path nor data_b64")
+
+
+def presigned_media_url_for_row(row, expires_in: int = 600) -> Optional[str]:
+    """Direct R2 download URL for a media row, or None for disk fallback.
+
+    Legacy rows written before R2 was enabled still live on disk, so the
+    object is checked first; those keep using the signed API proxy path."""
+    file_path = row["file_path"] if "file_path" in row.keys() else None
+    if not file_path or not _use_r2():
+        return None
+    import r2_storage
+
+    try:
+        if r2_storage.head_object(file_path) is None:
+            return None
+        return r2_storage.presigned_get_url(file_path, expires_in=expires_in)
+    except (r2_storage.R2NotConfigured, r2_storage.StorageUnavailableError):
+        return None
 
 
 def content_type_for_row(row, data: bytes) -> str:

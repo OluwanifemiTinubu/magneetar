@@ -201,3 +201,27 @@ def head_object(rel_path: str) -> Optional[dict]:
         return {"size": response["ContentLength"], "content_type": response["ContentType"]}
     except Exception:
         return None
+
+
+def presigned_get_url(rel_path: str, expires_in: int = 600) -> str:
+    """Short-lived direct-download URL for one stored object.
+
+    The browser fetches the bytes straight from Cloudflare R2, so media
+    never travels through the API host (or its tunnel)."""
+    _require_configured()
+    key = _key(rel_path)
+    try:
+        return _client().generate_presigned_url(
+            "get_object",
+            Params={
+                "Bucket": _bucket(),
+                "Key": key,
+                "ResponseCacheControl": "private, max-age=3600",
+            },
+            ExpiresIn=expires_in,
+        )
+    except R2NotConfigured:
+        raise
+    except Exception as exc:
+        logger.error("r2_presign_failed", extra={"extra_data": {"key": key, "error": str(exc)}})
+        raise StorageUnavailableError(f"Evidence storage link failed: {exc}") from exc

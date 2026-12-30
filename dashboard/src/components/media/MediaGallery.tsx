@@ -32,6 +32,9 @@ export function MediaGallery() {
   const [itemData, setItemData] = useState<any>(null);
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const mediaUrlRef = useRef<string | null>(null);
+  const linkCacheRef = useRef<Map<number, { url: string; expiresAt: number }>>(new Map());
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [playing, setPlaying] = useState(false);
   const [playError, setPlayError] = useState('');
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -71,11 +74,25 @@ export function MediaGallery() {
     clearMediaUrl();
     setSelectedItem(item);
     setItemData(null);
+    setLoadError('');
+    setLoading(true);
     try {
-      const api = getAPI();
-      // Prefer the raw-bytes endpoint: no base64/JSON wrapper. Fall back to
-      // the legacy JSON endpoint when the client method is not available.
-      if (typeof (api as any).getMediaBlob === 'function') {
+      const api = getAPI() as any;
+      // Prefer a short-lived direct link (R2 edge or signed proxy). Fall back
+      // to blob/legacy JSON endpoints for older clients and tests.
+      if (typeof api.getMediaLink === 'function') {
+        const cached = linkCacheRef.current.get(item.id);
+        if (cached && cached.expiresAt > Date.now() + 30_000) {
+          setMediaUrl(cached.url);
+        } else {
+          const link = await api.getMediaLink(item.id);
+          linkCacheRef.current.set(item.id, {
+            url: link.url,
+            expiresAt: Date.now() + (link.expires_in ?? 600) * 1000,
+          });
+          setMediaUrl(link.url);
+        }
+      } else if (typeof api.getMediaBlob === 'function') {
         const blob = await api.getMediaBlob(item.id);
         const url = URL.createObjectURL(blob);
         mediaUrlRef.current = url;
@@ -84,8 +101,11 @@ export function MediaGallery() {
         const data = await api.getMediaFile(item.id);
         setItemData(data);
       }
+      setLoading(false);
     } catch (e) {
       console.error('Failed to load media:', e);
+      setLoading(false);
+      setLoadError('Could not load this file.');
     }
   };
 
@@ -93,6 +113,8 @@ export function MediaGallery() {
     clearMediaUrl();
     setSelectedItem(null);
     setItemData(null);
+    setLoading(false);
+    setLoadError('');
     setPlaying(false);
     setPlayError('');
   };
@@ -168,6 +190,11 @@ export function MediaGallery() {
   };
 
   const viewerTimestamp = locationTimestamp(selectedItem);
+  const hasMedia = Boolean(mediaUrl || itemData?.data_b64);
+  const photoSrc =
+    mediaUrl ?? (itemData?.data_b64 ? `data:image/jpeg;base64,${itemData.data_b64}` : undefined);
+  const audioSrc =
+    mediaUrl ?? (itemData?.data_b64 ? `data:audio/mp4;base64,${itemData.data_b64}` : undefined);
 
   if (selectedDeviceId && media.length === 0 && !selectedItem) {
     return (
@@ -209,15 +236,16 @@ export function MediaGallery() {
           </div>
 
           <div className="mag-panel-elevated overflow-hidden">
-            {selectedItem.type === 'photo' && (mediaUrl || itemData?.data_b64) && (
+            {selectedItem.type === 'photo' && hasMedia && (
               <img
-                src={mediaUrl ?? `data:image/jpeg;base64,${itemData.data_b64}`}
+                src={photoSrc}
                 alt="Captured photo"
                 decoding="async"
                 className="w-full h-auto"
+                onError={() => setLoadError('Image could not load. Tap retry.')}
               />
             )}
-            {selectedItem.type === 'audio' && (mediaUrl || itemData?.data_b64) && (
+            {selectedItem.type === 'audio' && hasMedia && (
               <div className="p-6 text-center">
                 <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 mag-stat-tile">
                   <Music size={24} className="text-mag-text-dim" />
@@ -231,7 +259,7 @@ export function MediaGallery() {
                 </MagButton>
                 <audio
                   ref={audioRef}
-                  src={mediaUrl ?? `data:audio/mp4;base64,${itemData.data_b64}`}
+                  src={audioSrc}
                   preload="auto"
                   onEnded={() => setPlaying(false)}
                   onError={() => {
@@ -245,8 +273,10 @@ export function MediaGallery() {
                   </div>
                 )}
                 <a
-                  href={`data:audio/mp4;base64,${itemData.data_b64}`}
+                  href={audioSrc ?? '#'}
                   download={`evidence_${selectedItem.id}.m4a`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-mono font-bold text-mag-text-muted hover:text-mag-text transition-colors"
                 >
                   <ChevronLeft size={12} className="rotate-90" />
@@ -254,9 +284,17 @@ export function MediaGallery() {
                 </a>
               </div>
             )}
-            {!itemData && (
+            {loading && !hasMedia && (
               <div className="p-8 text-center">
                 <div className="text-mag-text-muted text-xs font-mono">Loading...</div>
+              </div>
+            )}
+            {!loading && loadError && (
+              <div className="p-6 text-center space-y-3">
+                <div className="text-red-600 text-[11px] font-mono font-bold">{loadError}</div>
+                <MagButton variant="subtle" size="sm" onClick={() => handleSelect(selectedItem)}>
+                  RETRY
+                </MagButton>
               </div>
             )}
           </div>

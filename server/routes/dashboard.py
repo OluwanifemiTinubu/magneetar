@@ -17,7 +17,10 @@ Extracted to separate modules:
 """
 
 import base64
+import hashlib
+import hmac
 import sqlite3
+import time
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -325,6 +328,76 @@ async def get_media_raw(
     if not row:
         raise HTTPException(status_code=404, detail="Media not found")
     _assert_device_access(db, row["device_id"], auth, min_role="viewer")
+
+    from media_store import content_type_for_row, media_bytes_for_row
+
+    try:
+        data = media_bytes_for_row(row)
+    except (FileNotFoundError, ValueError):
+        raise HTTPException(status_code=404, detail="Media file missing on server")
+
+    return Response(
+        content=data,
+        media_type=content_type_for_row(row, data),
+        headers={"Cache-Control": "private, max-age=86400"},
+    )
+
+
+MEDIA_LINK_TTL_SECONDS = 600
+
+
+def _media_link_signature(media_id: int, exp: int) -> str:
+    """HMAC for a short-lived media view URL (no dashboard token in the URL)."""
+    msg = f"{media_id}:{exp}".encode("ascii")
+    return hmac.new(settings.JWT_SECRET.encode("utf-8"), msg, hashlib.sha256).hexdigest()
+
+
+@router.get("/api/dashboard/media/link/{media_id}")
+async def get_media_link(
+    media_id: int,
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Return a short-lived URL that a browser media tag can load directly.
+
+    With R2 configured, the URL points straight at R2 (Cloudflare's edge),
+    so photo/audio bytes never cross the API tunnel. Legacy disk rows get a
+    signed API URL instead.
+    """
+    row = db.execute("SELECT * FROM media WHERE id=?", (media_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Media not found")
+    _assert_device_access(db, row["device_id"], auth, min_role="viewer")
+
+    from media_store import presigned_media_url_for_row
+
+    direct_url = presigned_media_url_for_row(row, expires_in=MEDIA_LINK_TTL_SECONDS)
+    if direct_url:
+        return {"url": direct_url, "kind": "r2", "expires_in": MEDIA_LINK_TTL_SECONDS}
+
+    exp = int(time.time()) + MEDIA_LINK_TTL_SECONDS
+    sig = _media_link_signature(media_id, exp)
+    return {
+        "url": f"/api/dashboard/media/view/{media_id}?exp={exp}&sig={sig}",
+        "kind": "proxy",
+        "expires_in": MEDIA_LINK_TTL_SECONDS,
+    }
+
+
+@router.get("/api/dashboard/media/view/{media_id}")
+async def get_media_view(
+    media_id: int,
+    exp: int = Query(...),
+    sig: str = Query(...),
+    db: sqlite3.Connection = Depends(get_db),
+):
+    """Serve media bytes for a signed link (fallback when R2 is not active)."""
+    if exp < int(time.time()) or not hmac.compare_digest(sig, _media_link_signature(media_id, exp)):
+        raise HTTPException(status_code=401, detail="Invalid or expired media link")
+
+    row = db.execute("SELECT * FROM media WHERE id=?", (media_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Media not found")
 
     from media_store import content_type_for_row, media_bytes_for_row
 

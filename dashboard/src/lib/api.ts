@@ -264,6 +264,22 @@ class MagneetarAPI {
   }
 
   /**
+   * Short-lived URL for a media tag. With R2 configured this points straight
+   * at Cloudflare's edge, so the file bytes skip the API tunnel entirely.
+   */
+  async getMediaLink(
+    mediaId: number,
+  ): Promise<{ url: string; kind: 'r2' | 'proxy'; expires_in: number }> {
+    const link = await this.request<{ url: string; kind: 'r2' | 'proxy'; expires_in: number }>(
+      `/api/dashboard/media/link/${mediaId}`,
+    );
+    return {
+      ...link,
+      url: link.url.startsWith('http') ? link.url : `${this.serverUrl}${link.url}`,
+    };
+  }
+
+  /**
    * Raw media bytes for the viewer (no base64/JSON wrapper). This is ~25%
    * smaller and skips the JSON parse + base64 decode, so photos open faster.
    */
