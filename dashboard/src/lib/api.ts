@@ -264,6 +264,21 @@ class MagneetarAPI {
   }
 
   /**
+   * Raw media bytes for the viewer (no base64/JSON wrapper). This is ~25%
+   * smaller and skips the JSON parse + base64 decode, so photos open faster.
+   */
+  async getMediaBlob(mediaId: number): Promise<Blob> {
+    const res = await fetch(`${this.serverUrl}/api/dashboard/media/raw/${mediaId}`, {
+      headers: this.headers(),
+    });
+    if (!res.ok) {
+      const error = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(extractErrorMessage(error) || `HTTP ${res.status}`);
+    }
+    return res.blob();
+  }
+
+  /**
    * Delete a media item. Step-up auth: requires the account password (user
    * mode) or the master API key (admin mode) — a dashboard session alone is
    * not enough to destroy evidence.

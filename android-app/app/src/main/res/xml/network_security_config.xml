@@ -10,16 +10,12 @@
         </trust-anchors>
     </base-config>
 
-    <!-- Certificate pinning for Magneetar API -->
-    <domain-config>
-        <domain includeSubdomains="true">api.magneetar.me</domain>
-        <pin-set expiration="2027-01-01">
-            <!-- Cloudflare edge certificate (SHA-256) -->
-            <pin digest="SHA-256">Xq8fpdR3BhJK5hvia4K1+Uy32Xxp6sIEo99DLNPMJBk=</pin>
-            <!-- Backup: ISRG Root X1 (Let's Encrypt Root CA) -->
-            <pin digest="SHA-256">C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=</pin>
-        </pin-set>
-    </domain-config>
+    <!--
+        No certificate pinning for api.magneetar.me. Cloudflare manages the
+        edge certificate and rotates it (and its CA) without notice; a pinned
+        key silently breaks every app request until the app is rebuilt.
+        HTTPS is still enforced by base-config above.
+    -->
 
     <!-- Dev/self-host exceptions -->
     <domain-config cleartextTrafficPermitted="true">

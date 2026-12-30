@@ -108,6 +108,18 @@ curl -s https://api.magneetar.me/health
 "Re-arm" note, the armed capture service was not running — tap **Re-arm** in the app's
 notification, then retry. The dashboard honestly shows "Unarmed" when capture is off.
 
+### Formal arming of remote capture
+
+Arming means starting the capture watches as foreground services.
+
+The Home screen has an **Arm remote capture** button. The button checks Camera and Microphone permissions first. Missing permissions open the permission screen.
+
+With both permissions granted, the button starts the `MediaCaptureService` (camera and microphone) and the `ArmedAudioService` (microphone). Both services post a "Theft protection armed" notification.
+
+After a reboot, an OEM kill, or a force-stop, a "Tap to re-arm" notification opens the app. The Dashboard screen also arms the same services from the visible screen. Failed-unlock detection arms capture by itself once the threshold is crossed.
+
+Until the watches are armed, capture commands fail with a re-arm note. See ADR-0009 for the full decision.
+
 ---
 
 ## 5. Background Persistence (the anti-theft core)
@@ -176,12 +188,30 @@ permissions. After you test the sideload build, confirm you understand:
 | §6 | Theft mode & Waari | ☐ | |
 | §7 | Offline & alerts | ☐ | |
 | §8 | Play-flavor understanding | ☐ | |
+| §10 | Real-world test issue log | ☐ | |
 
 **Overall verdict:** ☐ PASS / ☐ FAIL with notes
 
 ---
 
-## 10. Sign-Off
+## 10. Real-World Test Issue Log (2026-12-30)
+
+Issues found during the phone test, with the cause and the fix.
+
+| Issue | Cause | Fix | Status |
+|---|---|---|---|
+| Dashboard top-right showed "offline" and polling stopped | A failed device list fetch set the dashboard connection flag to false | Removed the `setConnected(false)` call from the catch in `dashboard/src/hooks/useDevices.ts` | Fixed |
+| App login failed on the phone, but the server received no login request | The app had a stale certificate pin for `api.magneetar.me`. The live Cloudflare certificate chain did not match it | Removed the pin block from `network_security_config.xml`. HTTPS is still enforced. The app no longer pins because Cloudflare rotates the certificate | Fixed |
+| Phone showed online in the server, but the dashboard and app home showed no location, no battery, and "Awaiting location fix" | The tracking service started during sign-in, before location was granted. It saved that answer once and never started location updates after the grant. Battery and network values were only read by the location start code | Added `startLocationIfPermitted()` in `TrackingService.kt`. The service retries on start, on `onStartCommand`, and on each heartbeat. The heartbeat now also refreshes battery and network state | Fixed |
+| Remote capture did not work | Capture watches were not armed as foreground services | Added the "Formal arming of remote capture" section above. Armed captures now upload a photo from the phone | Fixed |
+| Phone showed as two devices on the account after reinstall | The new install registered a new device row and the old row stayed under the same account | Not changed. Use Device transfer or delete the old row from the dashboard. Check the cause later | Open |
+| Remote audio capture kept running after the dashboard said "executed" and returned several photos and clips | `capture_audio` opened a 5-minute EVIDENCE window in `ArmedAudioService` and started a front-photo burst every 60 seconds. The command was acked before the capture ended. A stale `inEvidence` flag also opened one extra segment after the window closed | A capture command now records one 30-second clip, with no photo burst. The service acks the command after the clip uploads and frees the in-flight guard. Fixed the stale flag. The poll skips active audio captures | Fixed |
+| Landing page, dashboard and media took a long time to load | Nginx served screenshots, icons and fonts from `location /` with `no-store`, so Cloudflare bypassed its cache and every visit fetched them from the origin. The media viewer also downloaded base64 inside JSON | Added a 30-day cache rule in `dashboard/nginx.conf` and `dashboard/public/_headers` for public images and fonts. Added a raw-bytes media endpoint `/api/dashboard/media/raw/{id}` with a private cache header, and the viewer now uses a blob URL. Images use async decode and lazy load where below the fold | Fixed in code |
+| "My phone is lost or stolen" button had red text on a magenta background and the text did not fit | The layout was a Material button, so `android:background` was ignored and the magenta primary tint showed under red text. The fixed 48dp height clipped the two-line label | Changed the button to a MaterialButton with solid critical-red fill, white bold text and `wrap_content` height with padding, so the two-line label fits | Fixed in code |
+
+---
+
+## 11. Sign-Off
 
 | Role | Name | Date | Signature |
 |------|------|------|-----------|

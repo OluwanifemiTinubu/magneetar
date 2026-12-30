@@ -136,6 +136,8 @@ export function ProductShowcase() {
                 <img
                   src={active.src}
                   alt={`Command Center screenshot: ${active.label}`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full rounded-md object-contain object-top"
                 />
               </div>

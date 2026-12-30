@@ -117,7 +117,11 @@ class ArmedAudioService : Service() {
         private const val AAC_BITRATE = 32_000
         private const val PRE_ROLL_BLOCKS = 750          // 15 s
         private const val MAX_SEGMENT_MS = 120_000L      // roll files every 2 min
-        private const val EVIDENCE_MINUTES = 5           // default FORCE_CAPTURE window
+        // A remote `capture_audio` command records ONE 30-second clip (same
+        // length as MediaCaptureService's clip), then stops. It used to open a
+        // 5-minute EVIDENCE window with a photo burst, so one command kept
+        // recording and uploading after the dashboard said "executed".
+        private const val CAPTURE_WINDOW_MS = 30_000L
         private const val MAX_SESSION_BYTES = 512L * 1024 * 1024
 
         // Armed Camera: while in EVIDENCE (theft confirmed), also fire a
@@ -133,6 +137,14 @@ class ArmedAudioService : Service() {
         @Volatile
         var isArmed: Boolean = false
             private set
+
+        /**
+         * Capture command ids this service is currently recording for. The
+         * tracking poll skips them (like MediaCaptureService.activeCaptureIds)
+         * so a still-pending command is not delivered twice during the clip.
+         */
+        @JvmStatic
+        val activeCommandIds: MutableSet<Int> = Collections.synchronizedSet(mutableSetOf<Int>())
 
         /** True when the owner had armed the watch before this process died. */
         @JvmStatic
@@ -187,6 +199,10 @@ class ArmedAudioService : Service() {
     private var armed = false
     private var pausedByCall = false
     private var evidenceUntilMs = 0L
+
+    /** Command id that the current one-shot audio capture must ack when done. */
+    @Volatile
+    private var captureCommandId = 0
 
     /**
      * Owner opt-in (PREF_ALWAYS_LISTEN): keep the mic open in STEALTH for
@@ -263,18 +279,21 @@ class ArmedAudioService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_FORCE_CAPTURE -> {
+                val commandId = intent.getIntExtra(EXTRA_COMMAND_ID, -1)
                 if (!armed) {
                     postRearmNotification(this)
+                    if (commandId > 0) finishCommandAck(commandId, false, "Audio watch is not armed")
                     return START_NOT_STICKY
                 }
-                // Escalate to EVIDENCE for the window; also lets a command id
-                // ack AFTER the window so 'executed' means bytes are uploading.
-                evidenceUntilMs = System.currentTimeMillis() + EVIDENCE_MINUTES * 60_000L
-                if (mode != MODE_EVIDENCE) {
-                    mode = MODE_EVIDENCE
-                    Log.i(TAG, "Escalated to EVIDENCE mode (${EVIDENCE_MINUTES} min)")
-                    startPhotoBurst()
+                // One remote capture = ONE bounded clip. No photo burst and no
+                // multi-minute window: the command acks after the clip uploads.
+                if (commandId > 0) {
+                    activeCommandIds.add(commandId)
+                    captureCommandId = commandId
                 }
+                evidenceUntilMs = System.currentTimeMillis() + CAPTURE_WINDOW_MS
+                mode = MODE_EVIDENCE
+                Log.i(TAG, "Audio capture started (${CAPTURE_WINDOW_MS / 1000}s)")
                 return START_STICKY
             }
             else -> { // ACTION_ARM (or anything else) arms the watch
@@ -559,12 +578,12 @@ class ArmedAudioService : Service() {
                 for (i in 0 until BLOCK_SAMPLES) shortBlock[i] = bb.getShort()
 
                 // EVIDENCE: record everything, roll files every 2 min.
-                val inEvidence = mode == MODE_EVIDENCE
+                var inEvidence = mode == MODE_EVIDENCE
                 if (inEvidence && System.currentTimeMillis() >= evidenceUntilMs) {
                     mode = MODE_STEALTH
-                    stopPhotoBurst()
-                    closeSegment()
-                    Log.i(TAG, "EVIDENCE window ended — back to STEALTH")
+                    closeSegment()  // uploads the clip and acks the command
+                    inEvidence = false  // do not reopen a segment for stale state
+                    Log.i(TAG, "Audio capture window ended — back to STEALTH")
                 }
 
                 if (pausedByCall) {
@@ -667,8 +686,19 @@ class ArmedAudioService : Service() {
     }
 
     private fun closeSegment() {
-        val f = segmentFile ?: return
-        val digest = segmentHash ?: return
+        // Take the command id once so only the final segment acks it.
+        val commandId = captureCommandId
+        if (commandId > 0) captureCommandId = 0
+        val f = segmentFile
+        if (f == null) {
+            if (commandId > 0) finishCommandAck(commandId, false, "No audio was recorded")
+            return
+        }
+        val digest = segmentHash
+        if (digest == null) {
+            if (commandId > 0) finishCommandAck(commandId, false, "Audio capture failed")
+            return
+        }
         try {
             val sha = digest.digest().joinToString("") { "%02x".format(it) }
             val startMs = segmentStartEpochMs
@@ -693,7 +723,9 @@ class ArmedAudioService : Service() {
                     w.flush()
                 } catch (e: IOException) { Log.w(TAG, "manifest append failed: ${e.message}") }
                 prevHash = sha
-                uploadSegment(f, row)
+                uploadSegment(f, row, commandId)
+            } else if (commandId > 0) {
+                finishCommandAck(commandId, false, "Audio capture produced no audio")
             }
             enforceSessionCap()
         } catch (e: Exception) {
@@ -877,9 +909,10 @@ class ArmedAudioService : Service() {
     }
 
     // ── Upload (existing /api/device/media path, type=audio) ─────────────
-    private fun uploadSegment(file: File, row: JSONObject) {
+    private fun uploadSegment(file: File, row: JSONObject, commandId: Int = 0) {
         // Fire-and-forget on a worker thread: never block the capture loop.
         Thread {
+            var ok = false
             try {
                 val bytes = file.readBytes()
                 val body = JSONObject().apply {
@@ -896,13 +929,44 @@ class ArmedAudioService : Service() {
                 val result = postWithStatus("/api/device/media", body)
                 if (result.first) {
                     Log.i(TAG, "Segment ${row.optInt("seg")} uploaded (${bytes.size} bytes)")
+                    ok = true
                     file.delete()
                 } else {
                     Log.w(TAG, "Segment ${row.optInt("seg")} upload rejected HTTP ${result.second} — kept on disk")
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Segment upload failed: ${e.message}")
+            } finally {
+                if (commandId > 0) {
+                    finishCommandAck(
+                        commandId,
+                        ok,
+                        if (ok) null else "Audio clip upload failed",
+                    )
+                }
             }
+        }.start()
+    }
+
+    /**
+     * Ack a one-shot capture command once its clip is uploaded (or failed), and
+     * release the in-flight guard. The dashboard stays PENDING until the audio
+     * is actually on the server — "executed" now means the clip is done.
+     */
+    private fun finishCommandAck(commandId: Int, ok: Boolean, failureReason: String? = null) {
+        activeCommandIds.remove(commandId)
+        val status = if (ok) "executed" else "failed"
+        try {
+            RecentCommandTracker.persistent(this).remember(commandId, status)
+        } catch (_: Exception) {}
+        Thread {
+            try {
+                val body = JSONObject().apply {
+                    put("status", status)
+                    if (!ok && failureReason != null) put("failure_reason", failureReason)
+                }.toString().toRequestBody(JSON)
+                post("/api/device/commands/$commandId/ack", body)
+            } catch (_: Exception) {}
         }.start()
     }
 

@@ -422,9 +422,8 @@ class TrackingService : Service() {
         scope.launch {
             registerDevice()
             if (isRegistered) {
-                if (canUseLocation) {
-                    startLocationUpdates()
-                } else {
+                startLocationIfPermitted()
+                if (!locationStarted) {
                     android.util.Log.w(
                         "TrackingService",
                         "Running without location — commands only until the permission is granted",
@@ -474,6 +473,9 @@ class TrackingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // The permission screen starts this service again after the owner
+        // grants location. onCreate captured the old answer, so retry here.
+        startLocationIfPermitted()
         // SMS Command Relay — gated by feature flag for Play Store compliance
         if (FeatureFlags.SMS_COMMANDS_ENABLED && intent?.action == SmsCommandReceiver.ACTION_SMS_COMMAND && intent.hasExtra(SmsCommandReceiver.EXTRA_COMMAND_ID)) {
             val commandId = intent.getIntExtra(SmsCommandReceiver.EXTRA_COMMAND_ID, -1)
@@ -1076,6 +1078,9 @@ class TrackingService : Service() {
     // Hoisted from startLocationUpdates so the self-heal watchdog can remove
     // + re-request the fused subscription without rebuilding the pipeline.
     private var fusedLocationRequest: LocationRequest? = null
+    // True once the location stream has started. Set only by
+    // startLocationIfPermitted(); guards retries from heartbeat / onStartCommand.
+    @Volatile private var locationStarted = false
 
     /**
      * Fused GPS+NETWORK position estimator (constant-velocity Kalman). Every
@@ -1201,7 +1206,8 @@ class TrackingService : Service() {
             }
         }
         // Raw fallback (no GMS): force a fresh network single update.
-        val lm = locationManager ?: return
+        if (!locationStarted) return
+        val lm = locationManager
         val mainLooper = Looper.getMainLooper()
         val handler = Handler(mainLooper)
         val delivered = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -1261,6 +1267,39 @@ class TrackingService : Service() {
             } catch (e: Exception) {
                 // Non-fatal: RTT is a bonus stream; the fused/raw paths still run.
             }
+        }
+    }
+
+    /**
+     * Start the location stream if location permission is granted and it is
+     * not running yet. Safe to call repeatedly from any thread.
+     *
+     * The service often starts before the owner grants location (sign-in
+     * starts the service, then the permission screen opens). Without this
+     * retry the stream never started: heartbeats reached the server, but no
+     * location or battery was reported until the next service restart.
+     */
+    @Synchronized
+    private fun startLocationIfPermitted() {
+        if (locationStarted) return
+        if (!PermissionHelper.hasLocation(this)) return
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIF_ID,
+                buildNotification("Initializing..."),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION,
+            )
+        } catch (e: Exception) {
+            android.util.Log.w("TrackingService", "Location foreground type failed: ${e.message}")
+            return
+        }
+        locationStarted = true
+        try {
+            startLocationUpdates()
+        } catch (e: Exception) {
+            locationStarted = false
+            android.util.Log.w("TrackingService", "Location updates failed to start: ${e.message}")
         }
     }
 
@@ -1815,6 +1854,11 @@ class TrackingService : Service() {
     private suspend fun heartbeatLoop() {
         while (true) {
             try {
+                // Retry the location stream if the owner granted location after
+                // the service started. Keeps battery/network fresh even when
+                // location is still not granted.
+                if (!locationStarted) startLocationIfPermitted()
+                updateDeviceState()
                 // G1-16 fused self-heal: GMS has been observed dropping the
                 // app's fused subscription in the field (Ile-Ife 2026-08-17:
                 // `fused provider: Request[OFF]` at 20:54 while the process
@@ -2058,7 +2102,8 @@ class TrackingService : Service() {
                         // is still capturing it (the poll re-fetches a still-
                         // pending command every 10s; a capture can run 45s).
                         if (inFlightCommands.contains(id) ||
-                            MediaCaptureService.activeCaptureIds.contains(id)
+                            MediaCaptureService.activeCaptureIds.contains(id) ||
+                            ArmedAudioService.activeCommandIds.contains(id)
                         ) continue
 
                         // AT-MOST-ONCE: the server re-delivers any command still
@@ -2256,21 +2301,21 @@ class TrackingService : Service() {
                 ackFailed(id)
             }
             CapturePath.RUN_AUDIO_WATCH -> {
-                // The armed audio watch holds the mic (VAD-gated continuous
-                // capture with pre-roll). Escalating to EVIDENCE makes it
-                // record everything + upload immediately — the command's
-                // intent is satisfied by the already-running watch without a
-                // second mic user. Ack only after the escalation is issued;
-                // the service is live and bytes WILL flow (honest 'executed').
+                // The armed audio watch holds the mic. It records ONE bounded
+                // clip and acks the command itself after the upload, so the
+                // dashboard never says "executed" while capture is still
+                // running. Mark the id active first so the 10s poll skips it
+                // until the service acks and releases it.
+                ArmedAudioService.activeCommandIds.add(id)
                 try {
                     val intent = Intent(this, ArmedAudioService::class.java).apply {
                         setAction(ArmedAudioService.ACTION_FORCE_CAPTURE)
                         putExtra(ArmedAudioService.EXTRA_COMMAND_ID, id)
                     }
                     startService(intent)
-                    ackCommand(id, "executed")
                 } catch (e: Exception) {
                     e.printStackTrace()
+                    ArmedAudioService.activeCommandIds.remove(id)
                     ackFailed(id)
                 }
             }

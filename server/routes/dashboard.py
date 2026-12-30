@@ -40,7 +40,7 @@ from evidence import evidence_builder
 # PDF then compiles from a different DB than create_case wrote to (404
 # 'No evidence data found' / FK failures). Same pattern as the FCM tests.
 from evidence_pdf import generate_evidence_pdf as _generate_evidence_pdf_doc
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from logging_config import get_logger
 from models import (
     GeofenceRequest,
@@ -278,6 +278,7 @@ async def get_media_list(
 @router.get("/api/dashboard/media/file/{media_id}")
 async def get_media_file(
     media_id: int,
+    response: Response,
     db: sqlite3.Connection = Depends(get_db),
     auth: str = Depends(require_dashboard_auth),
 ):
@@ -294,6 +295,8 @@ async def get_media_file(
     except (FileNotFoundError, ValueError):
         raise HTTPException(status_code=404, detail="Media file missing on server")
 
+    # Evidence media is immutable: let the browser reuse it for repeats.
+    response.headers["Cache-Control"] = "private, max-age=86400"
     return {
         "id": row["id"],
         "type": row["type"],
@@ -304,6 +307,37 @@ async def get_media_file(
         "sha256_hash": row["sha256_hash"],
         "file_size": row["file_size"] if "file_size" in row.keys() else None,
     }
+
+
+@router.get("/api/dashboard/media/raw/{media_id}")
+async def get_media_raw(
+    media_id: int,
+    db: sqlite3.Connection = Depends(get_db),
+    auth: str = Depends(require_dashboard_auth),
+):
+    """Get the raw media bytes (no base64/JSON wrapper).
+
+    This is the fast path for the dashboard viewer: ~25% fewer bytes and no
+    JSON parse plus base64 decode on the browser. The old /file/ endpoint
+    stays for API compatibility.
+    """
+    row = db.execute("SELECT * FROM media WHERE id=?", (media_id,)).fetchone()
+    if not row:
+        raise HTTPException(status_code=404, detail="Media not found")
+    _assert_device_access(db, row["device_id"], auth, min_role="viewer")
+
+    from media_store import content_type_for_row, media_bytes_for_row
+
+    try:
+        data = media_bytes_for_row(row)
+    except (FileNotFoundError, ValueError):
+        raise HTTPException(status_code=404, detail="Media file missing on server")
+
+    return Response(
+        content=data,
+        media_type=content_type_for_row(row, data),
+        headers={"Cache-Control": "private, max-age=86400"},
+    )
 
 
 @router.post("/api/dashboard/media/{media_id}/delete")

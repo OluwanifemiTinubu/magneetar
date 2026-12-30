@@ -10,6 +10,7 @@
        • Mono stroke icons via ImageView tint; emoji glyphs removed.
      ══════════════════════════════════════════════════════════════════════ -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/background"
@@ -587,18 +588,31 @@
                 android:textAllCaps="false"
                 android:stateListAnimator="@null"/>
 
-            <Button
+            <!-- MaterialButton: android:background is ignored by Material,
+                 so the old button fell back to the magenta colorPrimary tint
+                 with red text. Solid critical red + white bold text is clear,
+                 and wrap_content lets the two-line label fit the box. -->
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_lost_phone"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/btn_danger"
+                android:minHeight="48dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
                 android:text="My phone is lost or stolen"
-                android:textColor="@color/alert_critical"
+                android:textColor="@color/md_theme_onError"
                 android:textSize="13sp"
+                android:textStyle="bold"
                 android:textAllCaps="false"
-                android:stateListAnimator="@null"/>
+                android:gravity="center"
+                android:maxLines="2"
+                android:stateListAnimator="@null"
+                app:backgroundTint="@color/alert_critical"
+                app:cornerRadius="12dp"/>
         </LinearLayout>
 
         <!-- Remote photo & audio: the true state, and the one tap that arms it.

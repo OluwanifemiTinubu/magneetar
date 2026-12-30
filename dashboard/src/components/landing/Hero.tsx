@@ -101,6 +101,7 @@ export function Hero({ authed }: { authed: boolean }) {
               <img
                 src="/screenshots/dashboard-waari.jpg"
                 alt="Command Center screenshot: Waari panel with the threat score and open questions"
+                decoding="async"
                 className="block h-auto w-full"
               />
             </div>

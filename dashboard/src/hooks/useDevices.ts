@@ -16,7 +16,6 @@ export function useDevices() {
     setLocations,
     setCommands,
     setMedia,
-    setConnected,
   } = useStore();
 
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -31,12 +30,12 @@ export function useDevices() {
         setDevices(data.devices || []);
       }
     } catch (e) {
+      // A failed device poll is not a lost connection. The Offline flag
+      // reflects the auth/connection state, not one failed fetch, so a
+      // transient error here must not flip it.
       console.warn('Failed to fetch devices:', e);
-      if (mountedRef.current) {
-        setConnected(false);
-      }
     }
-  }, [isConnected, serverUrl, apiKey, setDevices, setConnected]);
+  }, [isConnected, serverUrl, apiKey, setDevices]);
 
   const fetchLocations = useCallback(async () => {
     if (!isConnected || !selectedDeviceId) return;

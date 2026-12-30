@@ -30,6 +30,8 @@ export function MediaGallery() {
   const canManage = accessRole === 'owner' || accessRole === 'admin';
   const [selectedItem, setSelectedItem] = useState<any>(null);
   const [itemData, setItemData] = useState<any>(null);
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const mediaUrlRef = useRef<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [playError, setPlayError] = useState('');
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -57,23 +59,45 @@ export function MediaGallery() {
     fetchMedia();
   }, [fetchMedia]);
 
+  const clearMediaUrl = useCallback(() => {
+    if (mediaUrlRef.current) {
+      URL.revokeObjectURL(mediaUrlRef.current);
+      mediaUrlRef.current = null;
+    }
+    setMediaUrl(null);
+  }, []);
+
   const handleSelect = async (item: any) => {
+    clearMediaUrl();
     setSelectedItem(item);
+    setItemData(null);
     try {
       const api = getAPI();
-      const data = await api.getMediaFile(item.id);
-      setItemData(data);
+      // Prefer the raw-bytes endpoint: no base64/JSON wrapper. Fall back to
+      // the legacy JSON endpoint when the client method is not available.
+      if (typeof (api as any).getMediaBlob === 'function') {
+        const blob = await api.getMediaBlob(item.id);
+        const url = URL.createObjectURL(blob);
+        mediaUrlRef.current = url;
+        setMediaUrl(url);
+      } else {
+        const data = await api.getMediaFile(item.id);
+        setItemData(data);
+      }
     } catch (e) {
       console.error('Failed to load media:', e);
     }
   };
 
   const handleClose = () => {
+    clearMediaUrl();
     setSelectedItem(null);
     setItemData(null);
     setPlaying(false);
     setPlayError('');
   };
+
+  useEffect(() => clearMediaUrl, [clearMediaUrl]);
 
   const togglePlay = useCallback(() => {
     const audio = audioRef.current;
@@ -185,14 +209,15 @@ export function MediaGallery() {
           </div>
 
           <div className="mag-panel-elevated overflow-hidden">
-            {itemData?.type === 'photo' && itemData?.data_b64 && (
+            {selectedItem.type === 'photo' && (mediaUrl || itemData?.data_b64) && (
               <img
-                src={`data:image/jpeg;base64,${itemData.data_b64}`}
+                src={mediaUrl ?? `data:image/jpeg;base64,${itemData.data_b64}`}
                 alt="Captured photo"
+                decoding="async"
                 className="w-full h-auto"
               />
             )}
-            {itemData?.type === 'audio' && itemData?.data_b64 && (
+            {selectedItem.type === 'audio' && (mediaUrl || itemData?.data_b64) && (
               <div className="p-6 text-center">
                 <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 mag-stat-tile">
                   <Music size={24} className="text-mag-text-dim" />
@@ -206,7 +231,7 @@ export function MediaGallery() {
                 </MagButton>
                 <audio
                   ref={audioRef}
-                  src={`data:audio/mp4;base64,${itemData.data_b64}`}
+                  src={mediaUrl ?? `data:audio/mp4;base64,${itemData.data_b64}`}
                   preload="auto"
                   onEnded={() => setPlaying(false)}
                   onError={() => {

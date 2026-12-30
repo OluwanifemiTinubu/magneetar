@@ -1,0 +1,16 @@
+# Cloudflare Pages cache headers for public media assets.
+# Next.js hashed JS/CSS already ship immutable caching; these make the
+# landing-page screenshots, brand marks and icons cache in the browser too
+# (without this, Pages revalidates them on every page load).
+
+/screenshots/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/brand/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/*.png
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/favicon.svg
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400

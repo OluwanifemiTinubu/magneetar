@@ -339,3 +339,15 @@ def media_bytes_for_row(row) -> bytes:
     if data_b64:
         return base64.b64decode(data_b64)
     raise FileNotFoundError("Media row has neither file_path nor data_b64")
+
+
+def content_type_for_row(row, data: bytes) -> str:
+    """MIME type for a media row, from its stored extension or magic bytes."""
+    media_type = row["type"] if "type" in row.keys() else ""
+    file_path = row["file_path"] if "file_path" in row.keys() else None
+    ext = os.path.splitext(file_path)[1].lstrip(".").lower() if file_path else ""
+    if ext == "jpeg":
+        ext = "jpg"
+    if ext not in _CONTENT_TYPES.get(media_type, {}):
+        ext = _detect_extension(media_type, data)
+    return _content_type_for(media_type, ext)
