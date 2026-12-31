@@ -35,5 +35,9 @@ ingress:
   - hostname: magneetar.me
     service: http://dashboard:80
 
+  # ctxbridge — local file/findings MCP bridge running on the host (port 8000)
+  - hostname: ctxbridge.magneetar.me
+    service: http://host.docker.internal:8000
+
   # Catch-all — reject unmatched hostnames
   - service: http_status:404

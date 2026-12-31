@@ -153,6 +153,10 @@ services:
     # cloudflared keeps dialing IPv6 edge addresses, dropping the connection
     # and canceling in-flight streams (pages hang / "connection closed").
     command: tunnel --no-autoupdate --edge-ip-version 4 --config /etc/cloudflared/config.yml run
+    # Reach services that run on the host (not in Docker), such as ctxbridge
+    # on host port 8000, through host.docker.internal.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - ~/.cloudflared/6c8892f6-598b-42cc-99c9-8350dd573671.json:/etc/cloudflared/credentials.json:ro
       - ./deploy/cloudflared/config.yml:/etc/cloudflared/config.yml:ro
