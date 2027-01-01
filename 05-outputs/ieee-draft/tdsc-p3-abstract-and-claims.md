@@ -5,31 +5,60 @@ Status: draft for author review. Source: Paper 3 at research pin `946b9ace`
 Dossier prose keeps the pin. The IEEE manuscript moves the pin to the
 reproducibility statement.
 
+## 0. Target rules checked on the web (2027-01-01)
+
+Sources:
+- Computer Society author guidelines:
+  https://www.computer.org/publications/author-resources
+- TDSC author information:
+  https://www.computer.org/csdl/journal/tq/write-for-us/15068
+- TDSC submission site:
+  https://ieee.atyponrex.com/journal/tdsc-cs
+
+Confirmed rules:
+- Manuscript files: Word, plain text, or LaTeX. Journals require the IEEE
+  article template. All files are converted to PDF on submission. Markdown
+  is not listed, so do not upload the `.md` file.
+- Abstract: one paragraph, no equations or references. Computer Society
+  journals limit a regular paper abstract to 100-200 words. TDSC is a
+  Computer Society journal, so the IEEE Author Center 250-word figure does
+  not apply. The abstract above is 200 words.
+- Papers: regular paper 12 double-column pages, including references and
+  biographies. A submission may be up to 18 pages, with a Mandatory
+  Overlength Page Charge of $220 per page over 12 after final layout.
+  Short paper 8 pages, comments 2 pages.
+- Review: single-anonymous. Submit named files. No double-blind upload.
+- Portal: IEEE Author Portal (`ieee.atyponrex.com/journal/tdsc-cs`).
+  Author limit: two submissions per calendar month, as coauthor included.
+  More than nine authors needs a justification and editor approval.
+- No new co-authors during revision. A rejected paper normally needs a
+  six-month wait before resubmission.
+- Supplemental material: separate files, no page limit, not inside the main
+  PDF. Final accepted materials need one editable copy (.doc or .tex) that
+  matches the accepted PDF.
+
 ## 1. Journal-ready abstract (IEEE style)
 
 Target: one paragraph, self-contained, no citations, no equations, no table
-references. Word count: 225.
+references. Word count: 200 (Computer Society limit for a regular paper: 100-200).
 
-> Abstract—Remote lock, alarm, and data-wipe commands must execute at most
-> once, even when acknowledgements are lost or a mobile device is offline.
-> This paper formalises the command control plane of Magneetar, an open-source
-> anti-theft system that delivers commands over a 30 s poll, push messaging,
-> and SMS. The server re-delivers each command while it is pending. A
-> persistent device tracker records the outcome, so a lost acknowledgement
-> causes a repeated acknowledgement instead of a repeated execution. We derive
-> the expected number of executions with and without the tracker, verify the
-> result with 20,000-trial Monte Carlo runs on production constants, and show
-> a refresh effect: the tracker re-dates its record on each acknowledgement
-> attempt, so at-most-once execution holds for any outage a command can
-> survive, provided the retention window is at least the longest command
-> lifetime. An audit of an earlier release found two violations of this
-> condition. A 60 min retention window was shorter than the 24 h lifetime of
-> lost-mode commands, which allowed up to 24 executions after a 61 min poll
-> gap. Push, SMS, and peer-to-peer paths also bypassed the tracker. We report
-> both gaps, close them with one guard on every command path, and give the
-> tests and model that pin the corrected bound. We also bound SMS command
-> guessing under two attacker models and state a falsification condition for
-> each claim.
+> Abstract—Remote lock, alarm, and data-wipe commands must execute at most once,
+> even when acknowledgements are lost or the device is offline. This paper
+> formalises the command control plane of Magneetar, an open-source anti-theft
+> system that delivers commands over a 30 s poll, push messaging, and SMS. The
+> server re-delivers each command while pending, and a persistent device tracker
+> records the outcome, so a lost acknowledgement causes a repeated
+> acknowledgement instead of a repeated execution. We derive the expected number
+> of executions with and without the tracker and verify it with 20,000-trial
+> Monte Carlo runs on production constants. The tracker re-dates its record on
+> each acknowledgement attempt, so at-most-once execution holds for any outage a
+> command can survive, provided the retention window is at least the longest
+> command lifetime. An audit of an earlier release found two violations: a
+> 60 min retention window was shorter than the 24 h lifetime of lost-mode
+> commands, allowing up to 24 executions after a 61 min poll gap, and push, SMS,
+> and peer-to-peer paths bypassed the tracker. We report the gaps, close them
+> with one guard on all command paths, bound SMS command guessing under two
+> attacker models, and state a falsifier for each claim.
 
 Index Terms—At-most-once delivery, idempotency, remote command execution,
 mobile security, intermittent connectivity, replay attacks, dependability,
