@@ -2153,6 +2153,19 @@ class TrackingService : Service() {
      * here — executed only on genuine success.
      */
     private suspend fun handleCommand(id: Int, command: String, params: String = "", fromSms: Boolean = false) {
+        // AT-MOST-ONCE for every channel, not only the poll loop: SMS relay and
+        // P2P mesh commands enter here directly. A command already handled
+        // within the retention window is never executed twice — re-send the
+        // recorded ack instead (idempotent on the server).
+        val known = recentCommands.statusOf(id)
+        if (known != null) {
+            android.util.Log.d(
+                "TrackingService",
+                "Command #$id already handled ($known) — re-acking instead of re-executing"
+            )
+            ackCommand(id, known)
+            return
+        }
         try {
             when (command) {
                 "ping" -> {
