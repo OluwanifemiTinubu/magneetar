@@ -28,10 +28,12 @@ import android.content.Context
  *     the "stuck pending" state as soon as connectivity returns — no second
  *     execution, no infinite loop.
  *
- * Retention is 60 minutes — comfortably longer than the longest poll expiry
- * window (30 min for capture/location/burst; 5 min for wipe/lock/alarm), so a
- * re-delivered command can never fall out of the tracker while the server
- * still considers it pending.
+ * Retention must be at least the longest server-side pending window. The
+ * server keeps a command pending for 24 h for `lost_mode` (poll path) and for
+ * every SMS-relayed command (24 h), not just the 30 min capture/location/burst
+ * or 5 min wipe/lock/alarm TTLs. The default retention is therefore 24 h plus
+ * a 1 h margin for device clock skew, so a re-delivered command can never fall
+ * out of the tracker while the server still considers it pending.
  *
  * Design note: the class is pure JVM (injected StringStore + clock, and a
  * dependency-free "id=status|timestamp;" serialization — deliberately NOT
@@ -105,7 +107,11 @@ class RecentCommandTracker(
     }
 
     companion object {
-        const val DEFAULT_RETENTION_MS = 60L * 60 * 1000L // 60 min
+        /** Longest server pending window: `lost_mode` poll TTL and the SMS relay TTL, both 24 h. */
+        const val MAX_SERVER_TTL_MS = 24L * 60 * 60 * 1000L
+
+        /** Keep records for the longest TTL plus a 1 h margin for clock skew. */
+        const val DEFAULT_RETENTION_MS = MAX_SERVER_TTL_MS + 60L * 60 * 1000L
 
         /** SharedPreferences-backed production store. */
         fun persistent(context: Context): RecentCommandTracker {

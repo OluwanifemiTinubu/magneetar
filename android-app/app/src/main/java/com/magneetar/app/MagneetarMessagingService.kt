@@ -39,6 +39,9 @@ class MagneetarMessagingService : FirebaseMessagingService() {
     }
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    /** At-most-once memory shared with TrackingService (FCM path must honour it too). */
+    private val recentCommands by lazy { RecentCommandTracker.persistent(this) }
     private val client = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
@@ -186,6 +189,18 @@ class MagneetarMessagingService : FirebaseMessagingService() {
     // fallback: when the WebSocket is dead and SMS isn't available, FCM can
     // still wake the app and deliver commands.
     private suspend fun executeCommand(command: String, commandId: Int, params: String) {
+        // AT-MOST-ONCE on the FCM path as well: this path bypasses the poll
+        // loop and TrackingService.handleCommand, so it must check the same
+        // tracker before running a command. A known id is re-acked, never run
+        // again. Id 0 is a malformed FCM message and is left unguarded.
+        if (commandId > 0) {
+            val known = recentCommands.statusOf(commandId)
+            if (known != null) {
+                Log.d(TAG, "FCM command #$commandId already handled ($known) — re-acking instead of re-executing")
+                acknowledgeCommand(commandId, known)
+                return
+            }
+        }
         // Set when a command could not be honoured — the ack below carries the
         // reason instead of claiming success.
         var commandFailure: String? = null
@@ -290,6 +305,10 @@ class MagneetarMessagingService : FirebaseMessagingService() {
      * Uses the same poll-ack endpoint as the WebSocket path.
      */
     private suspend fun acknowledgeCommand(commandId: Int, status: String, failureReason: String? = null) {
+        // Record the outcome BEFORE the network attempt (same contract as
+        // TrackingService.ackCommand): a lost ack must never allow a re-run,
+        // and re-acking refreshes the timestamp inside the retention window.
+        if (commandId > 0) recentCommands.remember(commandId, status)
         try {
             val prefs = getSharedPreferences("mt", Context.MODE_PRIVATE)
             val deviceKey = prefs.getString("device_key", "") ?: ""

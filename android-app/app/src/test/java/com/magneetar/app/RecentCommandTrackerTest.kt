@@ -1,7 +1,9 @@
 package com.magneetar.app
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -30,6 +32,38 @@ class RecentCommandTrackerTest {
     fun `statusOf returns the recorded status within the retention window`() {
         val t = tracker()
         t.remember(42, "executed")
+        assertEquals("executed", t.statusOf(42))
+    }
+
+    @Test
+    fun `retention covers the 24 hour maximum server TTL`() {
+        // The longest server pending window is 24 h (lost_mode poll TTL and
+        // every SMS-relayed command). A record made at execution time must
+        // still be known 24 h later, or a re-delivered pending command would
+        // execute a second time.
+        val t = tracker()
+        t.remember(42, "executed")
+        now += RecentCommandTracker.MAX_SERVER_TTL_MS
+        assertEquals("executed", t.statusOf(42))
+    }
+
+    @Test
+    fun `default retention is at least the longest TTL plus a skew margin`() {
+        assertTrue(
+            RecentCommandTracker.DEFAULT_RETENTION_MS >
+                RecentCommandTracker.MAX_SERVER_TTL_MS
+        )
+    }
+
+    @Test
+    fun `re-ack refresh keeps a command known past 24 hours`() {
+        val t = tracker()
+        t.remember(42, "executed")
+        // Server re-delivers a still-pending lost_mode command at 24 h minus
+        // 1 s; the device re-acks (remember refreshes the timestamp).
+        now += RecentCommandTracker.MAX_SERVER_TTL_MS - 1_000
+        t.remember(42, "executed")
+        now += 2_000
         assertEquals("executed", t.statusOf(42))
     }
 
