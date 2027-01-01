@@ -1,0 +1,426 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\setlength{\emergencystretch}{3em}
+\colorlet{measc}{blue!55!black}
+\newcommand{\ev}[1]{\textcolor{measc}{\textsc{[#1]}}}
+\newcommand{\MEASURED}{\ev{MEASURED}}
+\newcommand{\PROJECTED}{\ev{PROJECTED}}
+\newcommand{\PENDING}{\ev{PENDING}}
+\newcommand{\SUPERSEDED}{\ev{SUPERSEDED}}
+\newcommand{\RESOLVED}{\ev{RESOLVED}}
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{hypothesis}{Hypothesis}
+
+\title{At-Most-Once Remote Command Execution over Intermittent Mobile Channels: State Machine, Replay Bounds, and Two Closed Gaps}
+
+\author{Tinubu~Oluwanifemi~Oreoluwa%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem Department of Electronic and Electrical Engineering, Obafemi Awolowo University, Ile-Ife, Nigeria.\protect\\ E-mail: o.tinubu.eeg2025096@student.oauife.edu.ng}}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Remote lock, alarm, and data-wipe commands must execute at most once, even when acknowledgements are lost or the device is offline. This paper formalises the command control plane of Magneetar, an open-source anti-theft system that delivers commands over a 30 s poll, push messaging, and SMS. The server re-delivers each command while pending, and a persistent device tracker records the outcome, so a lost acknowledgement causes a repeated acknowledgement instead of a repeated execution. We derive the expected number of executions with and without the tracker and verify it with 20,000-trial Monte Carlo runs on production constants. The tracker re-dates its record on each acknowledgement attempt, so at-most-once execution holds for any outage a command can survive, provided the retention window is at least the longest command lifetime. An audit of an earlier release found two violations: a 60 min retention window was shorter than the 24 h lifetime of lost-mode commands, allowing up to 24 executions after a 61 min poll gap, and push, SMS, and peer-to-peer paths bypassed the tracker. We report the gaps, close them with one guard on all command paths, bound SMS command guessing under two attacker models, and state a falsifier for each claim.
+\end{abstract}
+
+\begin{IEEEkeywords}
+At-most-once delivery, idempotency, remote command execution, mobile security, intermittent connectivity, replay attacks, dependability, Android.
+\end{IEEEkeywords}}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Remote commands are the highest-risk part of a tracking system. A lock that
+runs once is helpful; a wipe or a siren that replays every $30$\,s is a
+denial of service and an embarrassment. The underlying distributed-systems
+problem is old: a request may be retried when its reply is lost
+\cite{birrell1984}. The usual answer is an idempotency key or an at-most-once
+execution record. Magneetar applies that idea to a mobile command queue.
+
+This paper makes three contributions:
+\begin{enumerate}
+\item It writes the command lifecycle and delivery channels as one state
+machine with exact constants from pin \texttt{946b9ace}.
+\item It derives and measures the number of command executions as a function
+of acknowledgement loss, with and without the tracker.
+\item It reports two real coverage gaps between the tracker and the rest of
+the code at the Round~1 pin \texttt{badb11b9}, and closes both at pin
+\texttt{946b9ace} with line-level evidence and JVM tests.
+\end{enumerate}
+
+\section{Protocol specification}
+\subsection{Server states and TTLs}
+Commands are rows in the \texttt{commands} table. The observable server states
+are \texttt{pending}, \texttt{executed}, \texttt{failed}, and \texttt{expired}.
+The device may only acknowledge \texttt{executed} or \texttt{failed}
+(\texttt{CommandAck} validator, \texttt{models.py}); a \texttt{failed} ack
+carries an optional human-readable \texttt{failure\_reason}, which is cleared
+on any \texttt{executed} ack so a stale reason cannot contradict a success.
+
+Table~\ref{tab:ttl} gives the effective command lifetime by class. A pending
+row is marked \texttt{expired} when command history is read if its
+\texttt{expires\_at} has passed. The device poll query filters on
+\texttt{status='pending'} and unexpired rows, so an expired command is never
+delivered.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Command lifetime by class (server, \texttt{dashboard\_commands.py}).
+The last row is not a separate command: the server sets \texttt{expires\_at} to
+$24$\,h when the delivery channel is SMS (lines 85--90).}
+\label{tab:ttl}
+\begin{tabular}{@{}p{0.46\linewidth}lp{0.40\linewidth}@{}}
+\toprule
+Command class & TTL & Channel note \\
+\midrule
+wipe, lock, alarm & $5$\,min & urgent; priority forced to $1$ \\
+capture\_photo, capture\_photo\_front, capture\_audio, location\_burst, ping & $30$\,min & priority as requested \\
+lost\_mode & $24$\,h & persists across an outage \\
+any command with SMS relay & $24$\,h & used when the device is offline $>300$\,s \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The dashboard limits command issuance to $20$ commands/min per actor, and SMS
+relay to $5$ commands/min per device. A \texttt{wipe} additionally requires
+\texttt{params=}\allowbreak\texttt{'CONFIRMED\_WIPE'} and a step-up password. Emergency classes
+force priority $1$ so they are delivered before lower-priority queued work.
+The server also de-duplicates identical already-\texttt{pending} rows for
+automatic alert commands.
+
+\subsection{Delivery channels}
+\textbf{Poll.} The device polls \texttt{/api/\allowbreak device/\allowbreak commands/\allowbreak\{device\_id\}}
+every $30$\,s (\texttt{WAIT\_BETWEEN\_COMMANDS\_MS=}\allowbreak\texttt{30\_000},
+\texttt{TrackingService.kt}:227). Comments that say ``$10$\,s'' are stale;
+the stale locations at pin \texttt{946b9ace} are
+\texttt{RecentCommandTracker.kt} lines 11 and 16--17 and
+\texttt{TrackingService.kt} lines 2071, 2103, 2111, 2307, and 2332. The server returns every
+pending, unexpired row.
+\textbf{Push.} FCM delivers a data message with the command and command id;
+the app executes it in \texttt{MagneetarMessagingService}.
+\textbf{SMS.} When the device has not been seen for $300$\,s and SMS commands
+are enabled, the server sends \texttt{MAGNET <code> CMD <id> <command>}. The
+receiver checks the sender allowlist and the $32$-bit pairing code, then hands
+the command to \texttt{TrackingService}.
+
+\subsection{Device tracker}
+\texttt{RecentCommandTracker} stores $\mathit{id}\mapsto(\text{status},\text{time})$
+in SharedPreferences. Retention is $DEFAULT\_RETENTION\_MS=1500$\,min ($24$\,h maximum TTL plus a
+$1$\,h margin; \texttt{RecentCommandTracker.kt}:111--114). Entries older
+than twice the retention are pruned on write (:99). \texttt{statusOf(id)}
+returns \texttt{null} when the stored time is older than the retention
+(:70--78). \texttt{remember(id, status)} overwrites the entry with a fresh
+timestamp, so re-recording refreshes the window (:60--64); this is pinned by
+\texttt{RecentCommandTrackerTest}, ``re-remembering refreshes the window''. In
+the poll loop, before executing a command, the device calls
+\texttt{statusOf(id)}; a recorded status triggers
+\texttt{ackCommand(id, recordedStatus)} and skips execution.
+\texttt{ackCommand} calls \texttt{remember} \emph{before} the network call
+(\texttt{TrackingService.kt}:2384), so the record is written before any ack
+attempt and is \emph{re-dated on each re-ack}. The record therefore does not
+lapse while the device keeps polling; it lapses only after $R=1500$\,min with
+no poll. If the ack request fails with a network error ($-1$) or auth death
+($401$), it is queued in \texttt{OfflineOutbox}; server rejections ($403$,
+$429$, $500$) are not retried. The store is SharedPreferences-backed
+(\texttt{mt\_cmd\_tracker}), so the tracker survives service restarts; it is
+lost only when app data is cleared or the app is reinstalled, after which a
+still-pending command can execute again. This is the core at-most-once
+mechanism.
+
+\subsection{SMS authentication}
+The SMS pairing code is the first $8$ hex characters of SHA-256(device key),
+i.e.\ a $32$-bit value. The receiver rejects messages from other senders
+(unless no relay number is configured, in which case it degrades to code-only)
+and after $5$ failures within the window ignores all SMS commands for $24$\,h.
+With at most $5$ guesses per day, the daily success probability is at most
+$5/2^{32}=1.16\times10^{-9}$. A single attempt has success probability
+$2.33\times10^{-10}$. The expected time to the first success depends on the
+guessing model. If guesses are \emph{without replacement} (the attacker tries
+distinct codes), the mean number of guesses is $(2^{32}+1)/2$, so the expected
+time is $2^{32}/(2\cdot5)\approx4.3\times10^{8}$ days, about
+$1.18\times10^{6}$ years at $365$ days/year. If guesses are \emph{independent}
+(codes may repeat), the mean is $2^{32}/5\approx8.6\times10^{8}$ days, about
+$2.35\times10^{6}$ years. The safety conclusion is the same under either
+model.
+
+\section{Replay model}
+Let $P=30$\,s be the poll period, $R$ the tracker retention ($1500$\,min in the fixed code),
+$T$ the command TTL, and $p$ the probability that one ack attempt is lost.
+The server re-delivers a pending command on each poll.
+
+\paragraph{Without a tracker.}
+The device executes at each poll until an ack succeeds or the TTL ends. The
+number of polls inside the TTL is $n=T/P$; expected executions are
+\begin{equation}
+  \mathbb{E}[N_{\text{no}}] = \sum_{k=0}^{n-1} p^k
+  = \frac{1-p^n}{1-p}\quad (p\ne1),\qquad n\quad (p=1).
+  \label{eq:no}
+\end{equation}
+For $p=1$ this is simply $T/P$: a $5$\,min command executes $10$ times and a
+$30$\,min command $60$ times.
+
+\paragraph{With the tracker: two write policies.}
+The tracker has two relevant policies. Under the \emph{no-refresh} policy the
+record is written only at execution, so it lapses $R$ after that execution
+even while polls continue. The first execution sets a record for $R$
+minutes; later polls only re-ack while the record is valid. If every ack in a
+retention window is lost, the next poll after the record expires re-executes.
+The probability that all acks in a window are lost is $p^{n_R}$ with
+$n_R=R/P=120$. For $T\le R$ the at-most-once property holds exactly:
+$\mathbb{E}[N]=1$. For $T>R$,
+\begin{equation}
+  \mathbb{E}[N_{\text{sticky}}] \;\approx\; \sum_{k=0}^{\lceil T/R\rceil-1} \left(p^{n_R}\right)^k,
+  \label{eq:tr}
+\end{equation}
+which is $1$ unless $p^{120}$ is non-negligible. At $p=1$ it is
+$\lceil T/R\rceil$: $24$ for a $24$\,h command. This is a conservative bound,
+not the behaviour of the current code.
+
+Under the \emph{refresh} policy, which is what the code does,
+\texttt{ackCommand} calls \texttt{remember} before every ack attempt, so each
+re-ack re-dates the record (Section~2.3). With a continuous $30$\,s poll the
+record is always younger than $R$, the command is only re-acked, and
+\begin{equation}
+  \mathbb{E}[N_{\text{refresh}}] = 1 \quad \text{for every } T,\ p,
+  \label{eq:refresh}
+\end{equation}
+as long as no poll gap exceeds $R$. A re-execution needs a poll gap longer
+than $R$ while the command is still pending. In the fixed code
+$R=1500$\,min (Section~\ref{sec:gaps}), which is at least the largest TTL
+($1440$\,min for \texttt{lost\_mode}). A poll gap larger than $R$ is also
+larger than every TTL, so the command has expired before the next poll and no
+re-execution can happen. The model therefore gives $1$ execution for every
+command class, every ack-loss rate, and every poll pattern. For the
+historical pre-fix constants ($R=60$\,min), a device polling once every
+$G=61$\,min re-executes when the record is older than $R$: $K=\lfloor
+T/G\rfloor$ gives $K+1$ polls inside the TTL and expected executions
+$\sum_{k=0}^{K}p^k$. For $T=24$\,h, $K=23$ and the value at $p=1$ is $24$.
+That case is archived as the superseded policy
+\texttt{tracker\_refresh\_prefix\_gap}.
+
+\paragraph{Simulation.}
+We implemented five policies in
+\texttt{03-control-plane-security/\allowbreak scripts/\allowbreak command\_replay\_model.py}
+(no tracker, no-refresh bound, actual refresh with $30$\,s poll, actual
+refresh with a $1501$\,min poll gap just above $R$, and the superseded
+pre-fix scenario with $R=60$\,min and a $61$\,min poll gap). We checked each
+analytic result with $20{,}000$ Monte Carlo trials per cell (seed
+$20261231$) and archived the raw output in
+\texttt{03-control-plane-security/\allowbreak raw\_command\_replay.jsonl}
+($45$ JSON records: $3$ TTL classes $\times$ $3$ ack-loss rates $\times$ $5$
+policies, each with the histogram of executions).
+Table~\ref{tab:replay} reports the values. Analytic and Monte Carlo agree
+within $0.01$ per cell for this seed; the $20{,}000$-trial standard error at
+$p=0.5$ is about $0.01$, so the agreement is seed-dependent.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Expected executions per command at the fixed production constants
+($P=30$\,s, $R=1500$\,min) \MEASURED{} in the model ($20{,}000$ trials per
+cell). No-refresh = hypothetical bound (Eq.~\ref{eq:tr}). Actual =
+refresh-on-re-ack with a $30$\,s poll (Eq.~\ref{eq:refresh}). $1501$\,min gap
+= poll gap just above $R$; the command has expired before the second poll.
+Pre-fix = superseded scenario with the old $60$\,min retention and a
+$61$\,min poll gap (up to $24$ executions for \texttt{lost\_mode} at $p=1$).}
+\label{tab:replay}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Command class (TTL) & $p$ & No tracker & No-refresh & Actual & $1501$\,min gap & Pre-fix \\
+\midrule
+wipe/lock/alarm ($5$\,min) & $0.1$ & $1.11$ & $1.00$ & $1.00$ & $1.00$ & $1.00$ \\
+wipe/lock/alarm ($5$\,min) & $0.5$ & $2.00$ & $1.00$ & $1.00$ & $1.00$ & $1.00$ \\
+wipe/lock/alarm ($5$\,min) & $1.0$ & $10.00$ & $1.00$ & $1.00$ & $1.00$ & $1.00$ \\
+capture/location/burst ($30$\,min) & $0.1$ & $1.11$ & $1.00$ & $1.00$ & $1.00$ & $1.00$ \\
+capture/location/burst ($30$\,min) & $0.5$ & $2.00$ & $1.00$ & $1.00$ & $1.00$ & $1.00$ \\
+capture/location/burst ($30$\,min) & $1.0$ & $60.00$ & $1.00$ & $1.00$ & $1.00$ & $1.00$ \\
+lost\_mode ($24$\,h) & $0.1$ & $1.11$ & $1.00$ & $1.00$ & $1.00$ & $1.11$ \\
+lost\_mode ($24$\,h) & $0.5$ & $2.00$ & $1.00$ & $1.00$ & $1.00$ & $2.00$ \\
+lost\_mode ($24$\,h) & $1.0$ & $2880.00$ & $1.00$ & $1.00$ & $1.00$ & $24.00$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Invariant.}
+Under the actual refresh policy, at-most-once on the poll path requires
+consecutive poll gaps at most $R$. The fixed code sets $R=1500$\,min, so all
+three TTL classes satisfy $T\le R$ ($5$\,min, $30$\,min, and $1440$\,min).
+With a continuous $30$\,s poll the record never lapses, and the model gives
+$1$ execution for all classes. The $T\le R$ condition also covers outages:
+with $R\ge\max T$, any outage short enough for a command to survive
+($\text{gap}<T$) is also shorter than $R$, so the record cannot lapse and
+re-execution is impossible. At realistic loss rates ($p\le0.5$) the chance of
+losing $120$ consecutive acks is $0.5^{120}\approx7.5\times10^{-37}$; the
+practical risk was a poll outage longer than the old $60$\,min retention, not
+ack loss. The invariant is a design condition, not a cost estimate.
+
+\section{Two coverage gaps found and closed}
+\label{sec:gaps}
+Round~1 of this paper reported two gaps between the tracker and the rest of
+the code at pin \texttt{badb11b9}. Both are now fixed in commit
+\texttt{946b9ace} (squash of PR~\#48). We keep the gap descriptions so the
+falsification path stays on record.
+
+\subsection{Gap 1 (closed): retention was shorter than the longest TTL}
+At \texttt{badb11b9}, $T_{\text{lost\_mode}}=1440$\,min exceeded
+$R=60$\,min. A device that executed \texttt{lost\_mode}, lost every ack, and
+stopped polling for more than $60$\,min had an expired record at its next
+poll and re-executed the command. If it then polled about once per retention
+window, the command executed up to $24$ times in $24$\,h
+(Table~\ref{tab:replay}, Pre-fix column, produced by the model policy
+\texttt{tracker\_refresh\_prefix\_gap}).
+
+\emph{Fix.} \texttt{RecentCommandTracker} now defines
+\texttt{MAX\_SERVER\_TTL\_MS} $=24$\,h and
+\texttt{DEFAULT\_RETENTION\_MS} $=$ \texttt{MAX\_SERVER\_TTL\_MS} $+1$\,h
+(\texttt{RecentCommandTracker.kt}:111--114). The $1$\,h margin covers device
+clock skew; pruning happens at twice the retention
+(\texttt{RecentCommandTracker.kt}:99). With $R=1500$\,min $\ge\max T$ the gap
+cannot occur for any outage a command can survive. \emph{Tests:}
+\begin{itemize}
+\item \texttt{RecentCommandTrackerTest}, ``retention covers the $24$ hour
+maximum server TTL'': a record is still known after $24$\,h.
+\item \texttt{RecentCommandTrackerTest}, ``default retention is at least the
+longest TTL plus a skew margin''.
+\item \texttt{RecentCommandTrackerTest}, ``re-ack refresh keeps a command
+known past $24$ hours''.
+\end{itemize}
+\emph{Model:} at $R=1500$\,min the analytic and Monte Carlo results are $1$
+execution for every class, ack-loss rate, continuous or $1501$\,min poll gap
+(Table~\ref{tab:replay}). The pre-fix $60$\,min scenario is kept as policy
+\texttt{tracker\_refresh\_prefix\_gap} and marked superseded.
+
+\subsection{Gap 2 (closed): non-poll channels bypassed the tracker}
+At \texttt{badb11b9}, only the poll loop called
+\texttt{recentCommands.statusOf(id)} before executing
+(\texttt{TrackingService.kt}:2116). The FCM path
+(\texttt{MagneetarMessagingService.executeCommand}) and the SMS/P2P handoffs
+(\texttt{TrackingService.onStartCommand}, which called \texttt{handleCommand}
+directly) did not consult the tracker. Therefore a duplicate FCM delivery of
+one command id could execute twice, and an SMS or P2P command could execute
+after a poll of the same id.
+
+\emph{Fix.} The tracker check now sits at the top of
+\texttt{TrackingService.handleCommand} (\texttt{TrackingService.kt}:2155--2168):
+a known id re-sends the recorded ack and returns. This covers the poll loop,
+the SMS relay, and the P2P handoff with one guard. The FCM path checks the
+same persistent tracker before executing
+(\texttt{MagneetarMessagingService.kt}:191--204) and records the outcome in
+\texttt{acknowledgeCommand} before the network ack
+(\texttt{MagneetarMessagingService.kt}:308--311), with id $0$ (a malformed
+message) left unguarded. The P2P service also keeps its own pre-check
+(\texttt{P2pOfflineService.kt}:314). \emph{Evidence:} code inspection at pin
+\texttt{946b9ace}; the tracker contract is unit-tested (above) and the Android
+JVM suite passes. A duplicate-push experiment and an end-to-end device replay
+test remain \PENDING.
+
+\section{Measured test evidence}
+On 2027-01-01 at pin \texttt{946b9ace}:
+\begin{itemize}
+\item Backend: \texttt{pytest tests/test\_api.py -k "command or ack or
+sms\_relay or priority or expire"} gives $49$ passed, $83$ deselected. The
+selected set includes command issuance, device poll, ack, idempotent re-ack,
+invalid command rejection, phantom-command rejection, urgent priority, SMS
+relay and fallback, stale-command auto-expiry, pending-within-window, and
+failed-ack not redelivered.
+\item Android: \texttt{RecentCommandTrackerTest} $11/11$,
+\texttt{SmsCommandTest} $13/13$, all $0$ failures. (Cadence and filter test
+counts are in Papers~1 and 2 and are not repeated here.)
+\item Full measured totals: $843$ backend tests collected (full run not
+performed), $245/245$ dashboard tests passed, $225/225$ Android JVM tests
+passed across $24$ files (see Paper~4).
+\end{itemize}
+
+\section{Threats to validity}
+\begin{itemize}
+\item \textbf{Model assumptions.} The replay model assumes independent ack
+loss and a fixed poll schedule. Real devices may miss polls (Doze, OEM
+killers) or batch them. Correlated outage makes the ``all acks lost'' event
+more likely than $p^{n_R}$ suggests. Missing polls are the trigger for the
+revised Gap 1; a continuous poll is the best case.
+\item \textbf{Outbox acks.} A failed ack (network $-1$ or auth $401$) is queued
+in \texttt{OfflineOutbox} and flushed before the next poll
+(\texttt{TrackingService.kt} command loop). The model treats each ack attempt
+independently and does not model the flush. A late flush can close the command
+outside the $30$\,s cadence; this only reduces executions, so the model is
+conservative in that direction.
+\item \textbf{FCM semantics.} We assume push can duplicate a message. We did
+not run a duplicate-push experiment. The duplicate rate is unmeasured; the
+FCM path now checks the tracker before execution and records the outcome
+before its ack, but that guard is verified by code inspection and tracker
+unit tests, not by a device experiment.
+\item \textbf{Late \texttt{lost\_mode} replay.} Before the Gap~1 fix, a
+\texttt{lost\_mode} command could replay after a poll outage, re-entering
+lost mode (a second lock or alarm sequence and a fresh location burst). The
+consequence was a repeated safety action, not data loss, and it stopped once
+an ack landed. With $R=1500$\,min $\ge\max T$ the condition is removed; the
+pre-fix $24$-execution case remains reproducible as the superseded model
+scenario.
+\item \textbf{Device key and fingerprint adoption.} The APK embeds the
+low-privilege \texttt{MT\_DEVICE\_KEY}, separate from the master API key
+(\texttt{config.py}); registration stores a hash of the device key.
+Fingerprint-based row adoption applies only to unowned or orphaned rows (after
+a $24$\,h silence window) or to a row the same authenticated user already owns
+(\texttt{devices.py}:140--205). A row owned by another real account is never
+re-pointed, and on adoption the reinstalled app's fresh device key replaces
+the stored hash. This boundary is outside the replay model.
+\item \textbf{No field test.} The tracker is proven by unit tests and the
+model; no end-to-end device replay test exists. The two gaps are fixed in
+code and covered by tracker unit tests and the model, but a duplicate-push
+or multi-channel replay experiment on a device remains \PENDING.
+\item \textbf{Server tests are a filtered subset.} The $49$ passed tests are a
+selected command-related subset of \texttt{test\_api.py}, not the full
+backend suite ($843$ collected).
+\end{itemize}
+
+\section{Reproducibility}
+\begin{itemize}
+\item Model: \texttt{python3} \path{03-control-plane-security/scripts/command_replay_model.py};
+prints the analytic and Monte Carlo table, writes
+\path{03-control-plane-security/raw_command_replay.jsonl} (45 cells, five
+policies, seed $20261231$), and prints the key numbers.
+\item Backend (from \texttt{server/}, venv active):
+\texttt{pytest} \path{tests/test_api.py} \texttt{-q -k} \texttt{"command or ack or sms\_relay or priority or expire"}.
+\item Android: \texttt{JAVA\_HOME=}\path{/usr/lib/jvm/java-21-openjdk-amd64} \path{./gradlew} \path{testPlayDebugUnitTest} \texttt{--offline} (Java 21).
+\item Code references: \path{server/routes/dashboard_commands.py},
+\path{server/routes/devices.py} (poll and ack), \path{server/models.py}
+(\texttt{CommandAck}), \texttt{TrackingService.kt},
+\texttt{RecentCommandTracker.kt}, \texttt{SmsCommandReceiver.kt},
+\texttt{MagneetarMessagingService.kt}.
+\end{itemize}
+\paragraph{Data and code availability.}
+Source code: \url{https://github.com/OluwanifemiTinubu/magneetar} at pin
+\texttt{946b9ace} (AGPL-3.0-only). Research dossier (scripts, raw data,
+papers): same repository, branch \texttt{research}, tag \texttt{research-r1};
+checklist in \texttt{REPRODUCING.md}.
+
+\section{Conclusion}
+The tracker converts a re-execution loop into a single execution. The record
+is re-dated on each re-ack, so with a continuous $30$\,s poll the model gives
+$1$ execution for every command class at every ack-loss rate, against up to
+$60$ executions without the tracker. Round~1 found two gaps:
+\texttt{lost\_mode}'s $24$\,h TTL exceeded the $60$\,min retention, and the
+FCM/SMS/P2P paths bypassed the tracker. Both are closed at
+\texttt{946b9ace}: retention is $1500$\,min ($\ge\max T$), the tracker check
+sits inside \texttt{handleCommand} and in the FCM path, and JVM tests pin the
+retention bound and refresh behaviour. With the fixed constants the model
+gives $1$ execution for every class and every poll pattern. Still open: a
+duplicate-push experiment and an end-to-end device replay test.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
