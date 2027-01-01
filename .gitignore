@@ -9,3 +9,15 @@ __pycache__/
 *.py[cod]
 .venv/
 .DS_Store
+
+# Research workspace: do not publish local tooling or build files
+.github/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+sim/out/

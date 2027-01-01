@@ -1,0 +1,391 @@
+\documentclass[11pt]{article}
+\usepackage{magstyle}
+
+\title{\textbf{Adaptive Location Cadence for Battery-Constrained Android Tracking:\\
+A Measured Baseline, Calibrated Energy Model, and Pre-Registered Validation}}
+\author{\magauthor\\[2pt]
+\small \magaffil\\ \small \texttt{\magemail}}
+\date{\magseries\ --- Paper 1\ --- \magdate\ --- repo pin \texttt{\magpin}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Continuous theft tracking needs frequent location fixes, but a fixed 3\,s cadence
+drains the battery. We study the adaptive cadence in Magneetar (repository pin
+\texttt{d75afba}) with a measured baseline, an explicit state machine, and a
+first-order energy model anchored on a single field measurement. The measured
+pre-fix drain is $204$\,mAh over $4$\,h\,$29$\,min on a $5000$\,mAh battery:
+$0.9100$\,\%/h, or $21.84$\,\%/day \MEASURED. We derive the model
+$E(I)=0.15+0.76\,(3\,\mathrm{s}/I)$\,\%/h \PROJECTED, which projects
+$0.226$\,\%/h at $30$\,s and $0.188$\,\%/h at $60$\,s. A mixed day of $8$\,h
+moving and $16$\,h stationary with $20$ transitions projects to
+$11.12$\,\%/day against a $15$\,\%/day budget, with a break-even of
+$14.00$\,h moving/day. All $14$ state vectors and all $14$ JVM cadence tests
+pass \MEASURED. Monte Carlo runs of the production \texttt{LocationFilter}
+reveal a previously unrecorded interaction: under Gaussian GPS jitter, the
+filter's \texttt{stationary} flag is true only $23.6$--$46.6$\,\% of the time
+and never holds for $20$ consecutive $3$\,s fixes (the $60$\,s debounce;
+$0/80$ trials, one-sided $95$\,\% upper bound $3.7$\,\% per trial in the tested
+i.i.d.\ harness), so the
+$30$\,s interval may never engage in the field. We state this as a
+pre-registered falsification risk for the projected mixed-day number and
+define the 48-hour device protocol that will settle it. Every model assumption,
+falsification rule, and sample-size calculation is fixed before data collection.
+\end{abstract}
+
+\section{Introduction}
+A stolen phone that reports every $3$\,s is easy to locate. The same phone is a
+daily driver, so $3$\,s tracking must fit inside an energy budget. Magneetar
+uses an adaptive cadence: $3$\,s while moving, $30$\,s after $60$\,s
+stationary, and $60$\,s below $15$\,\% battery \citep{magneetar}. This paper
+does three things. It fixes the arithmetic of the measured baseline, it writes
+the cadence rule as a testable state machine with a calibrated energy model,
+and it pre-registers the 48-hour device experiment that can falsify the model.
+
+The baseline was measured on 2026-08-16 on a Samsung SM-A037F (Galaxy A03s,
+$5000$\,mAh) with the fixed $3$\,s cadence before commit \texttt{0fadc89}.
+Prior analysis documents quote ``$21.6$\,\%/day.'' We recompute the value and
+report $21.84$\,\%/day; the difference is the rounding of $0.9100$ to
+$0.9$\,\%/h. The baseline is \MEASURED{} but \SUPERSEDED{} by the adaptive
+cadence; the adaptive-cadence rates are \PROJECTED.
+
+\section{The cadence state machine}
+\texttt{resolveLocationInterval(isStationary, wasStationary, elapsedSinceTransitionMs, batteryPercent, isCharging)}
+in \texttt{TrackingService.kt} (lines 229--275) returns one interval from an
+ordered rule set (Table~\ref{tab:states}). The order matters: the battery-saver
+gate is evaluated first, so a low battery overrides movement. A battery reading
+of $0$\,\% is deliberately outside the $1$--$15$ range and is treated as a
+dead or stale sensor value. Charging disables the saver.
+
+\begin{table}[h]
+\centering
+\caption{Cadence rules in evaluation order. The first true row wins.}
+\label{tab:states}
+\begin{tabular}{@{}p{0.54\linewidth}cc@{}}
+\toprule
+Condition & Interval & Source constant \\
+\midrule
+battery $\in[1,15]$\,\% and not charging & $60$\,s & \texttt{BATTERY\_SAVER\_INTERVAL\_MS} \\
+not stationary & $3$\,s & \texttt{LOCATION\_INTERVAL\_MS} \\
+stationary, first frame (\texttt{wasStationary=false}) & $3$\,s & debounce start \\
+stationary, elapsed $<60$\,s & $3$\,s & debounce \\
+stationary, elapsed $\ge 60$\,s & $30$\,s & \texttt{STATIONARY\_INTERVAL\_MS} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The state machine is verified in two ways. First,
+\texttt{scripts/cadence\_energy\_model.py} ports the rule and checks the $14$
+state vectors from \texttt{AdaptiveCadenceTest.kt}: $14/14$ pass. Second, the
+JVM suite \texttt{testPlayDebugUnitTest} runs $14$ tests in
+\texttt{AdaptiveCadenceTest}, $0$ failures \MEASURED{} on 2026-12-31. An older
+claim of ``$15$ JVM tests'' is wrong; the file contains $14$ \texttt{@Test}
+methods.
+
+\section{From measured baseline to energy model}
+\subsection{Measured anchor}
+The baseline measurement is $204$\,mAh over $4$\,h\,$29$\,min $=4.4833$\,h on
+a $5000$\,mAh battery. Then
+\begin{equation}
+  E_{\text{day}} = \frac{204}{5000}\times 100 = 4.08\,\%,\qquad
+  r = \frac{4.08}{4.4833} = 0.9100\,\%/h,\qquad
+  E_{24} = 24r = 21.84\,\%/day.
+  \label{eq:baseline}
+\end{equation}
+The component table in the battery analysis assigns $0.15$\,\%/h to non-location
+overhead (heartbeat $0.05$, watchdog $0.05$, P2P beacon $0.05$) and the rest to
+location. We therefore write
+\begin{equation}
+  E(I) = 0.15 + 0.76\left(\frac{3\,\mathrm{s}}{I}\right)\,\%/h,
+  \label{eq:model}
+\end{equation}
+where $I$ is the update interval in seconds. Both terms are in \%/h; the
+coefficient $0.76$\,\%/h is the location part at $I=3$\,s. Equation~\eqref{eq:model} assumes
+a constant marginal cost per fix, so location drain scales as $1/I$; it does
+not model a fixed GPS-lock floor. The split $(0.15,0.76)$ is \emph{not
+identifiable} from one measurement: an infinite family of pairs fits the
+single anchor at $I=3$\,s. We choose the split from the component table and
+vary the overhead term in Section~\ref{sec:sens}. A second anchor at $30$\,s
+or $60$\,s (bench or field) is needed to identify the split; that calibration
+is \PENDING.
+
+Wakeup counts follow from $3{,}600{,}000/I$: $1200$ fixes/h at $3$\,s,
+$120$ fixes/h at $30$\,s ($10\times$ fewer), and $60$ fixes/h at $60$\,s
+($20\times$ fewer). Table~\ref{tab:rates} lists the model rates.
+
+\begin{table}[h]
+\centering
+\caption{Steady-state rates from Eq.~\eqref{eq:model} \PROJECTED. The $3$\,s row
+is calibrated on the measurement in Eq.~\eqref{eq:baseline}.}
+\label{tab:rates}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+State & Interval & Fixes/h & Rate (\%/h) \\
+\midrule
+Moving & $3$\,s & $1200$ & $0.9100$ \\
+Stationary (after debounce) & $30$\,s & $120$ & $0.2260$ \\
+Battery saver & $60$\,s & $60$ & $0.1880$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Debounce cost}
+A moving-to-stationary transition spends $60$\,s at $3$\,s instead of $30$\,s.
+The extra fixes are $60/3 - 60/30 = 18$. With $0.76/1200 = 0.000633$\,\%/fix,
+one transition costs $18\times 0.000633 = 0.0114$\,\%. Twenty transitions per
+day add $0.228 \approx 0.23$\,\%/day \PROJECTED.
+
+\section{Daily projections and the energy budget}
+Table~\ref{tab:days} projects daily totals. The mixed day ($8$\,h moving,
+$16$\,h stationary, $20$ transitions) is $7.28+3.62+0.23 = 11.12$\,\%/day,
+leaving $3.88$\,\%/day of headroom below $15$\,\%/day.
+
+\begin{table}[h]
+\centering
+\caption{Projected daily drain \PROJECTED{} from Eq.~\eqref{eq:model}.}
+\label{tab:days}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Scenario & Moving & Stationary+debounce & Total (\%/day) \\
+\midrule
+Always moving ($3$\,s) & $21.84$ & $0.00$ & $\mathbf{21.84}$ \\
+Always stationary ($30$\,s) & $0.00$ & $5.42$ & $\mathbf{5.42}$ \\
+Mixed $8/16$, $0$ transitions & $7.28$ & $3.62$ & $\mathbf{10.90}$ \\
+Mixed $8/16$, $20$ transitions & $7.28$ & $3.85$ & $\mathbf{11.12}$ \\
+Mixed $8/16$, $50$ transitions & $7.28$ & $4.19$ & $\mathbf{11.47}$ \\
+Battery saver, always moving ($60$\,s) & $4.51$ & $0.00$ & $\mathbf{4.51}$ \\
+Battery saver, mixed $8/16$ & $1.50$ & $3.01$ & $\mathbf{4.51}$ \\
+Charging, mixed $8/16$ (saver disabled) & $7.28$ & $3.85$ & $\mathbf{11.12}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To find the break-even, let $x$ be moving hours per day. Then
+\begin{equation}
+  x(0.76) + (24-x)(0.076) + 24(0.15) = 15
+  \;\Longrightarrow\;
+  x = \frac{15-3.60-1.824}{0.76-0.076} = 14.00\ \text{h/day}.
+  \label{eq:budget}
+\end{equation}
+The device exceeds the $15$\,\%/day budget only if it moves more than
+$14.00$\,h/day under the chosen overhead assumption.
+
+\subsection{Sensitivity and measurement uncertainty}
+\label{sec:sens}
+Table~\ref{tab:sens} varies the non-location overhead. The mixed-day
+conclusion (below $15$\,\%/day) holds for the whole range. For the measurement
+itself, a battery read of $\pm 0.5$\,\% ($\pm 25$\,mAh) and a stopwatch of
+$\pm 1$\,min put $r$ in $[0.796, 1.025]$\,\%/h, i.e.\ $19.1$--$24.6$\,\%/day
+for always-moving. For the mixed day, combine the two worst cases with the
+location share stated: $r=1.025$\,\%/h at $3$\,s and overhead $0.25$\,\%/h
+(location share $0.775$\,\%/h) give moving $8(1.025)=8.20$, stationary
+$16(0.25+0.0775)=5.24$, debounce $20\times18\times0.775/1200=0.23$, total
+$13.67$\,\%/day, still below $15$ \PROJECTED.
+
+\begin{table}[h]
+\centering
+\caption{Sensitivity of the mixed $8/16$ day (with $20$ transitions) to the
+assumed overhead term \PROJECTED. The location coefficient is held at
+$0.76$\,\%/h, so the $3$\,s total is $O+0.76$\,\%/h.}
+\label{tab:sens}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Overhead (\%/h) & Mixed $8/16$ daily total (\%/day) \\
+\midrule
+$0.10$ & $9.92$ \\
+$0.15$ (chosen) & $11.12$ \\
+$0.25$ & $13.52$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{A measured interaction: the debounce may not engage}
+\label{sec:debounce}
+The projections above assume the $30$\,s state is reached. The switch requires
+$60$\,s of continuous stationary flags; at the $3$\,s poll that is $20$
+consecutive stationary estimates (Section~2; \texttt{maybeAdaptLocationInterval}
+resets the timer on any non-stationary flag). We tested whether the production
+filter actually produces such a run.
+
+\paragraph{Method.}
+We compiled the production \texttt{LocationFilter.kt} at pin \texttt{\magpin}
+directly with a Kotlin harness (\texttt{02-localization-estimation/scripts/sim/FilterSim.kt})
+and ran $20$ Monte Carlo trials per noise level, each $1$\,h of $3$\,s fixes
+($1200$ fixes) at a true fixed position with zero-mean Gaussian GPS noise of
+standard deviation $\sigma\in\{2.5,3.5,5,8\}$\,m. This is scenario~F in
+Table~\ref{tab:debounce}; the seed is $20261231$. A ``window'' is $20$
+consecutive \texttt{stationary} flags ($60$\,s). The harness counts
+non-overlapping $60$\,s blocks ($59$ per hour); the union bound below uses
+all $1181$ overlapping start positions.
+
+\begin{table}[h]
+\centering
+\caption{Stationary-flag behaviour of the production filter for a parked device
+at $3$\,s cadence ($20$ trials per row, $1$\,h each) \MEASURED{} in simulation.}
+\label{tab:debounce}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$\sigma$ (m) & Flag fraction & Max consecutive run & $60$\,s windows/h & Trials with a window \\
+\midrule
+$2.5$ & $0.466$ & $6.95$ (5--9) & $0.00$ & $0/20$ \\
+$3.5$ & $0.377$ & $5.50$ (4--7) & $0.00$ & $0/20$ \\
+$5.0$ & $0.301$ & $4.95$ (4--7) & $0.00$ & $0/20$ \\
+$8.0$ & $0.236$ & $3.75$ (3--6) & $0.00$ & $0/20$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Result.}
+Across all $80$ trials the longest stationary run is $9$ fixes ($27$\,s); no
+trial completes a $60$\,s window. With $0$ successes in $80$ independent
+trials, the one-sided $95$\,\% upper bound on the per-trial probability of a
+$60$\,s window is about $3/80=3.7$\,\% (rule of three). This bound applies to
+the tested harness: i.i.d.\ Gaussian noise at $3$\,s fixes. Real GPS errors
+are temporally correlated, and a field detector may also use geofence or
+Wi-Fi dwell gating; the simulation does not model those, so the field rate
+may be lower or higher. Under an independence approximation with flag
+probability $p$, the chance that one $20$-flag window is all stationary is
+$p^{20}$. A $1$\,h run has $1200$ fixes and $1200-19=1181$ overlapping
+start positions. By the union bound, the chance of at least one such window
+is at most $1181\,p^{20}$ per hour. At $\sigma=5$\,m and $p=0.301$,
+$p^{20}=3.7\times10^{-11}$, so the bound is $4.4\times10^{-8}$ per hour. At
+$\sigma=2.5$\,m ($p=0.466$) the bound is $2.8\times10^{-4}$ per hour, still
+negligible.
+
+\paragraph{Consequence.}
+If the field behaves like this model, the $30$\,s state never engages, the
+device stays at $3$\,s, and the mixed-day drain is $21.84$\,\%/day rather than
+$11.12$\,\%/day. The projected $11.12$\,\%/day figure is therefore conditional
+on a debounce that the simulated filter does not satisfy. The result does not
+prove the field fails: real stationary GPS errors are correlated and the
+filter's jitter lock may lengthen runs. It does make the debounce the first
+hypothesis to test.
+
+\paragraph{Testable repair (not yet implemented or validated).}
+Replace strict consecutive flags with a windowed criterion, e.g.\ switch to
+$30$\,s when at least $k$ of the last $n$ flags are stationary, or when the
+smoothed speed stays below $0.8$\,m/s over a $60$\,s window. Each candidate
+must be checked against the same scenario~F table and the 48-hour run. We
+record this as \PENDING.
+
+\section{Pre-registered 48-hour protocol and falsification rules}
+\paragraph{Design.}
+One 48\,h armed run on the SM-A037F, in two 24\,h blocks: block~1 is normal
+use; block~2 includes at least $4$\,h stationary idle with the screen off on a
+desk and no charging. Charge to $100$\,\% before start. The $60$\,s heartbeat
+is the primary sample ($2880$ rows). Record app-only mAh from Settings and
+system battery percentage at block ends. Sub-blocks are tagged
+\texttt{e1-3s}, \texttt{e2-30s}, \texttt{e3-60s}. Pin \texttt{d75afba}
+includes commit \texttt{e924ae7} (audio capture isolation). Any audio or media
+capture command and its wakelock are recorded in \texttt{note}; rows during an
+active capture are excluded from the cadence rate and reported separately, so
+they cannot confound $E(I)$.
+
+\paragraph{Required columns.}
+\texttt{ts\_iso, battery\_pct, is\_charging, screen\_on, cadence\_ms,
+stationary\_bool, accuracy\_m, ack\_latency\_ms, armed\_state, note}.
+
+\paragraph{Fixed analysis.}
+Mask charging rows and $10$\,min after charging stops. Split by
+\texttt{cadence\_ms}. Convert mAh to rate with the measured capacity:
+$r=\mathrm{mAh}/\mathrm{capacity}\times100/\mathrm{hours}$. Project the day
+with the actual hours from the log, not the $8/16$ assumption. Report the
+uncertainty interval from battery-read $\pm0.5$\,\% and time $\pm1$\,min. Fit
+check: compare measured $r_{30s}/r_{3s}$ with the location-only prediction
+$0.10$; a ratio above $0.25$ rejects the per-fix model.
+
+\paragraph{Falsification rules (fixed before collection).}
+\begin{enumerate}
+\item Reject the $1/I$ model if measured stationary drain at $30$\,s exceeds
+$0.40$\,\%/h (model $0.226$; allow $1.8\times$).
+\item Reject the ``mixed day under $15$\,\%/day'' claim if the charging-masked
+$24$\,h projection exceeds $15$\,\%/day.
+\item Reject the debounce if a stationary dwell causes a missed geofence exit,
+or if listener re-registrations exceed $30$/h.
+\item Reject ``moving keeps $3$\,s'' if time-to-fast after a stationary dwell
+exceeds one fix ($3$\,s), or if any $3$\,s-spaced gap appears during movement.
+\item Reject the battery-saver gate if battery $\in[1,15]$\,\% and not charging
+does not yield $60$\,s, or if it fires while charging.
+\item Reject the adaptive-cadence benefit if the measured fraction of time at
+$30$\,s is below $50$\,\% of stationary time (the scenario~F concern).
+\end{enumerate}
+
+\paragraph{Sample size.}
+Separating $0.226$\,\%/h from $0.40$\,\%/h is a difference of
+$0.174$\,\%/h $=8.7$\,mAh/h. With a $\pm0.5$\,\% ($\pm25$\,mAh) read, a
+$4$\,h block resolves $\pm0.125$\,\%/h, which is enough to separate the two.
+For the mixed run, $15$\,\%/day is $750$\,mAh/day; one $24$\,h reading resolves
+$\pm0.5$\,\%/day. Report the 48\,h mean and both 24\,h blocks.
+
+\section{Threats to validity}
+\begin{itemize}
+\item \textbf{One measured point.} Only the $3$\,s baseline is empirical; the
+$30$\,s and $60$\,s rates are projections. The $(0.15,0.76)$ split is not
+identifiable from one anchor. A fixed GPS-acquisition cost could make the gain
+smaller than $10\times$.
+\item \textbf{Assumed overhead split.} The $0.15/0.76$ division comes from a
+component table, not an isolated per-component measurement. The sensitivity
+range bounds this, but correlated errors remain possible. A multi-interval
+calibration is \PENDING.
+\item \textbf{Simulation noise model.} Scenario~F uses i.i.d.\ Gaussian noise.
+Real urban GPS errors are correlated and bursty; stationary runs may be longer
+or shorter. No field trace is used here (\PENDING).
+\item \textbf{No app-level field test yet.} The 48-hour run needs the physical
+device and remains \PENDING. No claim in Table~\ref{tab:rates} or
+Table~\ref{tab:days} is quoted as current field reality.
+\item \textbf{Re-registration gap.} Removing and re-requesting listeners when
+the interval changes can cause a short gap; this is not modelled here.
+\end{itemize}
+
+\section{Reproducibility}
+\begin{itemize}
+\item Pin: repository \texttt{OluwanifemiTinubu/magneetar} at
+\texttt{d75afba}; snapshot in \texttt{00-provenance/}.
+\item Model script: \texttt{01-power-and-cadence/scripts/cadence\_energy\_model.py};
+run with \texttt{python3} prints every number in
+Tables~\ref{tab:rates}--\ref{tab:sens} and checks $14/14$ state vectors.
+\item Filter simulation: \texttt{02-localization-estimation/scripts/sim/run\_filter\_sim.sh};
+raw output in \texttt{raw\_filter\_sim.jsonl}, summary in
+\texttt{analyse\_filter\_sim.py}.
+\item Tests: \texttt{./gradlew testPlayDebugUnitTest --offline} (Java 21);
+\texttt{AdaptiveCadenceTest} reports $14$ tests, $0$ failures on 2026-12-31.
+\item The claim ledger (\texttt{CLAIM\_LEDGER.md}) tags each number; the audit
+script reports zero active drift at this pin.
+\end{itemize}
+\paragraph{Data and code availability.}
+Source code: \url{https://github.com/OluwanifemiTinubu/magneetar} at pin
+\texttt{d75afba} (AGPL-3.0-only). Research dossier (scripts, raw data,
+papers): same repository, branch \texttt{research}, tag \texttt{research-r1};
+checklist in \texttt{REPRODUCING.md}.
+
+\section{Conclusion}
+The adaptive cadence rests on one measured anchor ($0.9100$\,\%/h at $3$\,s),
+an explicit state machine ($14/14$ tests), and a calibrated model that
+projects $11.12$\,\%/day for a mixed day under $15$\,\%/day. Our new
+simulation shows the projection's weak link: the $60$\,s consecutive-stationary
+debounce never completes under Gaussian jitter, so the $30$\,s state may not
+engage. The 48-hour protocol is fixed to measure this directly. Until it runs,
+we quote the cadence benefit as \PROJECTED{} and the debounce risk as
+\MEASURED{} in simulation.
+
+\appendix
+\section{Derivations}
+\paragraph{Fix rate.} $3{,}600{,}000/I$ fixes per hour. At $I=3000$\,ms,
+$1200$/h; at $30{,}000$\,ms, $120$/h; at $60{,}000$\,ms, $60$/h.
+
+\paragraph{Budget.} With $x$ moving hours, stationary hours are $24-x$:
+$x(0.76) + (24-x)(0.076) + 3.6 = 15$. Solving gives $x=14.00$.
+
+\paragraph{Independent run probability.} For i.i.d.\ Bernoulli flags with
+probability $p$, the chance that one window of $20$ consecutive fixes is all
+stationary is $p^{20}$. A $1$\,h sequence of $3$\,s fixes has $1200$ fixes
+and $1200-19=1181$ overlapping start positions for a $20$-fix window. The
+expected number of completed windows is $1181\,p^{20}$. Windows overlap, so
+this is not a probability; by the union bound it is an upper bound on the
+probability of at least one completed window in the hour. At $p=0.301$ it is
+$4.4\times10^{-8}$; at $p=0.466$ it is $2.8\times10^{-4}$.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

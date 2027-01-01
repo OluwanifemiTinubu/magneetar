@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+\usepackage{magstyle}
+
+\title{\textbf{Dual-Gate Outlier Rejection and Confirmed Re-Anchoring in a Constant-Velocity Kalman Filter for Mobile Device Tracking}}
+\author{\magauthor\\[2pt]
+\small \magaffil\\ \small \texttt{\magemail}}
+\date{\magseries\ --- Paper 2\ --- \magdate\ --- repo pin \texttt{\magpin}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Raw GPS and network fixes are noisy, and a single bad fix can move a
+tracked pin by hundreds of metres. Magneetar filters fixes with a
+constant-velocity Kalman filter in local East/North metres, with two
+outlier gates (statistical and physical), an initialisation guard, a covariance clamp on the
+coast path, and a confirmed re-anchoring rule. We specify the filter, derive
+its gate probabilities, and measure it by compiling the production
+\texttt{LocationFilter.kt} at pin \texttt{d75afba} into a Monte Carlo harness.
+In a $1.4$\,m/s walk with $5$\,\% multipath outliers of $100$--$500$\,m, the
+raw RMSE is $70.36\pm5.51$\,m and the filtered median RMSE is $6.93$\,m
+\MEASURED{} in simulation. The filter rejects all $500$\,m cell spikes in
+$20/20$ trials, re-anchors from a $55$\,km lying first fix after $6$\,s, and
+keeps the reported accuracy at or below $999$\,m during a $16$\,min GPS outage.
+The same experiment exposes a failure mode: in $3/20$ walk trials at least one
+multipath outlier was accepted, and in $1/20$ the filter entered a lockout with
+RMSE $653$\,m and $450$ rejected good fixes. A five-seed follow-up ($100$
+further trials) reproduces the lockout in $19/100$ trials ($95$\,\% Wilson
+interval $12.5$--$27.8$\,\%), so the $1/20$ figure was seed-dependent and
+understated the rate. The $18$ JVM filter tests pass \MEASURED. A field trace
+for innovation whiteness and NIS is still \PENDING.
+\end{abstract}
+
+\section{Introduction}
+A tracker has three jobs: follow real motion, reject jumps that physics
+forbids, and report honest uncertainty. Commercial trackers commonly smooth
+provider fixes with a filter because raw fixes jitter in urban canyons and
+teleport when a cell-tower estimate arrives indoors \citep{magneetar}. We
+study the filter as a safety-critical estimator: every threshold must have a
+reason, every behaviour must be testable, and every claim must name its
+evidence.
+
+Section~2 states the estimator. Section~3 gives its analytical properties.
+Section~4 reports measured Monte Carlo results. Section~5 records the
+failure mode and the tests that would falsify or confirm the design.
+Section~6 lists threats to validity.
+
+\section{Estimator specification}
+\subsection{State and coordinates}
+The state is $x=[e,n,v_E,v_N]^\top$ in local East/North metres and m/s. A
+rolling origin $( \phi_0,\lambda_0 )$ maps latitude/longitude by the
+equirectangular approximation:
+\begin{equation}
+  e=( \lambda-\lambda_0)\,111{,}320\cos\phi_0,\qquad
+  n=( \phi-\phi_0)\,111{,}320,
+  \label{eq:local}
+\end{equation}
+with $111{,}320$\,m per degree of latitude. The approximation error is below
+$0.1$\,\% over the few-kilometre scale of a tracker. The origin moves when
+the estimate travels more than $2$\,km, which keeps floats small.
+
+\subsection{Prediction and measurement update}
+With interval $dt$ (clamped at $120$\,s for stale fixes),
+\begin{equation}
+  F=\begin{bmatrix}1&0&dt&0\\0&1&0&dt\\0&0&1&0\\0&0&0&1\end{bmatrix},\qquad
+  H=\begin{bmatrix}1&0&0&0\\0&1&0&0\end{bmatrix}.
+  \label{eq:FH}
+\end{equation}
+The measurement noise is $R=\sigma^2 I$, with $\sigma=\max(\text{accuracy},1)$\,m.
+The raw accuracy field is therefore trusted only as far as it is reported,
+and a floor of $1$\,m prevents blind trust in one fix.
+
+The process noise uses the continuous white-acceleration model with an
+adaptive scale $q$:
+\begin{equation}
+  Q=q\begin{bmatrix}
+    dt^4/4 & 0 & dt^3/2 & 0\\
+    0 & dt^4/4 & 0 & dt^3/2\\
+    dt^3/2 & 0 & dt^2 & 0\\
+    0 & dt^3/2 & 0 & dt^2
+  \end{bmatrix},
+  \qquad
+  q=\begin{cases}3.0 & \text{moving}\\0.02 & \text{stationary}\end{cases}
+  \label{eq:Q}
+\end{equation}
+in m$^2$/s$^3$. ``Moving'' is decided from the raw fix displacement
+($>0.5$\,m/s) or the estimated speed ($>0.8$\,m/s). Small $q$ locks a parked
+position; large $q$ lets the filter follow turns.
+
+The update is the standard Kalman form \citep{kalman1960,welch2006}:
+\begin{equation}
+  y = z - H x',\quad S = H P' H^\top + R,\quad
+  K = P' H^\top S^{-1},\quad
+  x = x' + K y,\quad P = (I-KH)P'.
+  \label{eq:update}
+\end{equation}
+Before a fix is accepted, the filter evaluates
+\begin{equation}
+  d^2 = y^\top S^{-1} y \quad\text{(Mahalanobis distance)}
+  \qquad\text{and}\qquad
+  v_{\text{imp}} = \frac{\lVert y\rVert}{dt}.
+  \label{eq:gates}
+\end{equation}
+
+\subsection{Outlier gates}
+A fix is rejected if $d^2>25$ or if $v_{\text{imp}}>45$\,m/s
+($\approx162$\,km/h). The two gates use different criteria: a statistical
+threshold on the normalised innovation and a physical speed bound on the raw
+innovation. They are not probabilistically independent, because both are
+functions of the same innovation $y$. Under a correct Gaussian model with two degrees of freedom,
+$d^2\sim\chi^2_2$ and
+\begin{equation}
+  \Pr(d^2>25) = e^{-25/2} = 3.73\times10^{-6}.
+  \label{eq:chisq}
+\end{equation}
+So a valid fix should almost never be rejected by the statistical gate alone.
+The physical gate handles the case where a huge residual arrives with a
+large $S$ (for example a $500$\,m cell fix with a lying accuracy field).
+
+\subsection{Initialisation guard}
+The filter does not anchor on the first fix unconditionally. It accepts a
+first fix only if accuracy $\le60$\,m. While waiting, it keeps the best
+candidate and falls back after $30$\,s or $25$ candidates, so a GPS-denied
+device still reports something (with honest degraded accuracy). This responds
+to a field incident: a bad first fix anchored the filter $55$\,km from the
+truth, and every real fix was later rejected as an outlier.
+
+\subsection{Coast path and covariance clamp}
+When a fix is rejected, the filter coasts on its prediction, decays velocity
+by $0.3$ each step, and advances $lastTs$ so the next $dt$ is small. It clamps
+the position covariance to a reported accuracy of at most $999$\,m and the
+velocity variance to $100$\,m$^2$/s$^2$. Without the clamp, $Q\propto dt^4$
+blew the reported accuracy from $1117$\,m to $1.5\times10^8$\,m in $16$\,min,
+and the server rejected every ping with accuracy above $1000$\,m. The clamp
+keeps the report honest (last known position, $\pm\approx1$\,km) rather than
+absurd.
+
+\subsection{Confirmed re-anchoring}
+A rejected GPS-class fix ($1$--$30$\,m accuracy) that is more than $2$\,km
+from the anchor can re-anchor the filter. It does so in one of two cases:
+(a) the filter's own mean position sigma is above $200$\,m (the filter knows
+it is lost); or (b) the previous step also rejected a GPS-class far fix and
+the two fixes agree within $100$\,m (two agreeing fixes cannot be one
+glitch). A single far glitch never re-anchors a confident filter. This rule
+is the answer to the ``wrong but confident anchor'' failure.
+
+\subsection{Smaller guards}
+Non-finite fixes (NaN) are rejected and cannot poison the state. A velocity
+sign flip on the dominant axis with both magnitudes above $0.3$\,m/s decays
+velocity by $0.3$ (jitter lock). The reported accuracy is the mean of the
+square roots of the East and North position variances.
+
+\section{Analytical properties}
+\begin{proposition}[Statistical gate]
+If the innovation is zero-mean Gaussian with covariance $S$, the probability
+that a valid fix trips the $d^2>25$ gate is $e^{-12.5}=3.73\times10^{-6}$.
+\end{proposition}
+\begin{proof}
+For $y\in\mathbb{R}^2$ with covariance $S$, $d^2=y^\top S^{-1}y$ is
+$\chi^2_2$. The survival function of $\chi^2_2$ at $25$ is $e^{-25/2}$.
+\end{proof}
+
+\begin{proposition}[Speed gate]
+For a $3$\,s interval, the speed gate rejects any residual above
+$135$\,m between consecutive fixes. A moving vehicle at $45$\,m/s can still
+pass because its prediction carries velocity and the residual is the
+innovation, not the displacement.
+\end{proposition}
+
+The $25$ gate assumes Gaussian innovations. Real multipath is heavy-tailed,
+so the measured false-reject rate can exceed $3.73\times10^{-6}$. Section~4
+measures it.
+
+\section{Monte Carlo experiments on the production filter}
+\paragraph{Method.}
+We compiled \texttt{LocationFilter.kt} at pin \texttt{\magpin} with the
+Kotlin compiler and a harness (\texttt{02-localization-estimation/scripts/sim/}).
+Each scenario runs $20$ trials with seed $20261231$; the same seed reproduces
+every number. Scenarios are: (A) straight-line walk at $1.4$\,m/s with
+Gaussian noise $\sigma=5$\,m and $5$\,\% multipath outliers of $100$--$500$\,m
+at a reported accuracy of $5$\,m; (B) parked device with $\sigma=5$\,m;
+(C) a first fix $55$\,km from the truth at $\sigma=8.5$\,m; (D) a parked
+device with GPS denied for $16$\,min (far $300$\,m-accuracy network fixes and
+$5$\,\% NaN glitches); (E) a single $500$\,m cell spike at accuracy $300$\,m
+into a parked track; (F) parked debounce (Table~5 of Paper~1, the $60$\,s continuous-stationary question).
+
+\begin{table}[h]
+\centering
+\caption{Monte Carlo results (mean $\pm$ standard deviation over $20$ trials)
+\MEASURED{} in simulation.}
+\label{tab:mc}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & Raw fixes & Filtered output \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{A: walk, $1.4$\,m/s, $\sigma=5$\,m, $5$\,\% multipath}} \\
+RMSE (m) & $70.36\pm5.51$ & median $6.93$; mean $40.46\pm144.29$ \\
+p95 error (m) & $61.11\pm56.89$ & median $12.09$ \\
+Max error (m) & $495.91\pm5.96$ & $132.21\pm406.54$ \\
+\multicolumn{3}{@{}l}{\textit{B: parked, $\sigma=5$\,m}} \\
+RMSE (m) & $7.075\pm0.081$ & $6.490\pm0.073$ \\
+p95 error (m) & $12.218\pm0.187$ & $11.221\pm0.211$ \\
+Stationary-flag fraction & -- & $0.302\pm0.014$ \\
+Reported accuracy (m) & -- & $4.756\pm0.001$ \\
+\multicolumn{3}{@{}l}{\textit{C: lying first fix $55$\,km away, $\sigma=8.5$\,m}} \\
+Error before re-anchor (m) & $55{,}000$ & -- \\
+Re-anchor fix index & -- & $2$ ($6.0$\,s) \\
+RMSE after re-anchor (m) & -- & $10.42\pm0.28$ \\
+\multicolumn{3}{@{}l}{\textit{D: GPS denied $16$\,min, far network + NaN}} \\
+Max reported accuracy (m) & -- & $999.0$ (clamp, $20/20$) \\
+Final position error (m) & -- & $11.11\pm7.10$ \\
+NaN fixes rejected & -- & $100$\,\% ($15.3\pm3.2$ per trial) \\
+Non-finite outputs & -- & $0/20$ \\
+\multicolumn{3}{@{}l}{\textit{E: single $500$\,m cell spike}} \\
+Spike rejected & -- & $20/20$ \\
+Position shift (m) & -- & $3.27\pm4.14$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Walk (A).}
+The typical filter halves the error: median RMSE is $6.93$\,m versus
+$70.36$\,m raw, and the median p95 is $12.09$\,m. The mean is not robust:
+$3/20$ trials accepted at least one multipath outlier, and $1/20$ cascaded
+into lockout (RMSE $653$\,m, max $1847$\,m, $450$ good fixes rejected,
+$3$ outliers accepted). In $2/20$ trials more than $20$ good fixes were
+rejected. Out of $58.45\pm7.30$ injected outliers per trial, the mean
+accepted count is $0.25$ ($0$--$3$).
+
+\paragraph{Seed sensitivity.}
+The $1/20$ lockout is not a one-seed accident. We reran scenario~A with five
+independent seed blocks ($30000031$, $40000031$, $50000031$, $60000031$,
+$70000031$; $20$ trials each, $100$ trials total) by setting
+\texttt{FILTER\_SIM\_SEED} in the harness; raw output is in
+\texttt{02-localization-estimation/scripts/raw\_filter\_sim\_seeds.jsonl}.
+We count a lockout as at least $100$ good fixes rejected in an hour. Lockout
+occurs in $19/100$ trials ($19$\,\%, $95$\,\% Wilson interval
+$12.5$--$27.8$\,\%) and at least one outlier is accepted in $27/100$. The
+median filtered RMSE over all $100$ trials is $6.96$\,m ($6.87$\,m outside
+lockout trials); the mean is $124.0$\,m, pulled by the tail. Lockout trials
+show RMSE between $87$\,m and $960$\,m with up to $1019$ rejected good fixes.
+The failure is systematic under this noise model, not rare.
+
+\paragraph{Parked (B).}
+The filter reduces RMSE from $7.075$ to $6.490$\,m ($-8.3$\,\%) and p95 from
+$12.218$ to $11.221$\,m. The gain is small because a parked device is
+already near the noise floor. The reported accuracy averages $4.76$\,m, close
+to the true $\sigma$ of $5$\,m, so the uncertainty report is honest.
+
+\paragraph{Lying anchor (C).}
+After a $55$\,km lying first fix, the filter re-anchors on the second good
+fix (index $2$, $t=6$\,s) in all $20$ trials. The post-anchor RMSE is
+$10.42$\,m against $\sigma=8.5$\,m. The confirmed re-anchor rule works as
+designed.
+
+\paragraph{GPS denied (D).}
+In $20/20$ trials the reported accuracy stays at the $999$\,m clamp and the
+position holds near the last good spot (final error $11.11\pm7.10$\,m). All
+$15.3\pm3.2$ NaN fixes per trial are rejected and no non-finite output
+appears. This fixes the reported divergence that rejected every server ping.
+
+\paragraph{Cell spike (E).}
+The $500$\,m spike is rejected in $20/20$ trials; the output shifts by only
+$3.27\pm4.14$\,m.
+
+\section{The lockout failure mode}
+The walk result is not uniformly good. In $1/20$ trials, an injected outlier
+passed both gates. After the jump, the filter's covariance was small, so
+subsequent truthful fixes were far outside the $25$ chi-square gate and were
+rejected. The current re-anchor trigger requires a rejected GPS-class fix at
+least $2$\,km from the anchor (\texttt{reanchorMinDistanceM=2000}) and either
+a filter position sigma above $200$\,m (\texttt{reanchorMinFilterAccuracyM})
+or two agreeing far fixes within $100$\,m
+(\texttt{LocationFilter.kt}:75--83, 348--374). The offset in the lockout was
+a few hundred metres, below $2$\,km, so no trigger fired: the filter coasted
+on the wrong point for the rest of the hour ($450$ rejected good fixes, RMSE
+$653$\,m). The seed sweep in the previous section shows the same outcome in
+$19/100$ trials. This is a real risk, not a numerical artefact.
+
+\paragraph{What would prevent permanent blindness.}
+The present code has no gate reset for a sub-$2$\,km lockout. The repair under
+test is a gate-reset rule: when three consecutive GPS-class fixes are rejected
+and agree with each other within $100$\,m, inflate the position covariance or
+re-anchor to their mean. A single glitch cannot trigger it, so it does not
+re-open the single-outlier path. We state this as a hypothesis; it is
+\PENDING{} implementation and a $100$-trial re-run.
+
+\begin{hypothesis}[Consecutive-rejection re-anchor]
+If $k$ consecutive GPS-class fixes ($k\ge3$) are rejected while agreeing
+with each other within $100$\,m and lying more than $100$\,m from the anchor,
+then the anchor is likely wrong even when the filter's own accuracy is small.
+Re-anchoring under this condition should remove the lockout without
+re-opening the single-glitch path.
+\end{hypothesis}
+
+Testing this hypothesis is \PENDING. It requires a larger walk study and a
+field trace. Until then, we report the failure honestly: the filter is
+$10\times$ better in the typical case, but lockout occurs in $19/100$
+simulated walks ($19$\,\%) in the seed sweep at this outlier rate.
+
+\paragraph{JVM tests.}
+\texttt{LocationFilterTest} contains $18$ \texttt{@Test} methods (a subset of
+the $222$ Android JVM tests reported in Paper~4); the
+\texttt{testPlayDebugUnitTest} run on 2026-12-31 reports $18$ tests, $0$
+failures \MEASURED. The tests cover the straight track, slow walker,
+stationary lock, teleport, network accuracy, init guard, fallback timeout,
+re-anchoring cases, NaN guard, coast clamp, velocity decay, and long gaps.
+
+\paragraph{What is not yet measured.}
+Innovation whiteness, NIS distribution, and p95 error by regime (outdoor,
+indoor, RTT no-op) need real device traces \PENDING. The viewer-vs-device
+uncertainty separation is a display question and is not tested here. The
+simulation uses i.i.d.\ Gaussian noise plus a uniform jump model; real
+multipath is correlated.
+
+\section{Threats to validity}
+\begin{itemize}
+\item \textbf{Simulated noise.} Multipath is modelled as i.i.d.\ jumps, not
+as real urban-canyon dynamics. The accepted-outlier rate may differ in the
+field.
+\item \textbf{One primary seed set.} The main table uses seed $20261231$ with
+$20$ trials per scenario. The five-seed walk sweep ($100$ trials) shows the
+lockout rate is higher than $1/20$; other scenarios were not swept.
+\item \textbf{No field validation.} All results are \MEASURED{} in
+simulation on the production code. The $48$\,h device protocol in Paper~1
+does not yet include a filter trace.
+\item \textbf{Thresholds assumed fixed.} A different device or provider could
+produce different accuracy distributions.
+\end{itemize}
+
+\section{Reproducibility}
+\begin{verbatim}
+# compile the production filter + harness (writes raw_filter_sim.jsonl)
+bash 02-localization-estimation/scripts/sim/run_filter_sim.sh
+# summarise
+python3 02-localization-estimation/scripts/analyse_filter_sim.py
+# seed sweep (5 seeds x 20 trials)
+FILTER_SIM_SEED=30000031 FILTER_SIM_OUT=/tmp/seed_30000031.jsonl \
+  bash 02-localization-estimation/scripts/sim/run_filter_sim.sh
+# JVM tests (Java 21)
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
+  ./gradlew testPlayDebugUnitTest --offline
+\end{verbatim}
+The raw JSONL, the harness, and the test XML are the evidence. Every number
+in Table~\ref{tab:mc} is reproducible from the default run; the seed sweep is
+reproducible from \texttt{raw\_filter\_sim\_seeds.jsonl}.
+
+\paragraph{Data and code availability.}
+Source code: \url{https://github.com/OluwanifemiTinubu/magneetar} at pin
+\texttt{d75afba} (AGPL-3.0-only). Research dossier (scripts, raw data,
+papers): same repository, branch \texttt{research}, tag \texttt{research-r1};
+checklist in \texttt{REPRODUCING.md}.
+
+\section{Conclusion}
+The filter meets its design goals on the simulated scenarios: it reduces
+typical walk error from $70$\,m to $7$\,m, rejects $500$\,m spikes in
+$20/20$ trials, recovers from a $55$\,km wrong anchor in $6$\,s, and keeps
+coasting honest at $\le999$\,m. The walk experiment also finds a concrete
+lockout mode after an accepted outlier. We state the re-anchor repair as a
+hypothesis and keep the failure in the record. Field traces for NIS and
+whiteness are the next measurement.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

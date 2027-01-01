@@ -1,0 +1,62 @@
+% magstyle.sty — shared style for the Magneetar research paper series.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{magstyle}[2026/12/31 Magneetar research paper style]
+
+\RequirePackage[a4paper,margin=2.4cm]{geometry}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{amsmath,amssymb,amsthm}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{multirow}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage[authoryear,round]{natbib}
+\RequirePackage{microtype}
+\RequirePackage{enumitem}
+\RequirePackage{caption}
+\RequirePackage[htt]{hyphenat}
+\RequirePackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!45!black,
+  citecolor=blue!45!black,
+  urlcolor=blue!45!black,
+  pdfauthor={Tinubu Oluwanifemi Oreoluwa},
+  pdftitle={Magneetar Research}
+}
+
+% Evidence tags used across the series (see CLAIM_LEDGER.md).
+\colorlet{measc}{blue!55!black}
+\colorlet{projc}{orange!80!black}
+\colorlet{pendc}{red!65!black}
+\colorlet{resoc}{green!45!black}
+\newcommand{\ev}[1]{\textcolor{measc}{\textsc{[#1]}}}
+\newcommand{\MEASURED}{\ev{MEASURED}}
+\newcommand{\PROJECTED}{\ev{PROJECTED}}
+\newcommand{\PENDING}{\ev{PENDING}}
+\newcommand{\SUPERSEDED}{\ev{SUPERSEDED}}
+\newcommand{\RESOLVED}{\ev{RESOLVED}}
+
+% Paper series header.
+\newcommand{\magseries}{Magneetar Research Paper Series}
+\newcommand{\magpin}{d75afba}
+\newcommand{\magdate}{31 December 2026}
+\newcommand{\magauthor}{Tinubu Oluwanifemi Oreoluwa}
+\newcommand{\magaffil}{Department of Electronic and Electrical Engineering, Obafemi Awolowo University, Ile-Ife, Nigeria}
+\newcommand{\magemail}{o.tinubu.eeg2025096@student.oauife.edu.ng}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{hypothesis}{Hypothesis}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=2pt,topsep=3pt}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{2pt}
+% Avoid overfull lines around long \texttt{file/path} tokens.
+\setlength{\emergencystretch}{4em}

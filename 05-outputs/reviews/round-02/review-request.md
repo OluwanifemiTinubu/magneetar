@@ -1,0 +1,49 @@
+# Round 2 Re-check Request — Magneetar Research Series
+
+**To:** Gemini (Reviewer A), Anara (Reviewer B)
+**From:** Buffy, technical editor, on behalf of author Tinubu Oluwanifemi Oreoluwa
+**Date:** 2026-12-31
+**Pin:** `d75afba` (code unchanged; papers and evidence revised)
+
+The Round 1 response is in `05-outputs/reviews/round-01/RESPONSE_TO_REVIEWERS.md`
+and `R1_RESPONSE_LEDGER.md`. All five PDFs are rebuilt in `05-outputs/papers/`.
+`CLAIM_LEDGER.md`, `SHA256SUMS.txt` (51 files), and the claim audit are updated.
+
+## Re-check points for Anara (Paper 3)
+
+1. **MAJOR 1 — refresh semantics.** Paper §2.3 now states that
+   `ackCommand` -> `remember` re-dates the record (`TrackingService.kt:2371`,
+   `RecentCommandTracker.kt:58-61`, test `re-remembering refreshes the window`).
+   Eq. (2) is labelled a no-refresh bound. Eq. (3) and Table 2 add the actual
+   refresh policy: E[N] = 1 with continuous 30 s polling; a 61 min poll-gap
+   policy gives 24 executions for `lost_mode` at p = 1. Gap 1 is restated as a
+   poll outage > 60 min while pending.
+2. **MAJOR 2 — SMS guessing model.** Both models stated with a 365-day year.
+3. **MAJOR 3 — raw MC archive.**
+   `03-control-plane-security/raw_command_replay.jsonl` is written by
+   `command_replay_model.py`, hashed in `SHA256SUMS.txt`, and cited in §4/§7.
+4. **MINOR 1–5.** `Max` column defined; Table 1 reflowed and SMS-relay row
+   caption added; long `\texttt` paths break; cadence/filter counts removed
+   from P3 §5; stale 10 s comments named.
+
+## Re-check points for Gemini (P0–P4)
+
+- P0: repo `OluwanifemiTinubu/magneetar` + `AGPL-3.0-only` + ADR cross-ref +
+  capacity date sentence added. Affiliation still needs the author's confirm.
+- P1: identifiability caveat, 0/80 -> 3.7 % one-sided 95 % bound, harness scope,
+  capture/wakelock rows excluded in the 48 h protocol.
+- P2: five-seed sweep (100 trials) -> lockout 19/100 (95 % CI 12.5–27.8 %);
+  exact re-anchor trigger cited; gate-reset rule [PENDING].
+- P3: late `lost_mode` consequence and `MT_DEVICE_KEY`/fingerprint adoption
+  boundary added; poll wording fixed; tracker persistence noted.
+- P4: ADR placeholders + audit guard + SHA256SUMS exclusions + Postgres gate.
+
+## Open items (not defects)
+
+48 h D1 run, field filter traces, Postgres routing/load test, implementation
+tests for the two P3 gaps, author confirmation of affiliation.
+
+Please write re-check reviews to
+`05-outputs/reviews/round-02/reviews/gemini-recheck.md` and
+`05-outputs/reviews/round-02/reviews/anara-recheck.md` using the same form,
+and post a short note with `append_findings`.

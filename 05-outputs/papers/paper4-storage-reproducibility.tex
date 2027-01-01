@@ -1,0 +1,260 @@
+\documentclass[11pt]{article}
+\usepackage{magstyle}
+
+\title{\textbf{Measured Capacity, Schema Parity, and Reproducible Evidence for a Single-Host Telemetry Backend}}
+\author{\magauthor\\[2pt]
+\small \magaffil\\ \small \texttt{\magemail}}
+\date{\magseries\ --- Paper 4\ --- \magdate\ --- repo pin \texttt{\magpin}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Claims about test counts and capacity are easy to repeat and hard to verify.
+This paper audits the Magneetar backend at pin \texttt{d75afba} and replaces
+copied numbers with measured ones. On 2026-12-31 the repository contains
+$843$ collected backend tests (collection only; full run not done),
+$245/245$ passing dashboard tests in $29$ suites, and $222/222$ passing
+Android JVM tests in $24$ files: $1{,}310$ tests in total \MEASURED. A focused
+run of the command, ack, SMS, priority, and expiry subset gives $49$ passed
+\MEASURED, and the PostgreSQL schema-parity test passes $4/4$ \MEASURED. The
+archived load test measures a single-host ceiling of $500$ devices comfortable
+(p95 $546$\,ms, $99.6$\,\% success), $1{,}000$ devices stressed (p95
+$4.1$\,s, $96.6$\,\% success), and $2{,}000$ devices broken ($39.6$\,\%
+success) on Docker Compose with $4$ workers, SQLite WAL, and $250$\,ms write
+batching \MEASURED. The extrapolated ``$2{,}000$--$3{,}000$ devices'' figure
+is \PROJECTED{} and requires the PostgreSQL adapter, which is not yet wired
+into routes; parity tests guard its schema but do not prove its performance.
+We list nine stale or superseded claims found by the audit, give the exact
+commands to reproduce every count, and state the conditions under which the
+capacity numbers apply.
+\end{abstract}
+
+\section{Introduction}
+A research claim must point to an artefact \citep{peng2011,sandve2013,donoho2009}.
+For an engineering system, the most-quoted numbers are test counts and
+capacity. Both drift: a README badge is updated by hand, a coverage file is a
+snapshot, and an archived report outlives the code it measured. This paper
+treats those numbers as measurements with dates, pins, and commands.
+
+The contributions are:
+\begin{enumerate}
+\item a measured test inventory at pin \texttt{d75afba} on 2026-12-31;
+\item a drift table that resolves nine conflicting claims;
+\item a measured capacity curve with its exact environment and a clear
+separation between measured and projected tiers;
+\item a schema-parity check that guards the PostgreSQL scale-out path.
+\end{enumerate}
+
+\section{Measured test inventory}
+\label{sec:counts}
+Table~\ref{tab:counts} lists every count with its command and result. The
+backend figure is a collection count, not a pass count: the full suite was not
+run in this session, and we do not present $843$ as passed. The dashboard and
+Android figures are full passing runs.
+
+\begin{table}[h]
+\centering
+\caption{Measured test inventory at pin \texttt{d75afba}, 2026-12-31
+\MEASURED.}
+\label{tab:counts}
+\begin{tabular}{@{}p{0.26\linewidth}p{0.38\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Suite & Command & Result \\
+\midrule
+Backend & \texttt{pytest tests/ --collect-only -q} & $843$ collected (full run not done) \\
+Dashboard & \texttt{npx jest --ci --json} & $245/245$ passed, $29$ suites, $0$ failed \\
+Android JVM & \texttt{./gradlew testPlayDebugUnitTest --offline} & $222/222$, $24$ files, $0$ failed \\
+Command subset & \texttt{pytest tests/test\_api.py -k "command or ack or sms\_relay or priority or expire"} & $49$ passed, $83$ deselected \\
+Postgres parity & \texttt{pytest tests/test\_postgres\_adapter\_parity.py -q} & $4/4$ passed \\
+\texttt{AdaptiveCadenceTest} & gradle XML & $14$, $0$ failed \\
+\texttt{LocationFilterTest} & gradle XML & $18$, $0$ failed \\
+\texttt{RecentCommand\-Tracker\-Test} & gradle XML & $8$, $0$ failed \\
+\texttt{SmsCommandTest} & gradle XML & $13$, $0$ failed \\
+\midrule
+Total measured & collection + passes & $1{,}310$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The total is $843+245+222=1{,}310$. The focused runs are subsets of those
+figures and are not added again.
+
+\subsection{Drift resolution}
+Table~\ref{tab:drift} lists the conflicting claims found in README badges,
+coverage files, and the archived report. Each row is marked
+\SUPERSEDED{} or \RESOLVED{} rather than deleted, so history stays visible.
+
+\begin{table}[h]
+\centering
+\caption{Resolved drift at pin \texttt{d75afba}.}
+\label{tab:drift}
+\begin{tabular}{@{}p{0.35\linewidth}p{0.27\linewidth}p{0.28\linewidth}@{}}
+\toprule
+Stale claim & Source & Correct value / status \\
+\midrule
+$817$ backend + $241$ dashboard & README badge & $843$ collected, $245$ passed \SUPERSEDED \\
+``$653$ tests'' & README text & $843$ backend collected \SUPERSEDED \\
+$573$ BE / $208$ FE / $150$ Android & \texttt{coverage.json} (2026-12-30) & $843/245/222$ \SUPERSEDED \\
+$573+$ tests (v1.4.0 report) & archived report & historical snapshot \SUPERSEDED \\
+$15$ cadence tests & old note & $14$ \texttt{@Test} methods \RESOLVED \\
+$21.6$\,\%/day drain & rounded $0.9$\,\%/h & $21.84$\,\%/day \RESOLVED \\
+Repo \texttt{Oluwanifemi-engineer} & old note & \texttt{OluwanifemiTinubu} \RESOLVED \\
+License BSL 1.1 & old note & AGPL-3.0-only \RESOLVED \\
+``2k--3k devices'' measured & archive report & measured $500/1000/2000$; $2k$--$3k$ \PROJECTED \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The audit script \texttt{scripts/audit\_claims.sh} filters rows tagged
+\SUPERSEDED{} or \RESOLVED{} and reports zero active drift at this pin.
+
+\section{Single-host capacity}
+\label{sec:capacity}
+The capacity measurement is an archived load test from 2026-08-22. Its
+environment is Docker Compose, $4$ uvicorn workers, SQLite with WAL mode and
+$250$\,ms write batching, and Redis pub/sub. It is a measured point on a
+different date than the test counts; we keep the date attached.
+Table~\ref{tab:capacity} reproduces the summary. Throughput is not monotonic
+in device count, which is common in closed-loop load tests; the verdicts rest
+on latency and success rate, not on throughput alone \citep{gregg2020}.
+
+\begin{table}[h]
+\centering
+\caption{Archived single-host load test, 2026-08-22, Docker Compose with
+SQLite WAL + $250$\,ms batching \MEASURED.}
+\label{tab:capacity}
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+Devices & Throughput (req/s) & Success & p50 & p95 & Verdict \\
+\midrule
+$50$ & $16.3$ & $100$\,\% & $13$\,ms & $369$\,ms & comfortable \\
+$200$ & $62.4$ & $100$\,\% & $17$\,ms & $609$\,ms & comfortable \\
+$500$ & $73.7$ & $99.6$\,\% & $14$\,ms & $546$\,ms & comfortable \\
+$1000$ & $209.6$ & $96.6$\,\% & $403$\,ms & $4{,}121$\,ms & stressed \\
+$2000$ & $127.6$ & $39.6$\,\% & $10{,}120$\,ms & $10{,}791$\,ms & broken \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The measured tiers are:
+\begin{itemize}
+\item \textbf{Comfortable:} up to $500$ devices; p95 $546$\,ms and
+$99.6$\,\% success at $500$.
+\item \textbf{Stressed:} $1{,}000$ devices; p95 $4.1$\,s, $96.6$\,\% success,
+p50 $403$\,ms. The p95 approaches the $5$\,s SQLite busy timeout.
+\item \textbf{Broken:} $2{,}000$ devices; $39.6$\,\% success and p50 above
+$10$\,s.
+\end{itemize}
+The report attributes the knee to SQLite write contention and notes that
+registration is the slowest path. The extrapolated ceiling of
+$2{,}000$--$3{,}000$ devices appears in the archived project report without a
+load test at those sizes; it is \PROJECTED{} and depends on the PostgreSQL
+adapter.
+
+By Little's law, $L=\lambda W$ \citep{little1961}, the number of in-flight
+requests at $500$ devices is roughly $73.7\times0.546\approx40$ at p95, and at
+$1{,}000$ devices roughly $209.6\times4.121\approx864$. This is a rough
+consistency check on the latency curve, not a new measurement; it shows why
+the system looks comfortable at $500$ and saturated at $1{,}000$
+\PROJECTED.
+
+\section{Schema parity for scale-out}
+The optional PostgreSQL adapter (\texttt{server/database\_postgres.py}) is not
+wired into routes; \texttt{main.py} logs a warning when
+\texttt{MT\_DATABASE\_URL} is set. The parity test parses the
+\texttt{CREATE TABLE} and \texttt{ALTER TABLE} DDL from both sides and asserts
+that the PostgreSQL adapter covers every SQLite table and every SQLite column.
+It runs without a live PostgreSQL instance, so CI can catch schema drift. The
+existing test passes $4/4$ \MEASURED. This guards a class of failures that
+shipped once (missing \texttt{users}, \texttt{fcm\_tokens}, \texttt{error\_log},
+token tables, and \texttt{cell\_location\_cache}), but it does not show that
+the adapter is fast or that routes use it. Wiring and an integration test are
+\PENDING.
+
+\paragraph{Documentation debt.}
+The ADR chain still has three $0$-byte placeholders (\texttt{0002},
+\texttt{0003}, \texttt{0004}); ADR \texttt{0009} was added in commit
+\texttt{10b4a1a}. A crosswalk in the research dossier lists the planned
+canonical chain. This is a reproducibility gap, not a functional bug. The
+three placeholders are part of the reproducibility checklist, not an
+endorsement of an empty decision record.
+
+\section{Reproducibility protocol}
+Every number in Table~\ref{tab:counts} comes from one of these commands at
+\texttt{d75afba}:
+\begin{verbatim}
+cd server && source venv/bin/activate
+python -m pytest tests/ --collect-only -q
+python -m pytest tests/test_postgres_adapter_parity.py -q
+
+cd dashboard && npx jest --ci --json
+
+cd android-app &&
+JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
+  ./gradlew testPlayDebugUnitTest --offline
+\end{verbatim}
+Supporting artefacts: \texttt{00-provenance/REPO\_PIN.md},
+\texttt{REPO\_SNAP\_20261231T151928Z.txt},
+\texttt{CLAIM\_AUDIT\_20261231T152009Z.txt}, and
+\texttt{04-storage-and-reproducibility/test-count-evidence.md}. The snapshot
+is pinned to commit \texttt{d75afba} and every research-dossier artefact is
+listed in \texttt{SHA256SUMS.txt}, regenerated by
+\texttt{scripts/checksum\_artifacts.sh}. Scope: the manifest covers files in
+this dossier only. Repo-side evidence cited in this paper (the archived
+capacity report \texttt{docs/archive/capacity-report.md}, Gradle test XML, and
+Jest/Pytest output) lives in the \texttt{magneetar} repository at pin
+\texttt{d75afba} and is not hashed in this manifest. The manifest excludes
+transient LaTeX build intermediates (\texttt{.aux},
+\texttt{.log}, \texttt{.bbl}, \texttt{.blg}, \texttt{.out}, \texttt{.toc},
+\texttt{.fls}, \texttt{.fdb\_latexmk}), the simulation build directory
+\texttt{sim/out}, and Python bytecode. The audit script
+\texttt{scripts/audit\_claims.sh} skips its own outputs
+(\texttt{CLAIM\_AUDIT\_*.txt}) and repository snapshots
+(\texttt{REPO\_SNAP\_*.txt}), so a run cannot scan its own log or old
+snapshots. The reproducibility checklist also flags the three $0$-byte ADR
+placeholders (\texttt{0002}, \texttt{0003}, \texttt{0004}) listed above.
+
+\paragraph{Data and code availability.}
+Source code: \url{https://github.com/OluwanifemiTinubu/magneetar} at pin
+\texttt{d75afba} (AGPL-3.0-only). Research dossier (scripts, raw data,
+papers): same repository, branch \texttt{research}, tag \texttt{research-r1};
+checklist in \texttt{REPRODUCING.md}.
+
+\paragraph{Logical clocks and ordering.}
+The command-order argument in Paper~3 relies on per-device ordering of
+commands and acks; in the absence of a global clock we use the server timestamps
+and command ids as the ordering \citep{lamport1978}. This is sufficient for the
+replay analysis because each command id is independent.
+
+\section{Threats to validity}
+\begin{itemize}
+\item \textbf{Different dates.} The capacity test is from 2026-08-22; the test
+counts are from 2026-12-31. Code changed in between. We do not present the
+capacity result as a measurement of the current pin.
+\item \textbf{Collection versus pass.} The backend total is $843$ collected,
+not $843$ passed. The full run is the next verification step.
+\item \textbf{One host, one harness.} The capacity test uses one Docker host
+and one load generator. Network and disk differences change the absolute
+numbers; the shape of the curve is the transferable result.
+\item \textbf{Postgres unmeasured.} Parity is a schema test. There is no
+PostgreSQL load test and the adapter is not routed. The minimum gate before
+routing it is the $4/4$ parity test plus a repeat of the capacity load test on
+PostgreSQL at $500$, $1{,}000$, and $2{,}000$ devices; that load test is
+\PENDING.
+\item \textbf{Drift is manual.} The audit script catches tagged claims in the
+ledger, not every prose mention in every document.
+\end{itemize}
+
+\section{Conclusion}
+At pin \texttt{d75afba} the repository has $1{,}310$ measured tests
+($843$ collected backend, $245$ passing dashboard, $222$ passing Android) and
+resolves nine stale claims. The measured single-host ceiling is $500$ devices
+comfortable, $1{,}000$ stressed, and $2{,}000$ broken. Scope-out beyond
+$1{,}000$ is \PROJECTED{} until the PostgreSQL adapter is wired and load-tested.
+The reproducible commands, snapshot, and checksums make every number in this
+paper checkable by a reviewer.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

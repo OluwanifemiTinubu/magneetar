@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage{magstyle}
+
+\title{\textbf{Magneetar: An Evidence-Anchored Research Programme for a Privacy-Compliant Anti-Theft System}}
+\author{\magauthor\\[2pt]
+\small \magaffil\\ \small \texttt{\magemail}}
+\date{\magseries\ --- Overview\ --- \magdate\ --- repo pin \texttt{\magpin}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Magneetar is an Android anti-theft and tracking system with a server,
+dashboard, and research dossier. This paper series states each engineering
+claim with its evidence: a measured number, a reproducible calculation, or a
+pre-registered experiment. We define the evidence vocabulary, list the four
+feature papers, and summarise what is measured, projected, and pending at pin
+\texttt{d75afba}. The strongest measured result is the pre-fix energy baseline
+($0.9100$\,\%/h at $3$\,s, $21.84$\,\%/day); the weakest link is that the
+adaptive cadence's $60$\,s stationary debounce never completed in our Monte
+Carlo runs of the production filter. We report both.
+\end{abstract}
+
+\section{Purpose}
+The project must move from ``we hope it works'' to ``we can show why it
+works''. That requires more than tests. A claim needs a number, a source at a
+specific commit, and a way to falsify it. This series provides that for four
+features:
+\begin{enumerate}
+\item \textbf{Adaptive cadence and energy} (Paper~1): state machine,
+measured baseline, calibrated model, and a 48-hour protocol.
+\item \textbf{Localization filter} (Paper~2): constant-velocity Kalman filter,
+dual gates, re-anchoring, and Monte Carlo results on the production code.
+\item \textbf{Command control plane} (Paper~3): at-most-once replay bounds,
+retention/TTL invariant, and two coverage gaps.
+\item \textbf{Storage and reproducibility} (Paper~4): measured test counts,
+drift resolution, single-host capacity, and schema parity.
+\end{enumerate}
+
+\section{Evidence vocabulary}
+Every table row and claim carries one of five tags.
+\begin{itemize}
+\item \MEASURED{} --- observed in a test, a load run, or a simulation whose
+script and raw output are archived.
+\item \PROJECTED{} --- produced by a stated model or extrapolation, not a
+current field measurement.
+\item \PENDING{} --- a planned measurement. It is never quoted as fact.
+\item \SUPERSEDED{} --- a true historical number replaced by a newer one.
+\item \RESOLVED{} --- a disputed identifier or fact settled by a source.
+\end{itemize}
+The single source of truth is \texttt{CLAIM\_LEDGER.md}; the audit script
+checks that no active claim is untagged or contradicts another.
+
+\section{Results at a glance}
+\begin{table}[h]
+\centering
+\caption{Headline claims at pin \texttt{d75afba} and their evidence class.}
+\label{tab:headline}
+\begin{tabular}{@{}p{0.52\linewidth}p{0.38\linewidth}@{}}
+\toprule
+Claim & Evidence \\
+\midrule
+Baseline drain $0.9100$\,\%/h $=21.84$\,\%/day at $3$\,s & \MEASURED{} (pre-fix; \SUPERSEDED) \\
+Mixed day projection $11.12$\,\%/day, budget $14.0$\,h moving & \PROJECTED{} \\
+$14/14$ cadence state vectors, $14$ JVM tests pass & \MEASURED{} \\
+Stationary debounce not reached in $80/80$ simulated parked trials & \MEASURED{} (sim) \\
+Filter median walk RMSE $6.93$\,m vs raw $70.36$\,m & \MEASURED{} (sim) \\
+Filter lockout in $1/20$ primary walks; $19/100$ in the seed sweep & \MEASURED{} (sim) \\
+Poll-path executions at total ack loss: $60\to1$ ($30$\,min) & \MEASURED{} (model) \\
+FCM/SMS/P2P paths bypass the tracker; \texttt{lost\_mode} TTL $>$ retention & \MEASURED{} (code) \\
+Test totals: $843$ collected backend, $245/245$ dashboard, $222/222$ Android & \MEASURED{} \\
+Capacity: $500$ comfortable, $1{,}000$ stressed, $2{,}000$ broken & \MEASURED{} (archived 2026-08-22) \\
+$2{,}000$--$3{,}000$ devices with PostgreSQL & \PROJECTED{} \\
+48-hour D1 endurance run & \PENDING{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:headline} mixes two dates: the capacity row is the archived
+load test of 2026-08-22, while the test totals are from 2026-12-31 (Paper~4).
+The capacity result is therefore \MEASURED{} on older code, not on the current
+pin.
+
+\section{What we found that we did not expect}
+Two experiments changed the picture.
+\begin{enumerate}
+\item \textbf{The debounce may never fire.}
+The cadence model assumes the $30$\,s state is reached. Compiling the
+production filter shows that under $2.5$--$8$\,m Gaussian GPS jitter the
+stationary flag is true only $23.6$--$46.6$\,\% of the time and never holds
+for $20$ consecutive $3$\,s fixes. If the field behaves this way, the device
+stays at $3$\,s. The 48-hour run now includes a direct falsification rule for
+this.
+\item \textbf{At-most-once is not yet universal.}
+The tracker stops poll-path replays, but the FCM push path and the SMS/P2P
+handoffs do not consult it. The \texttt{lost\_mode} TTL ($24$\,h) also exceeds
+the tracker retention ($60$\,min), so a poll outage longer than $60$\,min can
+re-execute it. We report the poll-path guarantee as proven and the other paths
+as open.
+\end{enumerate}
+
+\section{Authorship and review}
+Author: Tinubu Oluwanifemi Oreoluwa, Department of Electronic and Electrical
+Engineering, Obafemi Awolowo University, Ile-Ife, Nigeria. Repository:
+\texttt{OluwanifemiTinubu/magneetar}. Licence: AGPL-3.0-only. The three $0$-byte
+ADR placeholders (\texttt{0002}--\texttt{0004}) are recorded in Paper~4.
+
+The review process uses the shared findings bridge (\texttt{ctxbridge}):
+\begin{enumerate}
+\item Buffy (coding agent) prepares the papers, experiments, and claim list.
+\item Gemini reviews the package against the claim ledger and sends a review.
+\item Anara receives the review through the same bridge and adds an
+independent review.
+\item The author and Buffy answer each point, change the papers, and record
+the decision in \texttt{05-outputs/reviews/}.
+\end{enumerate}
+Review forms and the round-1 packet are in \texttt{05-outputs/reviews/}.
+
+\section{Reproducibility}
+All scripts live under the phase folders of the research dossier and run with
+standard Python and Java 21. The repository is
+\texttt{OluwanifemiTinubu/magneetar} (pin \texttt{d75afba}), licence
+AGPL-3.0-only; the snapshot, claim audit, and SHA-256 manifest are in
+\texttt{00-provenance/}. Every PDF in this series is built by
+\texttt{05-outputs/papers/build\_papers.sh}.
+
+\paragraph{Data and code availability.}
+Source code: \url{https://github.com/OluwanifemiTinubu/magneetar} at pin
+\texttt{d75afba} (AGPL-3.0-only). The research dossier (scripts, raw data,
+papers) is on branch \texttt{research} of the same repository, tag
+\texttt{research-r1}; the reviewer checklist is \texttt{REPRODUCING.md} in
+that branch.
+
+\section{Conclusion}
+The series replaces hope with a ledger: every headline is measured, modelled,
+or explicitly pending. Two results are negative or conditional. They stay in
+the record, because a paper that can be trusted is one that shows where its
+numbers stop.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

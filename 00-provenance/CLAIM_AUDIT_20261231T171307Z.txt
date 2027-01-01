@@ -1,0 +1,24 @@
+=== Drift / Tag Check ===
+=== Unpinned [PENDING] / [PROJECTED] items ===
+./02-localization-estimation/filter-audit.md:35:below the 2 km re-anchor distance. Hypothesis (P2, `[PENDING]`): re-anchor
+./02-localization-estimation/filter-audit.md:39:## Pending `[PENDING]`
+./03-control-plane-security/command-state-machine.md:52:   Fix: set retention ≥ max TTL, or cap lost_mode TTL. `[PENDING]` test.
+./03-control-plane-security/command-state-machine.md:58:   `[PENDING]` replay test.
+./README.md:7:- `[PROJECTED]` — analytical/cadence/queueing model; never quote as current field reality.
+./README.md:8:- `[PENDING]` — planned or open measurement (e.g., 48 h D1 battery endurance run).
+./scripts/audit_claims.sh:11:echo "=== Unpinned [PENDING] / [PROJECTED] items ==="
+./04-storage-and-reproducibility/test-count-evidence.md:30:9. **Capacity ceiling**: `docs/archive/capacity-report.md` (2026-08-22) is the measured artifact: 500 devices comfortable (p95 546 ms), 1,000 stressed (p95 4.1 s, 96.6 % success), 2,000 broken (39.6 % success). The archive project report's "~2,000–3,000 devices" is `[PROJECTED]`, not measured. The Postgres adapter parity is now covered by `server/tests/test_postgres_adapter_parity.py`; the old "missing 6/20 tables" note refers to a fixed past defect.
+./01-power-and-cadence/scripts/cadence_energy_model.py:13:      [PROJECTED] = model output that is not yet a field measurement.
+./01-power-and-cadence/scripts/cadence_energy_model.py:162:    print("=== Steady-state rates [PROJECTED] ===")
+./01-power-and-cadence/scripts/cadence_energy_model.py:181:    print("=== Daily projections [PROJECTED] ===")
+./01-power-and-cadence/scripts/cadence_energy_model.py:199:    print("=== Budget analysis (15 %/day target) [PROJECTED] ===")
+./01-power-and-cadence/scripts/cadence_energy_model.py:206:    print("=== Sensitivity (24 h mixed 8/16, 20 transitions) [PROJECTED] ===")
+./01-power-and-cadence/cadence-model.md:50:Energy model [PROJECTED]: `E(interval) = 0.15 + 0.76 × (3 s / interval)` %/h. This assumes marginal cost per fix is constant, so location drain scales as 1/interval. That is the standard first-order model; it does not model a fixed GPS-lock floor. Sensitivity below bounds the overhead term.
+./01-power-and-cadence/cadence-model.md:52:## 4. Projected results [PROJECTED]
+./01-power-and-cadence/cadence-model.md:111:E2–E5 need the D1 device and are `[PENDING]`. E1 already exists as the 2026-08-16 measurement.
+./CLAIM_LEDGER.md:8:| Adaptive cadence steady-state model | 3 s = 0.9100 %/h; 30 s = 0.2260 %/h; 60 s = 0.1880 %/h | `[PROJECTED]` | `01-power-and-cadence/cadence-model.md`; model `E = 0.15 + 0.76×(3/interval)` %/h; overhead split assumed. |
+./CLAIM_LEDGER.md:9:| Adaptive cadence mixed day (8 h moving + 16 h stationary, 20 transitions) | **11.12 %/day** (moving 7.28 + stationary 3.62 + debounce 0.23) | `[PROJECTED]` | Budget 15 %/day; headroom 3.88 %/day; exceeds budget only above 14.0 h moving/day. Conditional on the 30 s state being reached; see debounce simulation row. Awaiting 48 h D1 run. |
+./CLAIM_LEDGER.md:15:| Command tracker coverage gaps | (1) lost_mode TTL 24 h > retention 60 min; (2) FCM, SMS and P2P paths skip `recentCommands.statusOf` (poll path only) | `[MEASURED]` code inspection | pin `d75afba`: `MagneetarMessagingService.kt`, `TrackingService.kt:480-496, 2100-2135`, `RecentCommandTracker.kt`. Fixes `[PENDING]`. |
+./CLAIM_LEDGER.md:19:| Debounce cost (60 s at 3 s per move→stationary transition) | 18 extra fixes = 0.0114 % per transition | `[PROJECTED]` | Matches `resolveLocationInterval`; 20 transitions/day = 0.23 %/day. |
+./CLAIM_LEDGER.md:27:| Single-host ceiling (projected) | ~2,000–3,000 devices | `[PROJECTED]` | Archive project report extrapolation; not measured and above the measured SQLite ceiling. Requires Postgres. |
+./CLAIM_LEDGER.md:31:| 48 h D1 endurance run | not yet measured | `[PENDING]` | Protocol and pre-registered falsification rules in `01-power-and-cadence/protocol-48h-d1.md`. |

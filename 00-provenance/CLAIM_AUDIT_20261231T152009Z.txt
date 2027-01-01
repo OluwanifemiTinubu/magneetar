@@ -1,0 +1,11 @@
+=== Drift / Tag Check ===
+./scripts/audit_claims.sh:4:grep -rnE "Sentinel|Waari|magneetar\.com|magneetar\.me|BSL|AGPL|21\.6%|573|653|817|241" \
+./CLAIM_LEDGER.md:5:| Pre-fix armed drain | ~0.9%/h (~21.6%/day) | `[MEASURED -> SUPERSEDED]` | 2026-08-22 pre-`0fadc89` baseline; do not quote as current |
+./CLAIM_LEDGER.md:8:| Report v1.4.0 test total | 573+ (400 BE, 173 FE, 25+ JVM) | `[MEASURED -> DRIFT]` | Reconcile with README badge (`817+241`) & `653` note[cite: 32] |
+./CLAIM_LEDGER.md:10:| Repo / license | Reconcile `Oluwanifemi-engineer` vs `OluwanifemiTinubu`; BSL 1.1 vs AGPL-3.0 | `[DRIFT]` | Audit before external submission[cite: 10, 14] |
+=== Unpinned [PENDING] / [PROJECTED] items ===
+./README.md:7:- `[PROJECTED]` — analytical/cadence/queueing model; never quote as current field reality.
+./README.md:8:- `[PENDING]` — planned or open measurement (e.g., 48 h D1 battery endurance run).
+./scripts/audit_claims.sh:7:echo "=== Unpinned [PENDING] / [PROJECTED] items ==="
+./CLAIM_LEDGER.md:6:| Adaptive cadence target | 3s moving / 30s stat / 60s <=15% (~13%/day) | `[PROJECTED]` | Awaiting 48 h D1 field run |
+./CLAIM_LEDGER.md:10:| Repo / license | Reconcile `Oluwanifemi-engineer` vs `OluwanifemiTinubu`; BSL 1.1 vs AGPL-3.0 | `[DRIFT]` | Audit before external submission[cite: 10, 14] |
