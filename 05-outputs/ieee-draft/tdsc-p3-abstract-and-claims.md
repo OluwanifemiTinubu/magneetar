@@ -1,5 +1,9 @@
 # IEEE TDSC submission package for Paper 3 (P3 control plane)
 
+Revision note (2027-01-01): `tdsc-p3.tex` now has a threat and fault model,
+an expanded reference list (10 entries), audit pins and line numbers moved to
+Appendix A, corrected retention notation, and an open-verification table.
+
 Status: draft for author review. Source: Paper 3 at research pin `946b9ace`
 (paper: `05-outputs/papers/paper3-control-plane.tex`).
 Dossier prose keeps the pin. The IEEE manuscript moves the pin to the
@@ -42,23 +46,7 @@ Confirmed rules:
 Target: one paragraph, self-contained, no citations, no equations, no table
 references. Word count: 200 (Computer Society limit for a regular paper: 100-200).
 
-> Abstract—Remote lock, alarm, and data-wipe commands must execute at most once,
-> even when acknowledgements are lost or the device is offline. This paper
-> formalises the command control plane of Magneetar, an open-source anti-theft
-> system that delivers commands over a 30 s poll, push messaging, and SMS. The
-> server re-delivers each command while pending, and a persistent device tracker
-> records the outcome, so a lost acknowledgement causes a repeated
-> acknowledgement instead of a repeated execution. We derive the expected number
-> of executions with and without the tracker and verify it with 20,000-trial
-> Monte Carlo runs on production constants. The tracker re-dates its record on
-> each acknowledgement attempt, so at-most-once execution holds for any outage a
-> command can survive, provided the retention window is at least the longest
-> command lifetime. An audit of an earlier release found two violations: a
-> 60 min retention window was shorter than the 24 h lifetime of lost-mode
-> commands, allowing up to 24 executions after a 61 min poll gap, and push, SMS,
-> and peer-to-peer paths bypassed the tracker. We report the gaps, close them
-> with one guard on all command paths, bound SMS command guessing under two
-> attacker models, and state a falsifier for each claim.
+> Remote lock, alarm, and data-wipe commands must execute at most once, even when acknowledgments are lost or the device is offline. This paper formalizes the command control plane of Magneetar, an open-source anti-theft system that delivers commands over a 30 s poll, push messaging, and SMS. The server re-delivers each command while it is pending. A persistent device tracker records the outcome, so a lost acknowledgment causes a repeated acknowledgment instead of a repeated execution. We derive the expected number of executions with and without the tracker and verify it with 20,000-trial Monte Carlo runs on production constants. Because the tracker re-dates its record on each acknowledgment attempt, at-most-once execution holds for any outage a command can survive, provided the retention window covers the longest command lifetime and the device store remains intact. An audit found two violations: a 60 min retention window was shorter than the 24 h lifetime of lost-mode commands, allowing up to 24 executions after a 61 min poll gap, and push, SMS, and peer-to-peer paths bypassed the tracker. We report the gaps, close them with one guard on all command paths, bound SMS guessing under two attacker models, and state a falsifier for each claim.
 
 Index Terms—At-most-once delivery, idempotency, remote command execution,
 mobile security, intermittent connectivity, replay attacks, dependability,
@@ -79,7 +67,7 @@ Claim 1 (refresh invariant).
 Statement: With the refresh policy, consecutive poll gaps of at most the
 retention R imply one execution per command. When R is at least the longest
 command lifetime, every outage a command can survive is shorter than R, so no
-replay is possible on the poll path.
+replay is possible on the poll path while the tracker store persists.
 Evidence: `TrackingService.kt:2384` calls `remember` before the ack;
 `RecentCommandTrackerTest` cases "re-remembering refreshes the window",
 "retention covers the 24 hour maximum server TTL", and "re-ack refresh keeps
