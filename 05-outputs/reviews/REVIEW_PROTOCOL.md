@@ -1,7 +1,7 @@
 # Magneetar Research Paper Series — Peer Review Protocol
 
 **Author:** Tinubu Oluwanifemi Oreoluwa
-**Series pin:** `badb11b9` on `main`
+**Series pin:** `946b9ace` on `main`
 **Protocol date:** 2026-12-31
 
 ## 1. Roles

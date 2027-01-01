@@ -2,7 +2,7 @@
 
 Rigorous systems-engineering and EEE research workspace for **Magneetar**, anchored to specific Git SHAs, hardware/OS builds, and falsifiable experiments.
 
-- Source code: https://github.com/OluwanifemiTinubu/magneetar (pin `badb11b9`)
+- Source code: https://github.com/OluwanifemiTinubu/magneetar (pin `946b9ace`)
 - This dossier: branch `research` of the same repository, tag `research-r1`
 - Licence: see `LICENSE.md` (scripts AGPL-3.0-only; papers and data CC-BY-4.0)
 

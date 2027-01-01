@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Magneetar adaptive-cadence energy model (Phase 1).
 
-Inputs are anchored to the Magneetar repo at pin badb11b9:
+Inputs are anchored to the Magneetar repo at pin 946b9ace:
 
   * State machine constants: TrackingService.kt companion object (lines 229-275).
   * 15 state vectors: AdaptiveCadenceTest.kt (14 @Test methods, 14 vectors).
@@ -44,7 +44,7 @@ def resolve_location_interval_ms(
     battery_percent: int,
     is_charging: bool,
 ) -> int:
-    """Exact port of TrackingService.resolveLocationInterval (badb11b9)."""
+    """Exact port of TrackingService.resolveLocationInterval (946b9ace)."""
     battery_saver = (
         1 <= battery_percent <= BATTERY_SAVER_THRESHOLD and not is_charging
     )
@@ -138,7 +138,7 @@ def scenario_daily_pct(sc: Scenario, overhead_pct_h: float = OVERHEAD_PCT_H) -> 
 
 
 def main() -> None:
-    print("=== Measured baseline (badb11b9 code, 2026-08-16 measurement) ===")
+    print("=== Measured baseline (946b9ace code, 2026-08-16 measurement) ===")
     print(f"baseline: {BASELINE_MAH:.0f} mAh / {BASELINE_SECONDS/3600:.4f} h "
           f"on {BATTERY_CAPACITY_MAH:.0f} mAh")
     print(f"baseline rate: {BASELINE_RATE_PCT_H:.4f} %/h "

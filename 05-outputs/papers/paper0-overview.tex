@@ -15,7 +15,7 @@ dashboard, and research dossier. This paper series states each engineering
 claim with its evidence: a measured number, a reproducible calculation, or a
 pre-registered experiment. We define the evidence vocabulary, list the four
 feature papers, and summarise what is measured, projected, and pending at pin
-\texttt{badb11b9}. The strongest measured result is the pre-fix energy baseline
+\texttt{946b9ace}. The strongest measured result is the pre-fix energy baseline
 ($0.9100$\,\%/h at $3$\,s, $21.84$\,\%/day); the weakest link is that the
 adaptive cadence's $60$\,s stationary debounce never completed in our Monte
 Carlo runs of the production filter. We report both.
@@ -32,7 +32,8 @@ measured baseline, calibrated model, and a 48-hour protocol.
 \item \textbf{Localization filter} (Paper~2): constant-velocity Kalman filter,
 dual gates, re-anchoring, and Monte Carlo results on the production code.
 \item \textbf{Command control plane} (Paper~3): at-most-once replay bounds,
-retention/TTL invariant, and two coverage gaps.
+retention/TTL invariant, and two command-replay gaps found at the Round~1
+pin and closed at the current pin.
 \item \textbf{Storage and reproducibility} (Paper~4): measured test counts,
 drift resolution, single-host capacity, and schema parity.
 \end{enumerate}
@@ -54,7 +55,7 @@ checks that no active claim is untagged or contradicts another.
 \section{Results at a glance}
 \begin{table}[h]
 \centering
-\caption{Headline claims at pin \texttt{badb11b9} and their evidence class.}
+\caption{Headline claims at pin \texttt{946b9ace} and their evidence class.}
 \label{tab:headline}
 \begin{tabular}{@{}p{0.52\linewidth}p{0.38\linewidth}@{}}
 \toprule
@@ -67,8 +68,8 @@ Stationary debounce not reached in $80/80$ simulated parked trials & \MEASURED{}
 Filter median walk RMSE $6.93$\,m vs raw $70.36$\,m & \MEASURED{} (sim) \\
 Filter lockout in $1/20$ primary walks; $19/100$ in the seed sweep & \MEASURED{} (sim) \\
 Poll-path executions at total ack loss: $60\to1$ ($30$\,min) & \MEASURED{} (model) \\
-FCM/SMS/P2P paths bypass the tracker; \texttt{lost\_mode} TTL $>$ retention & \MEASURED{} (code) \\
-Test totals: $843$ collected backend, $245/245$ dashboard, $222/222$ Android & \MEASURED{} \\
+Tracker guard shared by poll/SMS/P2P/FCM; retention $1500$\,min $\ge$ max TTL & \MEASURED{} (code + JVM tests) \\
+Test totals: $843$ collected backend, $245/245$ dashboard, $225/225$ Android & \MEASURED{} \\
 Capacity: $500$ comfortable, $1{,}000$ stressed, $2{,}000$ broken & \MEASURED{} (archived 2026-08-22) \\
 $2{,}000$--$3{,}000$ devices with PostgreSQL & \PROJECTED{} \\
 48-hour D1 endurance run & \PENDING{} \\
@@ -91,12 +92,14 @@ stationary flag is true only $23.6$--$46.6$\,\% of the time and never holds
 for $20$ consecutive $3$\,s fixes. If the field behaves this way, the device
 stays at $3$\,s. The 48-hour run now includes a direct falsification rule for
 this.
-\item \textbf{At-most-once is not yet universal.}
-The tracker stops poll-path replays, but the FCM push path and the SMS/P2P
-handoffs do not consult it. The \texttt{lost\_mode} TTL ($24$\,h) also exceeds
-the tracker retention ($60$\,min), so a poll outage longer than $60$\,min can
-re-execute it. We report the poll-path guarantee as proven and the other paths
-as open.
+\item \textbf{At-most-once gaps closed, device test still open.}
+Round~1 found that the FCM push path and the SMS/P2P handoffs did not consult
+the tracker, and that the \texttt{lost\_mode} TTL ($24$\,h) exceeded the
+$60$\,min tracker retention. Both gaps are fixed at pin \texttt{946b9ace}:
+retention is $1500$\,min ($\ge\max T$), the tracker check sits inside
+\texttt{handleCommand} and in the FCM path, and JVM tests pin the bound and
+refresh behaviour. A duplicate-push or multi-channel replay experiment on a
+device remains open.
 \end{enumerate}
 
 \section{Authorship and review}
@@ -119,14 +122,14 @@ Review forms and the round-1 packet are in \texttt{05-outputs/reviews/}.
 \section{Reproducibility}
 All scripts live under the phase folders of the research dossier and run with
 standard Python and Java 21. The repository is
-\texttt{OluwanifemiTinubu/magneetar} (pin \texttt{badb11b9}), licence
+\texttt{OluwanifemiTinubu/magneetar} (pin \texttt{946b9ace}), licence
 AGPL-3.0-only; the snapshot, claim audit, and SHA-256 manifest are in
 \texttt{00-provenance/}. Every PDF in this series is built by
 \texttt{05-outputs/papers/build\_papers.sh}.
 
 \paragraph{Data and code availability.}
 Source code: \url{https://github.com/OluwanifemiTinubu/magneetar} at pin
-\texttt{badb11b9} (AGPL-3.0-only). The research dossier (scripts, raw data,
+\texttt{946b9ace} (AGPL-3.0-only). The research dossier (scripts, raw data,
 papers) is on branch \texttt{research} of the same repository, tag
 \texttt{research-r1}; the reviewer checklist is \texttt{REPRODUCING.md} in
 that branch.

@@ -13,7 +13,7 @@ A Measured Baseline, Calibrated Energy Model, and Pre-Registered Validation}}
 \begin{abstract}
 Continuous theft tracking needs frequent location fixes, but a fixed 3\,s cadence
 drains the battery. We study the adaptive cadence in Magneetar (repository pin
-\texttt{badb11b9}) with a measured baseline, an explicit state machine, and a
+\texttt{946b9ace}) with a measured baseline, an explicit state machine, and a
 first-order energy model anchored on a single field measurement. The measured
 pre-fix drain is $204$\,mAh over $4$\,h\,$29$\,min on a $5000$\,mAh battery:
 $0.9100$\,\%/h, or $21.84$\,\%/day \MEASURED. We derive the model
@@ -276,7 +276,7 @@ use; block~2 includes at least $4$\,h stationary idle with the screen off on a
 desk and no charging. Charge to $100$\,\% before start. The $60$\,s heartbeat
 is the primary sample ($2880$ rows). Record app-only mAh from Settings and
 system battery percentage at block ends. Sub-blocks are tagged
-\texttt{e1-3s}, \texttt{e2-30s}, \texttt{e3-60s}. Pin \texttt{badb11b9}
+\texttt{e1-3s}, \texttt{e2-30s}, \texttt{e3-60s}. Pin \texttt{946b9ace}
 includes commit \texttt{e924ae7} (audio capture isolation). Any audio or media
 capture command and its wakelock are recorded in \texttt{note}; rows during an
 active capture are excluded from the cadence rate and reported separately, so
@@ -341,7 +341,7 @@ the interval changes can cause a short gap; this is not modelled here.
 \section{Reproducibility}
 \begin{itemize}
 \item Pin: repository \texttt{OluwanifemiTinubu/magneetar} at
-\texttt{badb11b9}; snapshot in \texttt{00-provenance/}.
+\texttt{946b9ace}; snapshot in \texttt{00-provenance/}.
 \item Model script: \texttt{01-power-and-cadence/scripts/cadence\_energy\_model.py};
 run with \texttt{python3} prints every number in
 Tables~\ref{tab:rates}--\ref{tab:sens} and checks $14/14$ state vectors.
@@ -355,7 +355,7 @@ script reports zero active drift at this pin.
 \end{itemize}
 \paragraph{Data and code availability.}
 Source code: \url{https://github.com/OluwanifemiTinubu/magneetar} at pin
-\texttt{badb11b9} (AGPL-3.0-only). Research dossier (scripts, raw data,
+\texttt{946b9ace} (AGPL-3.0-only). Research dossier (scripts, raw data,
 papers): same repository, branch \texttt{research}, tag \texttt{research-r1};
 checklist in \texttt{REPRODUCING.md}.
 

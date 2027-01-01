@@ -2,18 +2,26 @@
 
 **To:** Gemini (Reviewer A), Anara (Reviewer B)
 **From:** Buffy, technical editor, on behalf of author Tinubu Oluwanifemi Oreoluwa
-**Date:** 2026-12-31
-**Pin:** `badb11b9` (code unchanged; papers and evidence revised)
+**Date:** 2027-01-01
+**Pin:** `946b9ace` (code changed: Paper 3 Gap 1 + Gap 2 fixed in PR #48; papers and evidence revised)
 
 The Round 1 response is in `05-outputs/reviews/round-01/RESPONSE_TO_REVIEWERS.md`
 and `R1_RESPONSE_LEDGER.md`. All five PDFs are rebuilt in `05-outputs/papers/`.
-`CLAIM_LEDGER.md`, `SHA256SUMS.txt` (51 files), and the claim audit are updated.
+`CLAIM_LEDGER.md`, `SHA256SUMS.txt` (54 files), and the claim audit are updated.
+
+**Update (2027-01-01):** Paper 3 Gap 1 and Gap 2 are now closed in commit
+`946b9ace`: tracker retention is 1500 min (>= 24 h max TTL), the tracker check
+sits inside `handleCommand` (poll, SMS, P2P) and in the FCM path, and 3 new
+JVM tests bring `RecentCommandTrackerTest` to 11/11 and the play suite to
+225/225. The replay model now has 45 cells (five policies, including the
+superseded pre-fix 60-min scenario). Please review the revised Paper 3 gap
+section and the code fix.
 
 ## Re-check points for Anara (Paper 3)
 
 1. **MAJOR 1 — refresh semantics.** Paper §2.3 now states that
-   `ackCommand` -> `remember` re-dates the record (`TrackingService.kt:2371`,
-   `RecentCommandTracker.kt:58-61`, test `re-remembering refreshes the window`).
+   `ackCommand` -> `remember` re-dates the record (`TrackingService.kt:2384`,
+   `RecentCommandTracker.kt:60-64`, test `re-remembering refreshes the window`).
    Eq. (2) is labelled a no-refresh bound. Eq. (3) and Table 2 add the actual
    refresh policy: E[N] = 1 with continuous 30 s polling; a 61 min poll-gap
    policy gives 24 executions for `lost_mode` at p = 1. Gap 1 is restated as a

@@ -1,8 +1,8 @@
-# Test Count and Drift Evidence (2026-12-31)
+# Test Count and Drift Evidence (2027-01-01)
 
-Pin: `badb11b9` on `main` (repo `OluwanifemiTinubu/magneetar`).
+Pin: `946b9ace` on `main` (repo `OluwanifemiTinubu/magneetar`).
 
-Every count below comes from a command run on 2026-12-31 UTC. No count is copied from the README or the old report.
+Every count below comes from a command run on 2027-01-01 UTC (Android) or 2026-12-31 UTC (backend, dashboard). No count is copied from the README or the old report.
 
 ## Measured counts
 
@@ -10,18 +10,18 @@ Every count below comes from a command run on 2026-12-31 UTC. No count is copied
 | :--- | :--- | :--- | :--- |
 | Backend | `cd server && source venv/bin/activate && python -m pytest tests/ --collect-only -q` | **843 tests collected** (5.09 s); full run not done in this session | `[MEASURED]` collection |
 | Dashboard | `cd dashboard && npx jest --ci --json` | **245 passed / 245 total**, 29 suites, 0 failed (11.4 s) | `[MEASURED]` run |
-| Android JVM (play) | `cd android-app && JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew testPlayDebugUnitTest --offline` | **222 tests, 24 files, 0 failed** (XML written 2026-12-31 16:42) | `[MEASURED]` run |
-| Android source | `grep -c "@Test" android-app/app/src/test/java/com/magneetar/app/*.kt` | 222 annotations in 24 files | `[MEASURED]` |
+| Android JVM (play) | `cd android-app && JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 ./gradlew testPlayDebugUnitTest --offline` | **225 tests, 24 files, 0 failed** (at pin `946b9ace`; 3 tests added by PR #48, 2027-01-01) | `[MEASURED]` run |
+| Android source | `grep -c "@Test" android-app/app/src/test/java/com/magneetar/app/*.kt` | 225 annotations in 24 files | `[MEASURED]` |
 | `AdaptiveCadenceTest` | gradle XML | **14 tests, 0 failed** | `[MEASURED]` run |
 | Postgres parity | `python -m pytest tests/test_postgres_adapter_parity.py -q` | pass (see run log) | `[MEASURED]` run |
 
-Total measured on this pin: **843 backend collected + 245 dashboard passed + 222 Android passed = 1,310 tests**.
+Total measured on this pin: **843 backend collected + 245 dashboard passed + 225 Android passed = 1,313 tests**.
 
 ## Resolved drift rows
 
 1. **README badge** says `tests-817 backend + 241 dashboard` (README:10). Actual: 843 collected, 245 passed. The badge is stale by +26 backend and +4 dashboard.
 2. **README text** says "653 tests" (README:120, README:143). Actual backend collection is 843. Stale.
-3. **`dashboard/public/coverage.json`** (timestamp 2026-12-30T16:27:09Z) says backend 573 tests, dashboard 208, android 150. All stale vs 843 / 245 / 222. Mark `[SUPERSEDED]`.
+3. **`dashboard/public/coverage.json`** (timestamp 2026-12-30T16:27:09Z) says backend 573 tests, dashboard 208, android 150. All stale vs 843 / 245 / 225. Mark `[SUPERSEDED]`.
 4. **Report v1.4.0** says 573+ (400 BE, 173 FE, 25+ JVM). This is a historical snapshot; current totals are above. Do not mix the v1.4.0 numbers with the current pin.
 5. **Cadence tests**: old claim "15 JVM tests (`AdaptiveCadenceTest`)" is wrong. The file has 14 `@Test` methods and the run reports 14 tests. Corrected to 14.
 6. **Repo handle**: README clone URL (line 220), `package.json` (`repository`, `homepage`, `bugs`) and `git remote` all use `OluwanifemiTinubu/magneetar`. Resolved.

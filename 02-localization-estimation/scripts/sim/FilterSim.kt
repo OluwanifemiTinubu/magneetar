@@ -1,4 +1,4 @@
-// Monte Carlo harness for the real LocationFilter.kt at repo pin badb11b9.
+// Monte Carlo harness for the real LocationFilter.kt at repo pin 946b9ace.
 // Compiles the production filter source directly (no re-implementation).
 // Deterministic RNG so every number in the paper can be reproduced.
 
@@ -300,7 +300,7 @@ fun main() {
     // Set FILTER_SIM_SEED / FILTER_SIM_TRIALS for seed-sensitivity sweeps.
     val seed = System.getenv("FILTER_SIM_SEED")?.toLongOrNull() ?: 20261231L
     val trials = System.getenv("FILTER_SIM_TRIALS")?.toIntOrNull() ?: 20
-    println("# FilterSim run seed=$seed pin=badb11b9")
+    println("# FilterSim run seed=$seed pin=946b9ace")
     // 20 Monte Carlo trials per scenario for dispersion
     for (trial in 0 until trials) {
         val rng = Random(seed + trial)

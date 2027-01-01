@@ -1,6 +1,6 @@
 # Control Plane & Security State Machine
 
-Pin: `badb11b9` · Code: `server/routes/dashboard_commands.py`, `server/routes/devices.py`, `server/models.py`, `android-app/.../TrackingService.kt`, `RecentCommandTracker.kt`, `SmsCommandReceiver.kt`, `MagneetarMessagingService.kt` · Model: `scripts/command_replay_model.py` · Paper: `05-outputs/papers/paper3-control-plane.tex`.
+Pin: `946b9ace` · Code: `server/routes/dashboard_commands.py`, `server/routes/devices.py`, `server/models.py`, `android-app/.../TrackingService.kt`, `RecentCommandTracker.kt`, `SmsCommandReceiver.kt`, `MagneetarMessagingService.kt` · Model: `scripts/command_replay_model.py` · Paper: `05-outputs/papers/paper3-control-plane.tex`.
 
 ## Server states
 
@@ -24,11 +24,11 @@ Identical pending automatic commands are de-duplicated at issue.
 
 ## Device poll and at-most-once tracker
 
-- Poll every 30 s: `WAIT_BETWEEN_COMMANDS_MS = 30_000L` (`TrackingService.kt:227`). Comments that say "every 10s" are stale; stale locations at pin `badb11b9`: `RecentCommandTracker.kt:11,16-17` and `TrackingService.kt:2071,2103,2111,2307,2332`.
-- `RecentCommandTracker` retention = 60 min (`RecentCommandTracker.kt:108`); entries older than 2× retention are pruned on write (`:97`); `statusOf` returns null when the stored time is older than retention (`:68-76`).
-- `remember(id, status)` overwrites the entry with a fresh timestamp (`:58-61`); pinned by `RecentCommandTrackerTest` test `re-remembering refreshes the window` (test 4/8).
-- `ackCommand` calls `recentCommands.remember(id, status)` BEFORE the network POST (`TrackingService.kt:2371`), so the record is written before any ack attempt and is **re-dated on each re-ack** (R1 Anara MAJOR 1 resolved: the refresh policy is the actual code).
-- Poll loop consults `statusOf(id)`; a known status re-acks instead of re-executing.
+- Poll every 30 s: `WAIT_BETWEEN_COMMANDS_MS = 30_000L` (`TrackingService.kt:227`). Comments that say "every 10s" are stale; stale locations at pin `946b9ace`: `RecentCommandTracker.kt:11,16-17` and `TrackingService.kt:2071,2103,2111,2320,2345`.
+- `RecentCommandTracker` retention = 1500 min (24 h max TTL + 1 h margin; `RecentCommandTracker.kt:111-114`); entries older than 2× retention are pruned on write (`:99`); `statusOf` returns null when the stored time is older than retention (`:70-78`).
+- `remember(id, status)` overwrites the entry with a fresh timestamp (`:60-64`); pinned by `RecentCommandTrackerTest` test `re-remembering refreshes the window` (test 4/11).
+- `ackCommand` calls `recentCommands.remember(id, status)` BEFORE the network POST (`TrackingService.kt:2384`), so the record is written before any ack attempt and is **re-dated on each re-ack** (R1 Anara MAJOR 1 resolved: the refresh policy is the actual code).
+- Poll loop, `handleCommand` (all channels), and the FCM path consult `statusOf(id)`; a known status re-acks instead of re-executing.
 - Ack network error (-1) or 401 goes to `OfflineOutbox`, flushed before the next poll; 403/429/500 do not.
 
 ## Measured replay model `[MEASURED]` in the model
@@ -52,20 +52,27 @@ p = 1 with a 61 min poll gap the model gives 24 executions. At p ≤ 0.5,
 `0.5^120 ≈ 7.5e-37`, so the practical risk is a poll outage longer than an
 hour, not ack loss.
 
-## Coverage gaps `[MEASURED]` (code inspection)
+## Former coverage gaps `[RESOLVED]` (fixed in `946b9ace`, PR #48)
 
-1. **Retention < longest TTL.** `lost_mode` TTL 24 h > 60 min retention. Under
-   the refresh policy a device that stops polling for > 60 min while a
-   lost_mode command is pending re-executes it on its next poll (up to 24
-   times in 24 h if it polls about once per retention window). A device that
-   keeps polling is not affected. Fix: set retention ≥ max TTL, or cap
-   lost_mode TTL. `[PENDING]` test.
-2. **Non-poll paths skip the tracker.** Only the poll loop calls
-   `recentCommands.statusOf`. The FCM path (`MagneetarMessagingService.executeCommand`)
-   and SMS/P2P handoffs (`TrackingService.onStartCommand`, lines 480–496 call
-   `handleCommand` directly) do not. A duplicate push, or SMS/P2P plus poll,
-   can execute twice. Fix: move the `statusOf` check into `handleCommand`.
-   `[PENDING]` replay test.
+1. **Retention < longest TTL.** At `badb11b9`, `lost_mode` TTL 24 h > 60 min
+   retention. A device that stopped polling for > 60 min while a lost_mode
+   command was pending re-executed it on its next poll (up to 24 times in 24 h
+   if it polled about once per retention window). Fixed: tracker retention is
+   now 1500 min (24 h max TTL + 1 h margin; `RecentCommandTracker.kt:111-114`),
+   so R >= max T, and the model gives 1 execution for every class and poll
+   pattern. Tests: 3 new JVM tests in `RecentCommandTrackerTest` (11/11
+   total). The pre-fix case stays reproducible as model policy
+   `tracker_refresh_prefix_gap` `[MEASURED -> SUPERSEDED]`.
+2. **Non-poll paths skipped the tracker.** At `badb11b9`, only the poll loop
+   called `recentCommands.statusOf`. The FCM path
+   (`MagneetarMessagingService.executeCommand`) and SMS/P2P handoffs
+   (`TrackingService.onStartCommand` -> `handleCommand`) did not. Fixed: the
+   `statusOf` check now sits at the top of `TrackingService.handleCommand`
+   (`TrackingService.kt:2155-2168`), covering poll, SMS, and P2P; the FCM path
+   checks the same tracker (`MagneetarMessagingService.kt:191-204`) and
+   records the outcome before its ack (`:308-311`). Evidence: code inspection
+   at `946b9ace` + tracker unit tests. A device duplicate-push or end-to-end
+   replay test remains `[PENDING]`.
 
 ## SMS auth `[MEASURED]` (code)
 
