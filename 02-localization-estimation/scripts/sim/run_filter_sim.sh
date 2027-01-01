@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compile and run FilterSim.kt against the production LocationFilter.kt (pin d75afba).
+# Compile and run FilterSim.kt against the production LocationFilter.kt (pin badb11b9).
 # Requires the Gradle Kotlin compiler jars (offline) and Java 21.
 set -euo pipefail
 
@@ -10,7 +10,7 @@ J="${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64}/bin/java"
 GRADLE="${GRADLE_CACHE:-$HOME/.gradle/caches/modules-2/files-2.1}"
 if [ ! -f "$FILTER" ]; then
   echo "ERROR: LocationFilter.kt not found at $FILTER" >&2
-  echo "Set MAGNEETAR_REPO to a checkout of magneetar at pin d75afba." >&2
+  echo "Set MAGNEETAR_REPO to a checkout of magneetar at pin badb11b9." >&2
   exit 1
 fi
 if [ ! -x "$J" ]; then

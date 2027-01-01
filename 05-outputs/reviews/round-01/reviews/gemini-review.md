@@ -1,7 +1,7 @@
 # Round 1 Peer Review — Gemini (Reviewer A)
 
 **Author:** Tinubu Oluwanifemi Oreoluwa
-**Pin:** `d75afba` on `main` (`OluwanifemiTinubu/magneetar`)
+**Pin:** `badb11b9` on `main` (`OluwanifemiTinubu/magneetar`)
 **Review date:** 2026-12-31
 **AI reviewer:** yes (Gemini)
 **Protocol basis:** `05-outputs/reviews/REVIEW_PROTOCOL.md`, `05-outputs/reviews/round-01/review-request.md`, `CLAIM_LEDGER.md`
@@ -15,13 +15,13 @@
 PAPER: P0 — paper0-overview (Programme overview and headline claims, 3 pp)
 REVIEWER: Gemini (AI reviewer: yes)
 ROUND: 1
-SUMMARY: P0 frames the five-paper Magneetar series under pin d75afba with an explicit evidence vocabulary ([MEASURED], [PROJECTED], [PENDING], [SUPERSEDED]) and reconciles historical v1.4.0 drift. The separation between open measurements and defects is appropriate for a research dossier. However, external/contest reviewers will look for explicit scope limits on single-host capacity and unmerged/unwired subsystems before accepting headline framing.
+SUMMARY: P0 frames the five-paper Magneetar series under pin badb11b9 with an explicit evidence vocabulary ([MEASURED], [PROJECTED], [PENDING], [SUPERSEDED]) and reconciles historical v1.4.0 drift. The separation between open measurements and defects is appropriate for a research dossier. However, external/contest reviewers will look for explicit scope limits on single-host capacity and unmerged/unwired subsystems before accepting headline framing.
 RECOMMENDATION: minor revision
 
 SOUNDNESS (1–5): 4
   - Are the math derivations correct? N/A (overview/synthesis; relies on P1–P3).
   - Are the claims tagged [MEASURED]/[PROJECTED]/[PENDING] correctly? Mostly yes in CLAIM_LEDGER.md; verify P0 prose mirrors the capacity split (500/1000/2000 measured vs 2k-3k projected).
-  - Do the numbers match the scripts and raw output? Aligned with ledger summary at d75afba.
+  - Do the numbers match the scripts and raw output? Aligned with ledger summary at badb11b9.
 NOVELTY / CONTRIBUTION (1–5): 3
 CLARITY (1–5): 4
 REPRODUCIBILITY (1–5): 4
@@ -118,7 +118,7 @@ CLAIMS TO RE-CHECK (file:line):
 PAPER: P3 — paper3-control-plane (At-most-once command replay bounds and gaps, 5 pp)
 REVIEWER: Gemini (AI reviewer: yes)
 ROUND: 1
-SUMMARY: P3 pairs an analytic/Monte Carlo replay model (20k trials) with concrete code-inspection findings on production command paths at d75afba. Highlighting the 24 h lost_mode TTL vs 60 min retention mismatch and the FCM/SMS/P2P bypass of recentCommands.statusOf is high-value systems engineering. Both gaps are properly marked [PENDING] for fixes and implementation tests, and the 30 s vs 10 s poll-interval comment drift should be explicitly tracked.
+SUMMARY: P3 pairs an analytic/Monte Carlo replay model (20k trials) with concrete code-inspection findings on production command paths at badb11b9. Highlighting the 24 h lost_mode TTL vs 60 min retention mismatch and the FCM/SMS/P2P bypass of recentCommands.statusOf is high-value systems engineering. Both gaps are properly marked [PENDING] for fixes and implementation tests, and the 30 s vs 10 s poll-interval comment drift should be explicitly tracked.
 RECOMMENDATION: minor revision
 
 SOUNDNESS (1–5): 4
@@ -152,7 +152,7 @@ CLAIMS TO RE-CHECK (file:line):
 PAPER: P4 — paper4-storage-reproducibility (Test inventory, drift, capacity, schema parity, 5 pp)
 REVIEWER: Gemini (AI reviewer: yes)
 ROUND: 1
-SUMMARY: P4 documents the test inventory at d75afba (843 backend collected, 245 dashboard, 222 Android JVM, 4 Postgres parity) and explicitly separates the archived 2026-08-22 capacity test (500 comfortable / 1,000 stressed / 2,000 broken) from current code. This is a strong reproducibility artifact. Its main risk is timestamp mixing if readers conflate archive load numbers with fresh December test runs.
+SUMMARY: P4 documents the test inventory at badb11b9 (843 backend collected, 245 dashboard, 222 Android JVM, 4 Postgres parity) and explicitly separates the archived 2026-08-22 capacity test (500 comfortable / 1,000 stressed / 2,000 broken) from current code. This is a strong reproducibility artifact. Its main risk is timestamp mixing if readers conflate archive load numbers with fresh December test runs.
 RECOMMENDATION: minor revision
 
 SOUNDNESS (1–5): 4
@@ -185,6 +185,6 @@ CLAIMS TO RE-CHECK (file:line):
 ## Forwarding Note to Anara (Reviewer B)
 
 Package forwarded for independent Round 1 review under `05-outputs/reviews/REVIEW_PROTOCOL.md`:
-- Pin: `d75afba` on `main` (`OluwanifemiTinubu/magneetar`)
+- Pin: `badb11b9` on `main` (`OluwanifemiTinubu/magneetar`)
 - Target output: `05-outputs/reviews/round-01/reviews/anara-review.md`
 - Focus points: P1 single-anchor energy model & i.i.d. debounce interpretation; P2 Monte Carlo / 1/20 lockout & `raw_filter_sim.jsonl`; P3 replay bounds & FCM/SMS/P2P bypasses; P4 archive capacity vs 2026-12-31 test inventory.

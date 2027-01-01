@@ -2,7 +2,7 @@
 
 **Author:** Tinubu Oluwanifemi Oreoluwa
 **Editor:** Buffy
-**Series Pin:** `d75afba` on `main` (`OluwanifemiTinubu/magneetar`)
+**Series Pin:** `badb11b9` on `main` (`OluwanifemiTinubu/magneetar`)
 **Date:** 2026-12-31
 **Policy:** Every file-grounded review finding (Gemini + Anara) is mapped to an
 explicit verification, edit, or open item before Round 2. Point-by-point

@@ -1,6 +1,6 @@
 # Claim Ledger (Single Source of Truth)
 
-Pin: `d75afba` on `main` · Last verified: 2026-12-31 · Evidence files are under each phase folder and `00-provenance/`.
+Pin: `badb11b9` on `main` · Last verified: 2026-12-31 · Evidence files are under each phase folder and `00-provenance/`.
 
 | Claim / Metric | Value | Tag | Source / Caveat |
 | :--- | :--- | :--- | :--- |
@@ -13,7 +13,7 @@ Pin: `d75afba` on `main` · Last verified: 2026-12-31 · Evidence files are unde
 | Location filter guards (simulation) | 500 m cell spike rejected 20/20; 55 km lying anchor re-anchors at fix 2 (6 s); GPS-denied 16 min max reported accuracy 999 m, NaN 100 % rejected, 0 non-finite | `[MEASURED]` simulation | Same harness/seed; details in `02-localization-estimation/filter-audit.md`. |
 | LocationFilterTest | **18 JVM tests, 0 failed** | `[MEASURED]` run | gradle XML 2026-12-31 (Java 21). |
 | Command replay model (poll 30 s, retention 60 min, 20k MC trials) | no tracker: 5 min 10, 30 min 60 at p=1; actual refresh policy with continuous 30 s poll: E[N]=1 for every class and p; no-refresh bound: lost_mode 24 at p=1; refresh policy with 61 min poll gap: lost_mode 24 at p=1, 2.00 at p=0.5 | `[MEASURED]` model | `03-control-plane-security/scripts/command_replay_model.py`; raw `raw_command_replay.jsonl` (36 cells, seed 20261231); analytic matches MC within 0.01 per cell. Refresh semantics verified in code: `ackCommand` -> `remember` re-dates the record; pinned by `RecentCommandTrackerTest` `re-remembering refreshes the window`. |
-| Command tracker coverage gaps | (1) lost_mode TTL 24 h > retention 60 min: a poll outage > 60 min while pending allows re-execution (up to 24 in 24 h if polls are ~61 min apart); continuous polling gives 1 execution. (2) FCM, SMS and P2P paths skip `recentCommands.statusOf` (poll path only) | `[MEASURED]` code inspection | pin `d75afba`: `MagneetarMessagingService.kt`, `TrackingService.kt:480-496, 2100-2135, 2371`, `RecentCommandTracker.kt:58-61,68-76,97,108`. Fixes `[PENDING]`. |
+| Command tracker coverage gaps | (1) lost_mode TTL 24 h > retention 60 min: a poll outage > 60 min while pending allows re-execution (up to 24 in 24 h if polls are ~61 min apart); continuous polling gives 1 execution. (2) FCM, SMS and P2P paths skip `recentCommands.statusOf` (poll path only) | `[MEASURED]` code inspection | pin `badb11b9`: `MagneetarMessagingService.kt`, `TrackingService.kt:480-496, 2100-2135, 2371`, `RecentCommandTracker.kt:58-61,68-76,97,108`. Fixes `[PENDING]`. |
 | Backend command-related tests | **49 passed**, 83 deselected (`test_api.py -k "command or ack or sms_relay or priority or expire"`) | `[MEASURED]` run | 2026-12-31; includes idempotent re-ack, stale auto-expire, failed-ack not redelivered, SMS relay. |
 | RecentCommandTrackerTest / SmsCommandTest | **8 / 13 JVM tests, 0 failed** | `[MEASURED]` run | gradle XML 2026-12-31 (Java 21). |
 | Paper series (LaTeX) | paper0 overview (3 pp), paper1 cadence (6 pp), paper2 filter (6 pp), paper3 control plane (5 pp), paper4 storage (5 pp); all compile | `[MEASURED]` build | `05-outputs/papers/build_papers.sh`; author Tinubu Oluwanifemi Oreoluwa; review packet `05-outputs/reviews/round-01/review-request.md`. |

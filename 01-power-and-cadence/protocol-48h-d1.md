@@ -1,7 +1,7 @@
 # 48-Hour D1 Endurance & Command-Gate Protocol
 
 Device: Samsung SM-A037F (log Android/One UI build, battery health, ambient temp).
-Pin: `d75afba` · Model: `01-power-and-cadence/cadence-model.md` · Script: `scripts/cadence_energy_model.py`.
+Pin: `badb11b9` · Model: `01-power-and-cadence/cadence-model.md` · Script: `scripts/cadence_energy_model.py`.
 
 ## 1. Design
 

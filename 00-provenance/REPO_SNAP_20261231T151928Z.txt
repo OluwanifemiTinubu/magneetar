@@ -1,8 +1,0 @@
-date_utc=2026-12-31T15:19:28Z
-repo_dir=/home/oluwanifemi/Projects/magneetar
-d75afbab039f95771ab505feed19c2b2a28cc849
-d75afba fix(tunnel): route ctxbridge.magneetar.me to host MCP bridge
-b8d0b62 chore(ci): update coverage badge + JSON [skip ci]
-6811bb4 fix: serve media via direct R2 links and fix viewer loading state
-14033b7 chore(ci): update coverage badge + JSON [skip ci]
-f2eca7a Fix invisible ME avatar text on home header

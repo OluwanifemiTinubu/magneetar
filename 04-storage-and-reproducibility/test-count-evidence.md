@@ -1,6 +1,6 @@
 # Test Count and Drift Evidence (2026-12-31)
 
-Pin: `d75afba` on `main` (repo `OluwanifemiTinubu/magneetar`).
+Pin: `badb11b9` on `main` (repo `OluwanifemiTinubu/magneetar`).
 
 Every count below comes from a command run on 2026-12-31 UTC. No count is copied from the README or the old report.
 

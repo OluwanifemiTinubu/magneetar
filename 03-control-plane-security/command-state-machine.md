@@ -1,6 +1,6 @@
 # Control Plane & Security State Machine
 
-Pin: `d75afba` · Code: `server/routes/dashboard_commands.py`, `server/routes/devices.py`, `server/models.py`, `android-app/.../TrackingService.kt`, `RecentCommandTracker.kt`, `SmsCommandReceiver.kt`, `MagneetarMessagingService.kt` · Model: `scripts/command_replay_model.py` · Paper: `05-outputs/papers/paper3-control-plane.tex`.
+Pin: `badb11b9` · Code: `server/routes/dashboard_commands.py`, `server/routes/devices.py`, `server/models.py`, `android-app/.../TrackingService.kt`, `RecentCommandTracker.kt`, `SmsCommandReceiver.kt`, `MagneetarMessagingService.kt` · Model: `scripts/command_replay_model.py` · Paper: `05-outputs/papers/paper3-control-plane.tex`.
 
 ## Server states
 
@@ -24,7 +24,7 @@ Identical pending automatic commands are de-duplicated at issue.
 
 ## Device poll and at-most-once tracker
 
-- Poll every 30 s: `WAIT_BETWEEN_COMMANDS_MS = 30_000L` (`TrackingService.kt:227`). Comments that say "every 10s" are stale; stale locations at pin `d75afba`: `RecentCommandTracker.kt:11,16-17` and `TrackingService.kt:2071,2103,2111,2307,2332`.
+- Poll every 30 s: `WAIT_BETWEEN_COMMANDS_MS = 30_000L` (`TrackingService.kt:227`). Comments that say "every 10s" are stale; stale locations at pin `badb11b9`: `RecentCommandTracker.kt:11,16-17` and `TrackingService.kt:2071,2103,2111,2307,2332`.
 - `RecentCommandTracker` retention = 60 min (`RecentCommandTracker.kt:108`); entries older than 2× retention are pruned on write (`:97`); `statusOf` returns null when the stored time is older than retention (`:68-76`).
 - `remember(id, status)` overwrites the entry with a fresh timestamp (`:58-61`); pinned by `RecentCommandTrackerTest` test `re-remembering refreshes the window` (test 4/8).
 - `ackCommand` calls `recentCommands.remember(id, status)` BEFORE the network POST (`TrackingService.kt:2371`), so the record is written before any ack attempt and is **re-dated on each re-ack** (R1 Anara MAJOR 1 resolved: the refresh policy is the actual code).

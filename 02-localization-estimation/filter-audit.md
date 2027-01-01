@@ -1,6 +1,6 @@
 # Localization & Estimation Audit (`LocationFilter.kt`)
 
-Pin: `d75afba` · Code: `android-app/app/src/main/java/com/magneetar/app/LocationFilter.kt` · Tests: `LocationFilterTest.kt` (18 JVM tests) · Harness: `scripts/sim/FilterSim.kt`, `scripts/sim/run_filter_sim.sh`, `scripts/analyse_filter_sim.py` · Paper: `05-outputs/papers/paper2-localization-filter.tex`.
+Pin: `badb11b9` · Code: `android-app/app/src/main/java/com/magneetar/app/LocationFilter.kt` · Tests: `LocationFilterTest.kt` (18 JVM tests) · Harness: `scripts/sim/FilterSim.kt`, `scripts/sim/run_filter_sim.sh`, `scripts/analyse_filter_sim.py` · Paper: `05-outputs/papers/paper2-localization-filter.tex`.
 
 ## Method
 

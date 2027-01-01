@@ -5,8 +5,8 @@ the scripts, and the raw data behind Papers 0-4.
 
 ## What you need
 
-- The Magneetar source repository, checked out at commit `d75afba`
-  (`d75afbab039f95771ab505feed19c2b2a28cc849`).
+- The Magneetar source repository, checked out at commit `badb11b9`
+  (`badb11b92ece5eb91114f29fb816fc44a30ab92cc`).
 - This research dossier (scripts, raw JSONL files, papers). It is published on
   branch `research` of https://github.com/OluwanifemiTinubu/magneetar, tag
   `research-r1`: run `git fetch origin research`, then
@@ -19,12 +19,14 @@ the scripts, and the raw data behind Papers 0-4.
 
 ```bash
 cd /path/to/magneetar
-git rev-parse HEAD          # must start with d75afba
+git rev-parse HEAD          # must start with badb11b9
 git status --short          # must be empty
 ```
 
 The commit hash pins every `file:line` citation in the papers. A hash does not
-change unless the history is rewritten.
+change unless the history is rewritten. The history was rewritten on
+2027-01-01 to remove AI attribution lines from commit messages. File trees did
+not change. The old pin `d75afba` is now `badb11b9`.
 
 ## 2. Confirm the dossier files
 
@@ -36,7 +38,7 @@ sha256sum -c 00-provenance/SHA256SUMS.txt
 
 Every line must say `OK`. The manifest covers the dossier only (papers,
 scripts, evidence docs, raw output). Repo-side evidence (archived capacity
-report, Gradle test XML, Jest/Pytest output) is cited by path at pin `d75afba`
+report, Gradle test XML, Jest/Pytest output) is cited by path at pin `badb11b9`
 and is not hashed here.
 
 ```bash
@@ -54,7 +56,7 @@ python3 03-control-plane-security/scripts/command_replay_model.py
 
 - The cadence model prints the 11.12 %/day mixed day and the sensitivity rows.
 - The replay model rewrites `03-control-plane-security/raw_command_replay.jsonl`.
-  Its SHA-256 must stay `57d6616ae67d197b4a8bb8a859a62366621a9fea090a9f5fe61aced795893631`.
+  Its SHA-256 must stay `876a80237ce0d516170d5ca92ee12d127d3434d05622d65330944e29c941a17e`.
 
 ## 4. Filter simulation (Kotlin harness on the production filter)
 
@@ -65,7 +67,7 @@ bash 02-localization-estimation/scripts/sim/run_filter_sim.sh
 ```
 
 - Writes `02-localization-estimation/scripts/raw_filter_sim.jsonl`.
-  Its SHA-256 must stay `7ba9dec80af41ffce87c3e22f240a616cd19b2aee7563c7e12674e7ffa57ee22`
+  Its SHA-256 must stay `ad0eae12b92dd56703ff8f7cfed3c64255fb618e2d7cb29a47775d196a39de4a`
   (default seed and 20 trials).
 - Optional: set `FILTER_SIM_OUT=/tmp/out.jsonl` to keep the default file
   untouched, or `FILTER_SIM_SEED=<int>` and `FILTER_SIM_TRIALS=<int>` to rerun
@@ -81,7 +83,7 @@ done
 ```
 
 - The archived sweep is `raw_filter_sim_seeds.jsonl`
-  (SHA-256 `221b0a5530bec787977831f4d43ff9783b33a22bcc036fd5357c258e5c122f13`).
+  (SHA-256 `ea8b6db520fdfe0f6f6d15b722d6baa3414085fb4840d23ca441b07d1df39e0b`).
   Only scenario A rows are counted for the 19/100 lockout rate.
 
 Summarise any JSONL:

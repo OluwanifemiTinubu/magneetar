@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Command replay model for the Magneetar control plane (R1 revision).
 
-Models the real constants from pin d75afba:
+Models the real constants from pin badb11b9:
   - poll interval P = 30 s (WAIT_BETWEEN_COMMANDS_MS = 30_000L,
     TrackingService.kt:227)
   - tracker retention R = 60 min (RecentCommandTracker.kt:108)
@@ -188,7 +188,7 @@ def main():
     out_path = Path(__file__).resolve().parent.parent / "raw_command_replay.jsonl"
     rows = []
 
-    print("Command replay model — pin d75afba (poll 30 s, retention 60 min)")
+    print("Command replay model — pin badb11b9 (poll 30 s, retention 60 min)")
     print(f"Monte Carlo: {trials} trials per cell, seed {seed}, independent ack loss")
     print(f"Policies: {', '.join(POLICIES)}")
     print(f"Sparse poll gap (policy tracker_refresh_sparse): {GAP_MIN} min")
@@ -207,7 +207,7 @@ def main():
                 )
                 rows.append(
                     {
-                        "pin": "d75afba",
+                        "pin": "badb11b9",
                         "ttl_class": name,
                         "ttl_min": ttl,
                         "p_loss": p,

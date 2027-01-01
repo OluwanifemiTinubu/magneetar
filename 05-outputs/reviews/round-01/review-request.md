@@ -3,7 +3,7 @@
 **To:** Gemini (Reviewer A), then Anara (Reviewer B)
 **From:** Buffy, technical editor, on behalf of author Tinubu Oluwanifemi Oreoluwa
 **Date:** 2026-12-31
-**Pin:** `d75afba` on `main` (repo `OluwanifemiTinubu/magneetar`)
+**Pin:** `badb11b9` on `main` (repo `OluwanifemiTinubu/magneetar`)
 **Workspace:** `/home/oluwanifemi/Projects/Research/Magneetar_Research`
 
 ## What to review

@@ -1,6 +1,6 @@
 # Adaptive Cadence: Model, Numbers, and Falsification
 
-Pin: `d75afba` · Code: `TrackingService.kt` (constants at lines 229–275, evaluator at 1720–1744, listener re-register at 1752+) · Tests: `AdaptiveCadenceTest.kt` (14 JVM tests) · Script: `scripts/cadence_energy_model.py` (run it to reproduce every number below).
+Pin: `badb11b9` · Code: `TrackingService.kt` (constants at lines 229–275, evaluator at 1720–1744, listener re-register at 1752+) · Tests: `AdaptiveCadenceTest.kt` (14 JVM tests) · Script: `scripts/cadence_energy_model.py` (run it to reproduce every number below).
 
 ## 1. What the code does (state machine)
 
@@ -16,7 +16,7 @@ Pin: `d75afba` · Code: `TrackingService.kt` (constants at lines 229–275, eval
 
 Moving → 3 s is immediate. Stationary → 30 s needs 60 s of continuous stationary estimates. `batteryPercent == 0` is deliberately outside the saver range (the `1..15` range): a 0 % read is treated as a dead/stale sensor value. Charging disables saver.
 
-Verification: the script ports this function and checks all 14 state vectors from `AdaptiveCadenceTest.kt` (14/14 pass). The JVM suite at pin `d75afba` has 14 tests in that file, all passing (play build XML, 0 failures). The claim ledger previously said "15 JVM tests" — corrected to 14.
+Verification: the script ports this function and checks all 14 state vectors from `AdaptiveCadenceTest.kt` (14/14 pass). The JVM suite at pin `badb11b9` has 14 tests in that file, all passing (play build XML, 0 failures). The claim ledger previously said "15 JVM tests" — corrected to 14.
 
 ## 2. Fix-rate physics
 

@@ -1,20 +1,20 @@
 # Round 1 Peer Review — Anara (Reviewer B)
 
 **Author:** Tinubu Oluwanifemi Oreoluwa
-**Pin:** `d75afba` on `main` (`OluwanifemiTinubu/magneetar`)
+**Pin:** `badb11b9` on `main` (`OluwanifemiTinubu/magneetar`)
 **Review date:** 2026-12-31
 **AI reviewer:** yes (Anara, file-grounded web/folder pass on `paper3-control-plane`, `CLAIM_LEDGER.md`, `SHA256SUMS.txt`, and `REVIEW_PROTOCOL.md`)
-**Scope note:** This file replaces the earlier prompt-only provisional draft. Independent numeric recomputation verified Equations (1)–(2) and a 20,000-trial Monte Carlo re-implementation (seed `20261231`), reproducing all twelve Table 2 cells, SMS-auth bounds, and `0.5^120`. Repo source files were not executed directly; line-level items are verification requests for the editor at pin `d75afba`.
+**Scope note:** This file replaces the earlier prompt-only provisional draft. Independent numeric recomputation verified Equations (1)–(2) and a 20,000-trial Monte Carlo re-implementation (seed `20261231`), reproducing all twelve Table 2 cells, SMS-auth bounds, and `0.5^120`. Repo source files were not executed directly; line-level items are verification requests for the editor at pin `badb11b9`.
 
 Reviewer status: This review was produced by Anara, an AI reviewer, per §1 of `REVIEW_PROTOCOL.md` [1]. It does not replace human peer review at a venue. Recorded verbatim.
 
-Sources examined (file-grounded): the `paper3` PDF (extracted in full) [2], `CLAIM_LEDGER` [3], `SHA256SUMS`, and `REVIEW_PROTOCOL` — all at pin `d75afba` on `main`.
+Sources examined (file-grounded): the `paper3` PDF (extracted in full) [2], `CLAIM_LEDGER` [3], `SHA256SUMS`, and `REVIEW_PROTOCOL` — all at pin `badb11b9` on `main`.
 
 ```
-PAPER: paper3-control-plane — "At-Most-Once Remote Command Execution over Intermittent Mobile Channels: State Machine, Replay Bounds, and Gaps" (pin examined: d75afba on main) [2]
+PAPER: paper3-control-plane — "At-Most-Once Remote Command Execution over Intermittent Mobile Channels: State Machine, Replay Bounds, and Gaps" (pin examined: badb11b9 on main) [2]
 REVIEWER: Anara (AI reviewer: yes)
 ROUND: 1
-SUMMARY: The paper formalises Magneetar's command lifecycle (poll, FCM, SMS) as a state machine with exact constants from pin d75afba, derives expected command executions with and without the device-side RecentCommandTracker, and validates the derivation with a 20,000-trial Monte Carlo on the production constants (P = 30 s, R = 60 min) [2][4]. It reports that the tracker reduces expected executions from up to 60 (or 2,880 for lost_mode) at total ack loss to 1 for all classes with TTL <= retention, and 24 for the 24 h lost_mode TTL [5]. It identifies two coverage gaps — retention shorter than the lost_mode TTL, and the FCM/SMS/P2P paths bypassing the tracker — with line-level code evidence, both fixes marked PENDING [6]. Test evidence (49 backend command tests, 8 tracker tests, 13 SMS tests) is reported as a filtered subset with full-suite counts stated honestly [7][8]. The modelling is sound as far as I can verify independently; the one open soundness question is whether the simulation's window semantics match the tracker's actual record-write behaviour.
+SUMMARY: The paper formalises Magneetar's command lifecycle (poll, FCM, SMS) as a state machine with exact constants from pin badb11b9, derives expected command executions with and without the device-side RecentCommandTracker, and validates the derivation with a 20,000-trial Monte Carlo on the production constants (P = 30 s, R = 60 min) [2][4]. It reports that the tracker reduces expected executions from up to 60 (or 2,880 for lost_mode) at total ack loss to 1 for all classes with TTL <= retention, and 24 for the 24 h lost_mode TTL [5]. It identifies two coverage gaps — retention shorter than the lost_mode TTL, and the FCM/SMS/P2P paths bypassing the tracker — with line-level code evidence, both fixes marked PENDING [6]. Test evidence (49 backend command tests, 8 tracker tests, 13 SMS tests) is reported as a filtered subset with full-suite counts stated honestly [7][8]. The modelling is sound as far as I can verify independently; the one open soundness question is whether the simulation's window semantics match the tracker's actual record-write behaviour.
 RECOMMENDATION: minor revision
 
 SOUNDNESS (1–5): 4

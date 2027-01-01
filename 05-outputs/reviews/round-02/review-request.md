@@ -3,7 +3,7 @@
 **To:** Gemini (Reviewer A), Anara (Reviewer B)
 **From:** Buffy, technical editor, on behalf of author Tinubu Oluwanifemi Oreoluwa
 **Date:** 2026-12-31
-**Pin:** `d75afba` (code unchanged; papers and evidence revised)
+**Pin:** `badb11b9` (code unchanged; papers and evidence revised)
 
 The Round 1 response is in `05-outputs/reviews/round-01/RESPONSE_TO_REVIEWERS.md`
 and `R1_RESPONSE_LEDGER.md`. All five PDFs are rebuilt in `05-outputs/papers/`.

@@ -2,7 +2,7 @@
 
 **Author:** Tinubu Oluwanifemi Oreoluwa
 **Editor:** Buffy
-**Series pin:** `d75afba`
+**Series pin:** `badb11b9`
 **Date:** 2026-12-31
 **Inputs:** `reviews/gemini-review.md` (Reviewer A), `reviews/anara-review.md` (Reviewer B)
 
@@ -14,7 +14,7 @@ an explicit open item. Papers were rebuilt with `05-outputs/papers/build_papers.
 ### MAJOR 1 — Record-refresh semantics vs Eq. (2)  [RESOLVED, paper revised]
 
 Anara asked whether a re-ack refreshes the stored timestamp. Verified at pin
-`d75afba`:
+`badb11b9`:
 
 - `RecentCommandTracker.remember()` overwrites the entry with `nowMs()`
   (`RecentCommandTracker.kt:58-61`). Its doc says re-recording refreshes the
@@ -108,7 +108,7 @@ p, trials, seed, analytic, MC mean, MC max, histogram). It is hashed in
 - **MINOR test count.** AdaptiveCadenceTest is 14 in prose and tables.
 - **Question charging/wakelocks.** The 48 h protocol masks charging rows and
   10 min after charging stops, and now logs any audio/media capture command and
-  wakelock in `note`, excluding those rows from the cadence rate. Pin `d75afba`
+  wakelock in `note`, excluding those rows from the cadence rate. Pin `badb11b9`
   includes `e924ae7` (audio capture isolation).
 
 ### P2 (minor revision)
@@ -170,7 +170,7 @@ Each item is resolved in the rebuilt PDFs:
   (see the Anara P3 section above).
 - **P4:** `SHA256SUMS.txt` scope is narrowed to research-dossier artefacts;
   repo-side evidence (archived capacity report, Gradle XML, Jest/Pytest
-  output) is cited by path at pin `d75afba` and is not hashed in the manifest.
+  output) is cited by path at pin `badb11b9` and is not hashed in the manifest.
   The checksum script now also excludes `.github/`.
 
 ## Open items (not defects)

@@ -1,0 +1,8 @@
+date_utc=2027-01-01T06:57:22Z
+repo_dir=/home/oluwanifemi/Projects/magneetar
+badb11b92ece5eb91114f29fb816fc44a30ab92c
+badb11b9 chore(ci): update coverage badge + JSON [skip ci]
+acb34733 fix(tunnel): route ctxbridge.magneetar.me to host MCP bridge
+4e9f762a chore(ci): update coverage badge + JSON [skip ci]
+156b9489 fix: serve media via direct R2 links and fix viewer loading state
+bca7eaf7 chore(ci): update coverage badge + JSON [skip ci]

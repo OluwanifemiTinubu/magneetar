@@ -48,7 +48,7 @@ execution record. Magneetar applies that idea to a mobile command queue.
 This paper makes three contributions:
 \begin{enumerate}
 \item It writes the command lifecycle and delivery channels as one state
-machine with exact constants from pin \texttt{d75afba}.
+machine with exact constants from pin \texttt{badb11b9}.
 \item It derives and measures the number of command executions as a function
 of acknowledgement loss, with and without the tracker.
 \item It reports two real coverage gaps between the tracker and the rest of
@@ -100,7 +100,7 @@ automatic alert commands.
 \textbf{Poll.} The device polls \texttt{/api/device/commands/\{device\_id\}}
 every $30$\,s (\texttt{WAIT\_BETWEEN\_COMMANDS\_MS=30\_000},
 \texttt{TrackingService.kt}:227). Comments that say ``$10$\,s'' are stale;
-the stale locations at pin \texttt{d75afba} are
+the stale locations at pin \texttt{badb11b9} are
 \texttt{RecentCommandTracker.kt}:11,16--17 and
 \texttt{TrackingService.kt}:2071,2103,2111,2307,2332. The server returns every
 pending, unexpired row.
@@ -270,7 +270,7 @@ test. A JVM test that pins the refresh behaviour already exists
 (\texttt{RecentCommandTrackerTest}, ``re-remembering refreshes the window'').
 
 \subsection{Gap 2: non-poll channels bypass the tracker}
-By code inspection at pin \texttt{d75afba}, only the poll loop calls
+By code inspection at pin \texttt{badb11b9}, only the poll loop calls
 \texttt{recentCommands.statusOf(id)} before executing
 (\texttt{TrackingService.kt}, command loop around lines 2100--2135). The FCM
 path (\texttt{MagneetarMessagingService.executeCommand}) and the SMS/P2P
@@ -289,7 +289,7 @@ same guard. This is \PENDING; the current evidence is a static code reading,
 not a replay test.
 
 \section{Measured test evidence}
-On 2026-12-31 at pin \texttt{d75afba}:
+On 2026-12-31 at pin \texttt{badb11b9}:
 \begin{itemize}
 \item Backend: \texttt{pytest tests/test\_api.py -k "command or ack or
 sms\_relay or priority or expire"} gives $49$ passed, $83$ deselected. The
@@ -359,7 +359,7 @@ $20261231$), and prints the key numbers.
 \end{itemize}
 \paragraph{Data and code availability.}
 Source code: \url{https://github.com/OluwanifemiTinubu/magneetar} at pin
-\texttt{d75afba} (AGPL-3.0-only). Research dossier (scripts, raw data,
+\texttt{badb11b9} (AGPL-3.0-only). Research dossier (scripts, raw data,
 papers): same repository, branch \texttt{research}, tag \texttt{research-r1};
 checklist in \texttt{REPRODUCING.md}.
 
